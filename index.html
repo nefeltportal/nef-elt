@@ -1,4 +1,1827 @@
-function addNewNote() {
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEF ELT | Akademik Paylaşım & Oyunlaştırma Portalı</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #F8FAFC; color: #0F172A; }
+    .navy-gradient { background: linear-gradient(135deg, #1E3A8A 0%, #172554 100%); }
+    .gold-badge { background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Üst Navbar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-full overflow-hidden border border-slate-200 shadow-xs bg-white flex items-center justify-center shrink-0">
+          <img src="logo.png" alt="NEF ELT Logo" class="w-full h-full object-cover" onerror="this.style.display='none'; document.getElementById('logoFallback').classList.remove('hidden');" />
+          <div id="logoFallback" class="hidden w-full h-full navy-gradient flex items-center justify-center text-white font-extrabold text-xs">
+            NEF
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-extrabold text-lg text-slate-900 tracking-tight">NEF <span class="text-amber-600">ELT</span></h1>
+            <span id="dbStatusBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">☁️ Canlı Bulut</span>
+          </div>
+          <p class="text-xs text-slate-500">İngilizce Öğretmenliği Akademik Paylaşım & Oyunlaştırma Portalı</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="openAdminModal()" id="adminBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 flex items-center gap-1.5 transition">
+          <span id="adminStatusIcon">🔒</span> <span id="adminBtnText">Yönetici Girişi</span>
+        </button>
+        <button onclick="openProfileModal()" id="profileActionBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-bold navy-gradient text-white hover:opacity-95 shadow-sm flex items-center gap-1.5 transition">
+          <span>👤</span> <span id="profileActionText">Öğrenci Girişi</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Öğrenci Profil Kartı -->
+    <div class="max-w-6xl mx-auto px-4 pb-3">
+      <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-[260px] flex-1 max-w-md">
+          <div id="userAvatar" class="w-11 h-11 rounded-full navy-gradient text-white font-bold flex items-center justify-center text-base shadow-sm shrink-0">
+            M
+          </div>
+          <div class="flex-1">
+            <div class="flex items-center gap-2">
+              <span id="userNameDisplay" class="font-bold text-slate-900 text-sm">Misafir Öğrenci</span>
+              <span id="userGradeDisplay" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-blue-100 text-blue-900">Misafir</span>
+            </div>
+            <div class="flex items-center justify-between text-xs mt-1">
+              <span id="userRankDisplay" class="font-semibold text-blue-900">Freshman Observer</span>
+              <span id="xpToNextDisplay" class="text-[11px] text-slate-400">Note Architect için 250 XP</span>
+            </div>
+            <div class="w-full bg-slate-200 h-1.5 rounded-full mt-1.5 overflow-hidden">
+              <div id="xpProgressBar" class="bg-amber-500 h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
+            </div>
+          </div>
+          <div class="text-right shrink-0 pl-2">
+            <span class="font-extrabold text-amber-600 text-sm"><span id="userXpDisplay">0</span> XP</span>
+          </div>
+        </div>
+
+        <div id="guestHintBox" class="text-xs text-slate-500 bg-white px-3 py-2 rounded-xl border border-slate-200">
+          Onur Tablosu'nda görünmek ve notları oylamak için sağ üstten <strong>Öğrenci Girişi</strong> yapın.
+        </div>
+      </div>
+    </div>
+
+    <!-- Yönetici Kontrol Bandı -->
+    <div id="adminBanner" class="hidden max-w-6xl mx-auto px-4 pb-3">
+      <div class="bg-amber-50 border border-amber-300 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <span class="px-2 py-1 rounded-md bg-amber-600 text-white text-[10px] font-extrabold uppercase">Yönetici Yetkisi Açık</span>
+          <span class="text-xs text-slate-700">Hoca, YDS havuzu, ders notu, duyuru, ilan ve Onur Tablosu'nu yönetebilirsiniz.</span>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="openBulkYdsModal()" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-[11px] font-bold hover:opacity-95">
+            📥 Haftalık YDS Havuzu Yükle
+          </button>
+          <button onclick="openCloudModal()" class="px-2.5 py-1 rounded-lg bg-blue-900 text-white text-[11px] font-bold hover:opacity-95">
+            ☁️ Bulut Ayarı
+          </button>
+          <button onclick="logoutAdmin()" class="text-xs font-bold text-amber-800 underline hover:text-amber-950 ml-1">Çıkış</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5 Ana Sekme -->
+    <nav class="max-w-6xl mx-auto px-4 pb-3 flex items-center gap-2 overflow-x-auto no-scrollbar">
+      <button onclick="switchTab('archive')" id="tab-archive" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap navy-gradient text-white shadow-sm transition">
+        📚 Akademik Arşiv (Hocalar)
+      </button>
+      <button onclick="switchTab('yds')" id="tab-yds" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+        🎯 YDS Kelime Arenası
+      </button>
+      <button onclick="switchTab('leaderboard')" id="tab-leaderboard" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+        🏆 Onur Tablosu & Rozetler
+      </button>
+      <button onclick="switchTab('announcements')" id="tab-announcements" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+        📢 Duyurular & Etkinlikler
+      </button>
+      <button onclick="switchTab('jobs')" id="tab-jobs" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+        💼 Özel Ders & İş Panosu
+      </button>
+    </nav>
+  </header>
+
+  <!-- Ana İçerik -->
+  <main class="max-w-6xl mx-auto w-full px-4 py-6 flex-1">
+
+    <!-- 1. SEKME: AKADEMİK ARŞİV -->
+    <section id="section-archive" class="tab-section space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900">Akademik Kadro & Ders Notları</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Hocalarımıza tıklayarak ders klasörlerini açabilir, faydalı notları oylayabilir veya notların altında tartışmaya katılabilirsiniz.</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="openFacultyModal()" id="addFacultyBtn" class="hidden px-3.5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow transition">
+            + Yeni Hoca Ekle
+          </button>
+          <button onclick="openNoteModal()" class="px-4 py-2.5 rounded-xl navy-gradient text-white text-xs font-bold shadow hover:opacity-95 flex items-center gap-2 transition">
+            <span>+ Yeni Ders Notu Ekle</span>
+            <span class="px-2 py-0.5 rounded-md bg-amber-500 text-white text-[11px]">+60 XP</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Fayda Odaklı XP Sistemi Bilgi Bandı -->
+      <div class="bg-blue-50/80 border border-blue-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-blue-950">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="px-2 py-0.5 rounded-md bg-blue-900 text-white text-[10px] font-extrabold uppercase">Fayda Odaklı XP</span>
+          <span>
+            <strong>+60 XP</strong> Not Yükleme <span class="text-blue-700">(günde max 2 taban ödül)</span> •
+            <strong>+15 XP</strong> Her "Faydalı Bulundu" Oyu <span class="text-blue-700">(max 10 oy = +150 XP)</span> •
+            <strong>+30 XP</strong> Okuma Tartışması Bağlantısı
+          </span>
+        </div>
+        <span class="text-[11px] font-extrabold text-amber-700">Tek Nottan Max 240 XP</span>
+      </div>
+
+      <!-- Sınıf Filtresi -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-xs font-bold text-slate-500 uppercase mr-1">Sınıf Filtresi:</span>
+        <button onclick="filterGrade('all')" class="grade-filter px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-white" data-grade="all">Tümü</button>
+        <button onclick="filterGrade('1. Sınıf')" class="grade-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700" data-grade="1. Sınıf">1. Sınıf</button>
+        <button onclick="filterGrade('2. Sınıf')" class="grade-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700" data-grade="2. Sınıf">2. Sınıf</button>
+        <button onclick="filterGrade('3. Sınıf')" class="grade-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700" data-grade="3. Sınıf">3. Sınıf</button>
+        <button onclick="filterGrade('4. Sınıf')" class="grade-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700" data-grade="4. Sınıf">4. Sınıf</button>
+      </div>
+
+      <!-- Akademisyen Listesi -->
+      <div id="facultyList" class="space-y-3"></div>
+    </section>
+
+    <!-- 2. SEKME: YDS KELİME ARENASI -->
+    <section id="section-yds" class="tab-section hidden space-y-5">
+      <div class="bg-white border border-amber-200 rounded-2xl p-5 shadow-sm max-w-3xl mx-auto">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-extrabold text-amber-800">🔥 Günlük Yoklama Serisi</span>
+          <span id="streakCounterBadge" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-extrabold">
+            Mevcut Seri: 0 Gün
+          </span>
+        </div>
+        <p class="text-xs text-slate-600 mb-3">
+          Her gün portal yoklamanı alarak serini kesintisiz büyüt. Her 5 günlük katta (5, 10, 15...) <strong>+50 XP Seri Bonusu</strong> ve <strong>"İstikrarlı Öğretmen Adayı"</strong> rozeti kazanırsın!
+        </p>
+        <div class="grid grid-cols-5 gap-2.5 mb-3" id="streakDaysGrid"></div>
+        <button onclick="claimDailyCheckIn()" id="dailyCheckInBtn" class="w-full py-2.5 rounded-xl gold-badge text-white text-xs font-extrabold shadow-sm hover:opacity-95 transition">
+          Günlük Yoklamayı Al (+25 XP)
+        </button>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm max-w-3xl mx-auto space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button onclick="setYdsMode('quiz')" id="modeBtn-quiz" class="px-3 py-1.5 rounded-xl text-xs font-bold navy-gradient text-white shadow-xs transition">
+              🎯 Test Modu
+            </button>
+            <button onclick="setYdsMode('flashcard')" id="modeBtn-flashcard" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              🃏 Flashcard (Kart) Modu
+            </button>
+            <button onclick="setYdsMode('notebook')" id="modeBtn-notebook" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              📓 Kelime Defterim (<span id="notebookCountBadge">0</span>)
+            </button>
+          </div>
+          <div class="text-xs text-slate-600 font-semibold" id="dailyStudyStatsText">
+            Bugün: 0 Çözülen • %0 Doğruluk
+          </div>
+        </div>
+        <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+          <div id="dailyStudyProgressBar" class="bg-emerald-500 h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div id="ydsPracticeCard" class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm max-w-3xl mx-auto">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="dailyYdsBadge" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold">
+              📅 Günün YDS Sorusu
+            </span>
+            <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-900 text-xs font-bold border border-blue-200" id="ydsQuestionCounter">
+              Soru (1 / 50)
+            </span>
+            <span id="ydsXpLabel" class="text-xs font-extrabold text-amber-600">+50 XP</span>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button onclick="toggleBookmarkCurrentWord()" id="bookmarkWordBtn" class="px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold transition">
+              ⭐ Defterime Ekle
+            </button>
+            <button onclick="randomYdsQuestion()" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-900 text-xs font-bold transition">
+              🔀 Karışık
+            </button>
+            <button onclick="openYdsModal()" id="addYdsBtn" class="hidden px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition">
+              + Soru Ekle
+            </button>
+            <button onclick="confirmDeleteCurrentYdsQuestion()" id="deleteYdsBtn" class="hidden px-3 py-1.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold transition">
+              Soruyu Sil
+            </button>
+            <button onclick="nextYdsQuestion()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+              Sonraki →
+            </button>
+          </div>
+        </div>
+
+        <div id="ydsQuizView">
+          <p id="ydsQuestionText" class="text-sm md:text-base font-semibold text-slate-800 leading-relaxed mb-5"></p>
+          <div id="ydsOptionsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          <div id="ydsExplanationBox" class="hidden mt-5 p-4 rounded-xl border text-xs leading-relaxed"></div>
+        </div>
+
+        <div id="ydsFlashcardView" class="hidden space-y-4">
+          <div class="bg-slate-50 border-2 border-dashed border-blue-200 rounded-2xl p-6 text-center space-y-3">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-900 text-[11px] font-extrabold uppercase tracking-wide">
+              Akademik Kelime Kartı
+            </span>
+            <h3 id="flashcardTargetWord" class="text-2xl font-extrabold text-blue-950 tracking-tight"></h3>
+            <p id="flashcardContextSentence" class="text-xs md:text-sm text-slate-600 italic max-w-xl mx-auto leading-relaxed"></p>
+            <div class="pt-2">
+              <button onclick="flipFlashcard()" id="flipFlashcardBtn" class="px-4 py-2 rounded-xl navy-gradient text-white text-xs font-bold shadow-xs hover:opacity-95 transition">
+                🔄 Kartı Çevir (Anlam & Eş Anlamlıları Gör)
+              </button>
+            </div>
+          </div>
+          <div id="flashcardBackBox" class="hidden p-4 rounded-xl border border-amber-200 bg-amber-50/80 text-xs text-slate-800 leading-relaxed"></div>
+        </div>
+      </div>
+
+      <div id="ydsNotebookView" class="hidden bg-white border border-slate-200 rounded-2xl p-6 shadow-sm max-w-3xl mx-auto space-y-4">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">📓 Kişisel Kelime Defterim</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Çalışırken yıldızladığın akademik kelimeler, bağlam cümleleri ve Türkçe açıklamaları burada saklanır.</p>
+          </div>
+          <button onclick="setYdsMode('quiz')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+            ← Sorulara Dön
+          </button>
+        </div>
+        <div id="notebookListContainer" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- 3. SEKME: ONUR TABLOSU & ROZETLER -->
+    <section id="section-leaderboard" class="tab-section hidden space-y-5">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">🏆 Onur Tablosu (NEF ELT Leaderboard)</h2>
+            <p class="text-xs text-slate-500">Fayda odaklı not paylaşımı, akran oyları, tartışma katkıları ve YDS kelime görevleriyle kazanılan canlı XP sıralaması.</p>
+          </div>
+          <span id="adminLeaderboardHint" class="hidden text-xs font-bold px-2.5 py-1 rounded-lg bg-red-50 text-red-700 border border-red-200">
+            Yönetici Modu: Kayıtları silebilirsiniz
+          </span>
+        </div>
+
+        <div id="leaderboardContainer" class="space-y-2.5"></div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="bg-white border border-slate-200 rounded-xl p-3.5">
+          <div class="text-xs font-extrabold text-slate-800">🌱 Freshman Observer</div>
+          <div class="text-[11px] text-amber-600 font-bold mt-0.5">0 – 249 XP</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-3.5">
+          <div class="text-xs font-extrabold text-slate-800">📘 Note Architect</div>
+          <div class="text-[11px] text-amber-600 font-bold mt-0.5">250 – 749 XP</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-3.5">
+          <div class="text-xs font-extrabold text-slate-800">🎓 ELT Mentor</div>
+          <div class="text-[11px] text-amber-600 font-bold mt-0.5">750 – 1499 XP</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-3.5">
+          <div class="text-xs font-extrabold text-slate-800">👑 Department Legend</div>
+          <div class="text-[11px] text-amber-600 font-bold mt-0.5">1500+ XP</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SEKME: DUYURULAR & ETKİNLİKLER -->
+    <section id="section-announcements" class="tab-section hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">📢 Bölüm Duyuruları & Topluluk Etkinlikleri</h2>
+          <p class="text-xs text-slate-500">Akademik takvim, sınav duyuruları ve kulüp etkinlikleri.</p>
+        </div>
+        <button onclick="openAnnouncementModal()" id="addAnnouncementBtn" class="hidden px-3.5 py-2 rounded-xl navy-gradient text-white text-xs font-bold shadow">
+          + Duyuru Yayınla
+        </button>
+      </div>
+      <div id="announcementsList" class="space-y-3"></div>
+    </section>
+
+    <!-- 5. SEKME: ÖZEL DERS & İŞ PANOSU -->
+    <section id="section-jobs" class="tab-section hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">💼 Özel Ders & Staj / İş İlanları</h2>
+          <p class="text-xs text-slate-500">Balıkesir içi özel ders talepleri ve dil kursu ilanları.</p>
+        </div>
+        <button onclick="openJobModal()" id="addJobBtn" class="hidden px-3.5 py-2 rounded-xl navy-gradient text-white text-xs font-bold shadow">
+          + İlan Ekle
+        </button>
+      </div>
+      <div id="jobsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: ONAY PENCERESİ -->
+  <div id="confirmModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-red-200">
+      <div class="flex items-center gap-2.5 text-red-700 mb-2">
+        <span class="text-xl">⚠️</span>
+        <h3 class="text-base font-extrabold">Silme Onayı</h3>
+      </div>
+      <p id="confirmModalMessage" class="text-xs text-slate-600 leading-relaxed">
+        Bu öğeyi silmek istediğinize emin misiniz? Bu işlem geri alınamaz.
+      </p>
+      <div class="flex justify-end gap-2 mt-5">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+          Vazgeç
+        </button>
+        <button onclick="executeConfirmedAction()" class="px-4 py-2 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white shadow-xs transition">
+          Evet, Sil
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: HAFTALIK TOPLU YDS HAVUZU YÜKLE -->
+  <div id="bulkYdsModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-4">
+      <div>
+        <h3 class="text-base font-extrabold text-slate-900">📥 Haftalık YDS Kelime & Soru Havuzu Yönetimi</h3>
+        <p class="text-xs text-slate-500 mt-1">
+          İster yerleşik 50 soruluk akademik paketi tek tıkla buluta yükleyebilir, ister her hafta yeni hazırladığın JSON soru listesini yapıştırıp tüm havuzu güncelleyebilirsin.
+        </p>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="text-xs font-extrabold text-blue-950">📚 Yerleşik 50 Soruluk Akademik YDS Paketi</div>
+          <div class="text-[11px] text-blue-800">Buluttaki eski 6 soruyu tek tıkla 50 soruluk güncel havuzla değiştirir.</div>
+        </div>
+        <button onclick="loadDefault50Questions()" class="px-3 py-1.5 rounded-lg navy-gradient text-white text-xs font-bold hover:opacity-95 shrink-0">
+          50 Soruyu Buluta Yükle
+        </button>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Yeni Haftalık Soru Paketi (JSON Formatı)</label>
+        <textarea id="bulkYdsJsonInput" rows="6" placeholder='[{"q":"Soru cümlesi _______ ...","options":["A","B","C","D"],"correct":0,"explanation":"Açıklama..."}]' class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800"></textarea>
+      </div>
+
+      <div class="flex flex-wrap justify-end gap-2">
+        <button onclick="closeModal('bulkYdsModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">Kapat</button>
+        <button onclick="importBulkYds('append')" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white">Mevcut Havuza Ekle</button>
+        <button onclick="importBulkYds('replace')" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white">Haftalık Havuzu Değiştir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: YENİ YDS SORUSU EKLE -->
+  <div id="ydsModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+      <h3 class="text-base font-extrabold text-slate-900">🎯 Yeni YDS Kelime Sorusu Ekle</h3>
+      <p class="text-xs text-slate-500 mt-1">Eklediğin sorular otomatik olarak günlük rotasyon havuzuna ve bulut veritabanına kaydedilir.</p>
+      <div class="space-y-3 mt-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">İngilizce Soru Cümlesi *</label>
+          <textarea id="ydsNewQuestionInput" rows="2" placeholder="Örn: Researchers must _______ their findings with reliable evidence." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800"></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">A Şıkkı *</label>
+            <input type="text" id="ydsOptA" placeholder="Örn: substantiate" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">B Şıkkı *</label>
+            <input type="text" id="ydsOptB" placeholder="Örn: deteriorate" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">C Şıkkı *</label>
+            <input type="text" id="ydsOptC" placeholder="Örn: fluctuate" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">D Şıkkı *</label>
+            <input type="text" id="ydsOptD" placeholder="Örn: relinquish" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Doğru Cevap *</label>
+          <select id="ydsCorrectSelect" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl">
+            <option value="0">A Şıkkı</option>
+            <option value="1">B Şıkkı</option>
+            <option value="2">C Şıkkı</option>
+            <option value="3">D Şıkkı</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Türkçe Çözüm & Kelime Anlamları *</label>
+          <textarea id="ydsExplanationInput" rows="2" placeholder="Örn: Doğru cevap A) substantiate (kanıtlamak/desteklemek)." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl"></textarea>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 mt-5">
+        <button onclick="closeModal('ydsModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">İptal</button>
+        <button onclick="addNewYdsQuestion()" class="px-4 py-2 rounded-xl text-xs font-bold navy-gradient text-white">Soruyu Ekle & Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: YENİ HOCA EKLE -->
+  <div id="facultyModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+      <h3 class="text-base font-extrabold text-slate-900">🎓 Yeni Akademisyen Ekle</h3>
+      <p class="text-xs text-slate-500 mt-1">Bölüme yeni katılan hocamızın unvan ve adını girin.</p>
+      <div class="space-y-3 mt-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Unvan ve Ad Soyad *</label>
+          <input type="text" id="inputNewFacultyName" placeholder="Örn: Dr. Öğr. Üyesi Mehmet Yılmaz" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 mt-5">
+        <button onclick="closeModal('facultyModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">İptal</button>
+        <button onclick="addNewFaculty()" class="px-4 py-2 rounded-xl text-xs font-bold navy-gradient text-white">Hocayı Ekle</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: BULUT VERİTABANI AYARI -->
+  <div id="cloudModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200">
+      <h3 class="text-base font-extrabold text-slate-900">☁️ Ücretsiz Kalıcı Veritabanı Bağlantısı</h3>
+      <p class="text-xs text-slate-500 mt-1 leading-relaxed">Aktif Google Apps Script Web App URL bağlantısı:</p>
+      <div class="mt-4">
+        <label class="block text-xs font-bold text-slate-700 mb-1">Google Apps Script Web App URL</label>
+        <input type="url" id="cloudApiUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800" />
+      </div>
+      <div class="flex justify-between items-center mt-5">
+        <button onclick="resetDefaultCloudUrl()" class="text-xs font-bold text-blue-700 hover:underline">Varsayılan Linke Dön</button>
+        <div class="flex gap-2">
+          <button onclick="closeModal('cloudModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">Kapat</button>
+          <button onclick="saveCloudUrl()" class="px-4 py-2 rounded-xl text-xs font-bold navy-gradient text-white">Kaydet & Eşitle</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ÖĞRENCİ GİRİŞİ -->
+  <div id="profileModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+      <h3 class="text-base font-extrabold text-slate-900">👤 Öğrenci Girişi Yap</h3>
+      <p class="text-xs text-slate-500 mt-1">Kazandığın XP'lerin kendi adınla Onur Tablosu'nda görünmesi ve faydalı notları oylayabilmen için bilgilerini gir.</p>
+      <div class="space-y-3 mt-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Adın Soyadın *</label>
+          <input type="text" id="inputStudentName" placeholder="Örn: Zeynep Kaya" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Sınıfın *</label>
+          <select id="inputStudentGrade" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800">
+            <option value="1. Sınıf">1. Sınıf</option>
+            <option value="2. Sınıf">2. Sınıf</option>
+            <option value="3. Sınıf">3. Sınıf</option>
+            <option value="4. Sınıf">4. Sınıf</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Okul E-postası (İsteğe Bağlı)</label>
+          <input type="email" id="inputStudentEmail" placeholder="ogrenci@ogr.balikesir.edu.tr" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800" />
+        </div>
+      </div>
+      <div class="flex justify-between items-center mt-5">
+        <button onclick="logoutStudent()" id="logoutStudentBtn" class="hidden text-xs font-bold text-red-600 hover:underline">Çıkış Yap (Misafir Modu)</button>
+        <div class="flex gap-2 ml-auto">
+          <button onclick="closeModal('profileModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">İptal</button>
+          <button onclick="saveStudentProfile()" class="px-4 py-2 rounded-xl text-xs font-bold navy-gradient text-white">Giriş Yap</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: YÖNETİCİ GİRİŞİ -->
+  <div id="adminModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200">
+      <h3 class="text-base font-extrabold text-slate-900">🔒 Yönetici Doğrulaması</h3>
+      <p class="text-xs text-slate-500 mt-1">Hoca, YDS sorusu ve içerik yönetimi için yönetici şifresini girin.</p>
+      <input type="password" id="adminPasswordInput" placeholder="Yönetici Şifresi" class="w-full mt-4 px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800" />
+      <div class="flex justify-end gap-2 mt-4">
+        <button onclick="closeModal('adminModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">Vazgeç</button>
+        <button onclick="verifyAdmin()" class="px-4 py-2 rounded-xl text-xs font-bold navy-gradient text-white">Giriş Yap</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DERS NOTU EKLE -->
+  <div id="noteModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+      <h3 class="text-base font-extrabold text-slate-900">📄 Yeni Ders Notu Paylaş (+60 XP Taban)</h3>
+      <p id="dailyCapInfoText" class="text-[11px] text-slate-500 mt-1">
+        Günde en fazla 2 not taban puan (+60 XP) verir. Ekstra notlar arkadaşların "Faydalı Bulundu" (+15 XP) oylarıyla puan kazanır.
+      </p>
+      <div class="space-y-3 mt-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Akademisyen Seçin *</label>
+          <select id="noteFacultySelect" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Sınıf *</label>
+            <select id="noteGradeSelect" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl">
+              <option value="1. Sınıf">1. Sınıf</option>
+              <option value="2. Sınıf">2. Sınıf</option>
+              <option value="3. Sınıf">3. Sınıf</option>
+              <option value="4. Sınıf">4. Sınıf</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Ders Adı *</label>
+            <input type="text" id="noteCourseInput" placeholder="Örn: Approaches in ELT" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Not Başlığı *</label>
+          <input type="text" id="noteTitleInput" placeholder="Örn: Vize Özet Notları (PDF / Slides)" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Kısa Öğretim İpucu / Özet (Teaching Tip) *</label>
+          <textarea id="noteTipInput" rows="2" placeholder="Örn: Bu yaklaşımlar 6. sınıf iletişim etkinliklerinde kullanılabilir..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">
+            Okuma Tartışması Sorusu / Bağlantısı <span class="text-emerald-700 font-extrabold">(+30 XP Bonus • İsteğe Bağlı)</span>
+          </label>
+          <input type="text" id="noteDiscussionInput" placeholder="Örn: How would you adapt this method for young learners?" class="w-full px-3 py-2 text-xs border border-emerald-300 bg-emerald-50/40 rounded-xl" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Drive / Dosya Bağlantısı (İsteğe Bağlı)</label>
+          <input type="url" id="noteLinkInput" placeholder="https://drive.google.com/..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 mt-5">
+        <button onclick="closeModal('noteModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">İptal</button>
+        <button onclick="addNewNote()" class="px-4 py-2 rounded-xl text-xs font-bold navy-gradient text-white">Notu Yayınla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DUYURU EKLE -->
+  <div id="announcementModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+      <h3 class="text-base font-extrabold text-slate-900">📢 Yeni Duyuru Yayınla</h3>
+      <div class="space-y-3 mt-4">
+        <input type="text" id="annTitleInput" placeholder="Duyuru Başlığı" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl" />
+        <textarea id="annBodyInput" rows="3" placeholder="Duyuru detayları..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl"></textarea>
+      </div>
+      <div class="flex justify-end gap-2 mt-4">
+        <button onclick="closeModal('announcementModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100">İptal</button>
+        <button onclick="addAnnouncement()" class="px-4 py-2 rounded-xl text-xs font-bold navy-gradient text-white">Yayınla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: İŞ İLANI EKLE -->
+  <div id="jobModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+      <h3 class="text-base font-extrabold text-slate-900">💼 Yeni Özel Ders / İş İlanı</h3>
+      <div class="space-y-3 mt-4">
+        <input type="text" id="jobTitleInput" placeholder="İlan Başlığı (Örn: Ortaokul İngilizce Özel Ders)" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl" />
+        <input type="text" id="jobLocationInput" placeholder="Konum / Kurum (Örn: Altıeylül / Online)" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl" />
+        <textarea id="jobDescInput" rows="2" placeholder="Detaylar ve iletişim bilgisi..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl"></textarea>
+      </div>
+      <div class="flex justify-end gap-2 mt-4">
+        <button onclick="closeModal('jobModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100">İptal</button>
+        <button onclick="addJob()" class="px-4 py-2 rounded-xl text-xs font-bold navy-gradient text-white">İlanı Yayınla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bildirim Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50"></div>
+
+  <script>
+    const DEFAULT_CLOUD_API_URL = "https://script.google.com/macros/s/AKfycbzRGeE2Rm2dR-F90HwJTQmIeuogze2kewfqfF32K2yLbOWYXdflYiTao8-gEHMAQv4qQw/exec";
+
+    const NOTE_BASE_XP = 60;
+    const DAILY_BASE_REWARD_LIMIT = 2;
+    const HELPFUL_VOTE_XP = 15;
+    const MAX_HELPFUL_VOTES_FOR_XP = 10;
+    const DISCUSSION_LINK_XP = 30;
+    const COMMENT_PARTICIPATION_XP = 15;
+
+    const DEFAULT_FACULTY = [
+      { id: 'mb', name: 'Prof. Dr. Mehmet Baştürk', initials: 'MB' },
+      { id: 'si', name: 'Prof. Dr. Sevim İnal', initials: 'Sİ' },
+      { id: 'dt', name: 'Doç. Dr. Dilek Tüfekçi Can', initials: 'DT' },
+      { id: 'dk', name: 'Doç. Dr. Derya Kırıcı', initials: 'DK' },
+      { id: 'aa', name: 'Dr. Öğr. Üyesi Ahmet Acar', initials: 'AA' },
+      { id: 'ck', name: 'Dr. Öğr. Üyesi Ceylan Yangın Ersanlı', initials: 'CY' },
+      { id: 'fa', name: 'Dr. Öğr. Üyesi Fatma Kimsesiz', initials: 'FK' },
+      { id: 'sc', name: 'Öğr. Gör. Dr. Seda Çelik', initials: 'SÇ' },
+      { id: 'ay', name: 'Arş. Gör. Ayşe Yılmaz', initials: 'AY' }
+    ];
+
+    const DEFAULT_YDS_QUESTIONS = [
+      { id: 101, q: "Providing constructive feedback rather than harsh criticism can significantly _______ learners' speaking anxiety.", options: ["exacerbate", "alleviate", "deteriorate", "impede"], correct: 1, explanation: "<strong>alleviate (hafifletmek / azaltmak)</strong><br>Eş anlam: mitigate, ease • Zıt anlam: exacerbate, aggravate" },
+      { id: 102, q: "The committee decided to _______ the implementation of the new curriculum until all faculty members had reviewed the draft.", options: ["defer", "provoke", "compile", "emerge"], correct: 0, explanation: "<strong>defer (ertelemek)</strong><br>Eş anlam: postpone, delay • Zıt anlam: expedite, hasten" },
+      { id: 103, q: "Despite the _______ evidence supporting the new language acquisition theory, several linguists remained skeptical.", options: ["negligible", "compelling", "ambiguous", "obsolete"], correct: 1, explanation: "<strong>compelling (ikna edici / güçlü)</strong><br>Eş anlam: convincing, persuasive • Zıt anlam: weak, unconvincing" },
+      { id: 104, q: "In academic writing, researchers must _______ their arguments with empirical data rather than personal assumptions.", options: ["substantiate", "fluctuate", "alleviate", "relinquish"], correct: 0, explanation: "<strong>substantiate (kanıtlamak / desteklemek)</strong><br>Eş anlam: corroborate, verify • Zıt anlam: refute, disprove" },
+      { id: 105, q: "The sudden _______ of digital learning tools during the last decade has transformed traditional classroom dynamics.", options: ["scarcity", "proliferation", "reluctance", "omission"], correct: 1, explanation: "<strong>proliferation (hızla çoğalma / yayılma)</strong><br>Eş anlam: rapid increase, expansion • Zıt anlam: scarcity, decline" },
+      { id: 106, q: "Although the two dialects share a common origin, their syntactic structures have _______ considerably over centuries.", options: ["converged", "diverged", "reconciled", "persisted"], correct: 1, explanation: "<strong>diverged (farklılaşmak / ayrışmak)</strong><br>Eş anlam: deviate, differ • Zıt anlam: converge, unite" },
+      { id: 107, q: "The teacher's instructions were so _______ that none of the students understood how to complete the assignment.", options: ["ambiguous", "coherent", "explicit", "lucid"], correct: 0, explanation: "<strong>ambiguous (belirsiz / muğlak)</strong><br>Eş anlam: vague, unclear • Zıt anlam: explicit, clear" },
+      { id: 108, q: "Consistent exposure to authentic English texts is _______ to developing strong reading comprehension skills.", options: ["detrimental", "conducive", "irrelevant", "adverse"], correct: 1, explanation: "<strong>conducive (elverişli / katkı sağlayan)</strong><br>Eş anlam: favorable, beneficial • Zıt anlam: detrimental, harmful" },
+      { id: 109, q: "Lack of adequate sleep can _______ cognitive performance and reduce students' ability to retain new vocabulary.", options: ["enhance", "impair", "foster", "bolster"], correct: 1, explanation: "<strong>impair (bozmak / zayıflatmak)</strong><br>Eş anlam: weaken, damage • Zıt anlam: enhance, improve" },
+      { id: 110, q: "The longitudinal study revealed a _______ difference between the test scores of the experimental and control groups.", options: ["negligible", "profound", "trivial", "superficial"], correct: 1, explanation: "<strong>profound (derin / büyük)</strong><br>Eş anlam: deep, significant • Zıt anlam: superficial, trivial" },
+      { id: 111, q: "Many traditional teaching methods have become _______ due to the integration of interactive AI platforms.", options: ["obsolete", "prevalent", "viable", "indispensable"], correct: 0, explanation: "<strong>obsolete (modası geçmiş / kullanılmayan)</strong><br>Eş anlam: outdated, archaic • Zıt anlam: modern, current" },
+      { id: 112, q: "A _______ approach to grammar instruction combines explicit rules with meaningful communicative tasks.", options: ["rigid", "comprehensive", "fragmented", "narrow"], correct: 1, explanation: "<strong>comprehensive (kapsamlı / geniş)</strong><br>Eş anlam: thorough, extensive • Zıt anlam: partial, limited" },
+      { id: 113, q: "The researcher tried to _______ the bias in the survey by selecting participants randomly from five universities.", options: ["amplify", "mitigate", "trigger", "aggravate"], correct: 1, explanation: "<strong>mitigate (hafifletmek / azaltmak)</strong><br>Eş anlam: alleviate, reduce • Zıt anlam: aggravate, intensify" },
+      { id: 114, q: "Peer collaboration helps _______ a supportive classroom atmosphere where learners feel safe making mistakes.", options: ["hinder", "foster", "suppress", "undermine"], correct: 1, explanation: "<strong>foster (teşvik etmek / geliştirmek)</strong><br>Eş anlam: promote, nurture • Zıt anlam: hinder, discourage" },
+      { id: 115, q: "The author's main thesis was _______ by several recent experiments conducted in bilingual schools.", options: ["corroborated", "contradicted", "fabricated", "neglected"], correct: 0, explanation: "<strong>corroborated (doğrulamak / desteklemek)</strong><br>Eş anlam: confirm, substantiate • Zıt anlam: contradict, refute" },
+      { id: 116, q: "Students often show _______ to participate in speaking activities when they fear being judged by their peers.", options: ["enthusiasm", "reluctance", "eagerness", "proficiency"], correct: 1, explanation: "<strong>reluctance (isteksizlik / çekingenlik)</strong><br>Eş anlam: hesitation, unwillingness • Zıt anlam: eagerness, willingness" },
+      { id: 117, q: "Effective classroom management is _______ for maintaining student engagement during crowded lessons.", options: ["dispensable", "indispensable", "redundant", "optional"], correct: 1, explanation: "<strong>indispensable (vazgeçilmez / zorunlu)</strong><br>Eş anlam: essential, crucial • Zıt anlam: dispensable, unnecessary" },
+      { id: 118, q: "The _______ of the article was difficult to grasp because it relied heavily on dense philosophical jargon.", options: ["essence", "margin", "obstacle", "remnant"], correct: 0, explanation: "<strong>essence (öz / temel anlam)</strong><br>Eş anlam: core, gist • Zıt anlam: periphery, surface" },
+      { id: 119, q: "Overusing translation in the classroom may _______ learners' ability to think directly in the target language.", options: ["facilitate", "impede", "accelerate", "reinforce"], correct: 1, explanation: "<strong>impede (engellemek / yavaşlatmak)</strong><br>Eş anlam: obstruct, hinder • Zıt anlam: facilitate, assist" },
+      { id: 120, q: "The findings of the pilot study are still _______ and require further testing with a larger sample size.", options: ["definitive", "tentative", "conclusive", "absolute"], correct: 1, explanation: "<strong>tentative (kesin olmayan / geçici)</strong><br>Eş anlam: provisional, uncertain • Zıt anlam: definitive, certain" },
+      { id: 121, q: "Technology-enhanced materials can _______ language learning by providing immediate audio and visual feedback.", options: ["facilitate", "complicate", "obstruct", "deter"], correct: 0, explanation: "<strong>facilitate (kolaylaştırmak)</strong><br>Eş anlam: ease, assist • Zıt anlam: obstruct, hinder" },
+      { id: 122, q: "The committee rejected the proposal because the budget estimates were based on _______ assumptions.", options: ["sound", "flawed", "accurate", "rigorous"], correct: 1, explanation: "<strong>flawed (kusurlu / hatalı)</strong><br>Eş anlam: defective, faulty • Zıt anlam: flawless, sound" },
+      { id: 123, q: "Cultural competence is now widely recognized as an _______ component of foreign language teacher education.", options: ["integral", "isolated", "marginal", "external"], correct: 0, explanation: "<strong>integral (ayrılmaz / bütünleyici)</strong><br>Eş anlam: essential, fundamental • Zıt anlam: separate, peripheral" },
+      { id: 124, q: "Frequent testing without constructive guidance can _______ anxiety rather than promote genuine learning.", options: ["relieve", "exacerbate", "soothe", "diminish"], correct: 1, explanation: "<strong>exacerbate (kötüleştirmek / şiddetlendirmek)</strong><br>Eş anlam: worsen, aggravate • Zıt anlam: alleviate, soothe" },
+      { id: 125, q: "The professor gave a _______ summary of the three-hour lecture in just five minutes.", options: ["verbose", "concise", "rambling", "lengthy"], correct: 1, explanation: "<strong>concise (özlü / kısa ve net)</strong><br>Eş anlam: brief, succinct • Zıt anlam: verbose, wordy" },
+      { id: 126, q: "Motivation levels tend to _______ throughout the semester depending on exam schedules and workload.", options: ["stabilize", "fluctuate", "stagnate", "persist"], correct: 1, explanation: "<strong>fluctuate (dalgalanmak / değişmek)</strong><br>Eş anlam: vary, oscillate • Zıt anlam: stabilize, remain steady" },
+      { id: 127, q: "The new textbook was praised for its _______ layout, which makes complex linguistic terms easy to follow.", options: ["coherent", "chaotic", "obscure", "convoluted"], correct: 0, explanation: "<strong>coherent (tutarlı / anlaşılır)</strong><br>Eş anlam: logical, well-organized • Zıt anlam: incoherent, chaotic" },
+      { id: 128, q: "Researchers must _______ from drawing broad generalizations based on a single case study.", options: ["refrain", "insist", "proceed", "embark"], correct: 0, explanation: "<strong>refrain (kaçınmak / uzak durmak)</strong><br>Eş anlam: abstain, desist • Zıt anlam: indulge, continue" },
+      { id: 129, q: "The _______ spread of English as a lingua franca has reshaped international academic publishing.", options: ["ubiquitous", "scarce", "rare", "localized"], correct: 0, explanation: "<strong>ubiquitous (her yerde bulunan / yaygın)</strong><br>Eş anlam: omnipresent, pervasive • Zıt anlam: rare, scarce" },
+      { id: 130, q: "Critics argued that the standardized test failed to _______ students' actual communicative competence.", options: ["distort", "assess", "ignore", "conceal"], correct: 1, explanation: "<strong>assess (değerlendirmek / ölçmek)</strong><br>Eş anlam: evaluate, gauge • Zıt anlam: ignore, overlook" },
+      { id: 131, q: "A _______ of qualified teachers in rural areas remains a major challenge for educational equity.", options: ["surplus", "shortage", "abundance", "excess"], correct: 1, explanation: "<strong>shortage (kıtlık / eksiklik)</strong><br>Eş anlam: scarcity, deficit • Zıt anlam: surplus, abundance" },
+      { id: 132, q: "The seminar aimed to _______ the gap between theoretical linguistics and practical classroom teaching.", options: ["widen", "bridge", "deepen", "sever"], correct: 1, explanation: "<strong>bridge (köprü kurmak / kapatmak)</strong><br>Eş anlam: connect, link • Zıt anlam: widen, separate" },
+      { id: 133, q: "Students who actively _______ new words in context remember them much longer than those who memorize lists.", options: ["utilize", "abandon", "neglect", "omit"], correct: 0, explanation: "<strong>utilize (kullanmak / faydalanmak)</strong><br>Eş anlam: employ, use • Zıt anlam: waste, neglect" },
+      { id: 134, q: "The _______ of the experiment depended heavily on controlling external variables.", options: ["validity", "ambiguity", "fallacy", "fragility"], correct: 0, explanation: "<strong>validity (geçerlilik)</strong><br>Eş anlam: soundness, legitimacy • Zıt anlam: invalidity, fallacy" },
+      { id: 135, q: "Because the data were _______, the research team had to repeat the entire observation phase.", options: ["reliable", "inconclusive", "robust", "consistent"], correct: 1, explanation: "<strong>inconclusive (sonuçsuz / kesin olmayan)</strong><br>Eş anlam: indecisive, uncertain • Zıt anlam: conclusive, definitive" },
+      { id: 136, q: "Good mentors know how to _______ their students' strengths while gently addressing their weaknesses.", options: ["undermine", "bolster", "diminish", "erode"], correct: 1, explanation: "<strong>bolster (desteklemek / güçlendirmek)</strong><br>Eş anlam: reinforce, strengthen • Zıt anlam: undermine, weaken" },
+      { id: 137, q: "The policy change had an _______ effect on attendance, causing more students to miss morning classes.", options: ["adverse", "favorable", "beneficial", "optimal"], correct: 0, explanation: "<strong>adverse (olumsuz / ters)</strong><br>Eş anlam: unfavorable, harmful • Zıt anlam: favorable, beneficial" },
+      { id: 138, q: "In academic essays, writers should avoid _______ phrases that add length without contributing new meaning.", options: ["redundant", "pivotal", "succinct", "vital"], correct: 0, explanation: "<strong>redundant (gereksiz / fazlalık)</strong><br>Eş anlam: superfluous, unnecessary • Zıt anlam: essential, concise" },
+      { id: 139, q: "The symposium brought together _______ scholars from across Europe to discuss second language acquisition.", options: ["eminent", "obscure", "novice", "anonymous"], correct: 0, explanation: "<strong>eminent (seçkin / tanınmış)</strong><br>Eş anlam: distinguished, renowned • Zıt anlam: obscure, unknown" },
+      { id: 140, q: "Early childhood is widely considered a _______ period for acquiring native-like pronunciation.", options: ["trivial", "pivotal", "marginal", "secondary"], correct: 1, explanation: "<strong>pivotal (kritik / dönüm noktası niteliğinde)</strong><br>Eş anlam: crucial, central • Zıt anlam: trivial, minor" },
+      { id: 141, q: "The university decided to _______ additional funding to support undergraduate research projects.", options: ["withhold", "allocate", "confiscate", "deprive"], correct: 1, explanation: "<strong>allocate (tahsis etmek / ayırmak)</strong><br>Eş anlam: assign, distribute • Zıt anlam: withhold, retain" },
+      { id: 142, q: "Despite facing numerous setbacks, the research group remained _______ in their pursuit of a solution.", options: ["resilient", "fragile", "apathetic", "hesitant"], correct: 0, explanation: "<strong>resilient (dayanıklı / çabuk toparlanan)</strong><br>Eş anlam: tough, adaptable • Zıt anlam: fragile, vulnerable" },
+      { id: 143, q: "The lecturer used everyday analogies to _______ abstract phonological concepts for first-year students.", options: ["obscure", "elucidate", "complicate", "confound"], correct: 1, explanation: "<strong>elucidate (açıklığa kavuşturmak / aydınlatmak)</strong><br>Eş anlam: clarify, explain • Zıt anlam: obscure, confuse" },
+      { id: 144, q: "A _______ attitude toward feedback prevents learners from noticing and correcting recurring errors.", options: ["receptive", "defensive", "proactive", "open"], correct: 1, explanation: "<strong>defensive (savunmacı)</strong><br>Eş anlam: protective, guarded • Zıt anlam: receptive, open" },
+      { id: 145, q: "The rapid _______ of authentic podcasts has made listening practice more accessible than ever.", options: ["decline", "emergence", "extinction", "erosion"], correct: 1, explanation: "<strong>emergence (ortaya çıkış)</strong><br>Eş anlam: appearance, rise • Zıt anlam: disappearance, decline" },
+      { id: 146, q: "Teachers must _______ their lesson plans to accommodate learners with diverse proficiency levels.", options: ["adapt", "freeze", "neglect", "abandon"], correct: 0, explanation: "<strong>adapt (uyarlamak / adapte etmek)</strong><br>Eş anlam: modify, adjust • Zıt anlam: keep rigid, preserve unchanged" },
+      { id: 147, q: "The article presents a _______ critique of rote memorization in foreign language classrooms.", options: ["superficial", "rigorous", "careless", "vague"], correct: 1, explanation: "<strong>rigorous (titiz / ayrıntılı)</strong><br>Eş anlam: thorough, strict • Zıt anlam: superficial, lax" },
+      { id: 148, q: "Without regular review, newly learned academic vocabulary tends to _______ rapidly from memory.", options: ["fade", "endure", "solidify", "persist"], correct: 0, explanation: "<strong>fade (solmak / yavaşça kaybolmak)</strong><br>Eş anlam: vanish, diminish • Zıt anlam: endure, persist" },
+      { id: 149, q: "The study aims to _______ whether gamified quizzes improve long-term vocabulary retention.", options: ["ascertain", "conceal", "disregard", "fabricate"], correct: 0, explanation: "<strong>ascertain (tespit etmek / kesin olarak belirlemek)</strong><br>Eş anlam: determine, verify • Zıt anlam: overlook, guess" },
+      { id: 150, q: "Building learner autonomy is the _______ goal of modern student-centered language instruction.", options: ["ultimate", "trivial", "accidental", "redundant"], correct: 0, explanation: "<strong>ultimate (nihai / en son)</strong><br>Eş anlam: final, primary • Zıt anlam: initial, minor" }
+    ];
+
+    let isAdmin = false;
+    let currentGradeFilter = 'all';
+    let ydsAnswered = false;
+    let currentYdsMode = 'quiz';
+    let pendingConfirmCallback = null;
+    let cloudApiUrl = localStorage.getItem('nef_elt_v3_cloud_url') || DEFAULT_CLOUD_API_URL;
+
+    let userProfile = JSON.parse(localStorage.getItem('nef_elt_v3_user')) || {
+      name: 'Misafir Öğrenci',
+      grade: 'Misafir',
+      email: '',
+      xp: 0,
+      notesCount: 0,
+      streak: 0,
+      lastCheckInDate: null,
+      dailyUploadDate: null,
+      dailyUploadCount: 0,
+      isRegistered: false
+    };
+
+    let recentVoteLog = JSON.parse(localStorage.getItem('nef_elt_v3_vote_log')) || [];
+    let wordNotebook = JSON.parse(localStorage.getItem('nef_elt_v3_notebook')) || [];
+    const todayKey = new Date().toDateString();
+    let dailyStudyStats = JSON.parse(localStorage.getItem('nef_elt_v3_daily_stats')) || {
+      date: todayKey,
+      solved: 0,
+      correct: 0
+    };
+    if (dailyStudyStats.date !== todayKey) {
+      dailyStudyStats = { date: todayKey, solved: 0, correct: 0 };
+      localStorage.setItem('nef_elt_v3_daily_stats', JSON.stringify(dailyStudyStats));
+    }
+
+    let facultyData = JSON.parse(localStorage.getItem('nef_elt_v3_faculty')) || [...DEFAULT_FACULTY];
+    let storedYds = JSON.parse(localStorage.getItem('nef_elt_v3_yds'));
+    let ydsQuestionsData = (Array.isArray(storedYds) && storedYds.length >= 10) ? storedYds : [...DEFAULT_YDS_QUESTIONS];
+    let leaderboardData = JSON.parse(localStorage.getItem('nef_elt_v3_leaderboard')) || [];
+    let notesData = JSON.parse(localStorage.getItem('nef_elt_v3_notes')) || [];
+    let announcementsData = JSON.parse(localStorage.getItem('nef_elt_v3_announcements')) || [
+      { id: 1, title: 'NEF ELT Akademik Portal Yayında!', body: 'Öğrenci girişi yaparak fayda odaklı ders notu paylaşabilir, akran oylaması yapabilir ve 50 soruluk YDS Kelime Arenası ile XP kazanabilirsiniz.', date: 'Aralık 2026' }
+    ];
+    let jobsData = JSON.parse(localStorage.getItem('nef_elt_v3_jobs')) || [
+      { id: 1, title: 'İlkokul & Ortaokul İngilizce Özel Ders', location: 'Altıeylül / Balıkesir', desc: 'Haftada 2 gün birebir konuşma ve okul destek dersi verecek 3. veya 4. sınıf ELT öğrencisi aranmaktadır.' }
+    ];
+
+    function getDailyQuestionIndex(total) {
+      if (!total || total <= 0) return 0;
+      const daysSinceEpoch = Math.floor(Date.now() / (1000 * 60 * 60 * 24));
+      return daysSinceEpoch % total;
+    }
+
+    let dailyTargetIdx = getDailyQuestionIndex(ydsQuestionsData.length);
+    let currentYdsIdx = dailyTargetIdx;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 3500);
+    }
+
+    function askConfirmation(message, onConfirm) {
+      document.getElementById('confirmModalMessage').textContent = message;
+      pendingConfirmCallback = onConfirm;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      pendingConfirmCallback = null;
+      document.getElementById('confirmModal').classList.add('hidden');
+    }
+
+    function executeConfirmedAction() {
+      const cb = pendingConfirmCallback;
+      closeConfirmModal();
+      if (typeof cb === 'function') cb();
+    }
+
+    function getRankInfo(xp) {
+      if (xp >= 1500) return { title: 'Department Legend', nextTitle: 'Maksimum Rütbe', nextXp: 2500, prevXp: 1500 };
+      if (xp >= 750) return { title: 'ELT Mentor', nextTitle: 'Department Legend', nextXp: 1500, prevXp: 750 };
+      if (xp >= 250) return { title: 'Note Architect', nextTitle: 'ELT Mentor', nextXp: 750, prevXp: 250 };
+      return { title: 'Freshman Observer', nextTitle: 'Note Architect', nextXp: 250, prevXp: 0 };
+    }
+
+    function computeInitials(fullName) {
+      const clean = fullName.replace(/(Prof\.|Doç\.|Dr\.|Öğr\.|Üyesi|Gör\.|Arş\.)/gi, '').trim();
+      const parts = clean.split(/\s+/).filter(Boolean);
+      if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      return (parts[0] || 'AK').slice(0, 2).toUpperCase();
+    }
+
+    async function syncFromCloud() {
+      const badge = document.getElementById('dbStatusBadge');
+      if (!cloudApiUrl) {
+        badge.textContent = 'Yerel Mod';
+        return;
+      }
+      badge.textContent = '☁️ Eşitleniyor...';
+      try {
+        const res = await fetch(cloudApiUrl);
+        const data = await res.json();
+        if (data && data.status === 'ok') {
+          if (Array.isArray(data.faculty) && data.faculty.length > 0) facultyData = data.faculty;
+          if (Array.isArray(data.ydsQuestions) && data.ydsQuestions.length >= 10) {
+            ydsQuestionsData = data.ydsQuestions;
+          }
+          if (Array.isArray(data.leaderboard)) leaderboardData = data.leaderboard;
+          if (Array.isArray(data.notes)) notesData = data.notes;
+          if (Array.isArray(data.announcements) && data.announcements.length > 0) announcementsData = data.announcements;
+          if (Array.isArray(data.jobs) && data.jobs.length > 0) jobsData = data.jobs;
+
+          dailyTargetIdx = getDailyQuestionIndex(ydsQuestionsData.length);
+          currentYdsIdx = dailyTargetIdx;
+
+          if (userProfile.isRegistered) {
+            const remoteMe = leaderboardData.find(u => u.name.toLowerCase() === userProfile.name.toLowerCase());
+            if (remoteMe && remoteMe.xp > userProfile.xp) {
+              userProfile.xp = remoteMe.xp;
+              userProfile.notesCount = remoteMe.notesCount || userProfile.notesCount;
+            }
+          }
+
+          saveLocalOnly();
+          renderAll();
+          renderYdsQuestion();
+          badge.textContent = '☁️ Canlı Bulut Aktif';
+          badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+        }
+      } catch (err) {
+        badge.textContent = 'Yerel Mod (Çevrimdışı)';
+        badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200';
+      }
+    }
+
+    async function pushToCloud() {
+      if (!cloudApiUrl) return;
+      try {
+        await fetch(cloudApiUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            faculty: facultyData,
+            ydsQuestions: ydsQuestionsData,
+            leaderboard: leaderboardData,
+            notes: notesData,
+            announcements: announcementsData,
+            jobs: jobsData
+          })
+        });
+      } catch (e) {
+        console.warn('Bulut kaydı sırasında bağlantı hatası:', e);
+      }
+    }
+
+    function saveLocalOnly() {
+      localStorage.setItem('nef_elt_v3_user', JSON.stringify(userProfile));
+      localStorage.setItem('nef_elt_v3_faculty', JSON.stringify(facultyData));
+      localStorage.setItem('nef_elt_v3_yds', JSON.stringify(ydsQuestionsData));
+      localStorage.setItem('nef_elt_v3_leaderboard', JSON.stringify(leaderboardData));
+      localStorage.setItem('nef_elt_v3_notes', JSON.stringify(notesData));
+      localStorage.setItem('nef_elt_v3_announcements', JSON.stringify(announcementsData));
+      localStorage.setItem('nef_elt_v3_jobs', JSON.stringify(jobsData));
+    }
+
+    function saveAllState() {
+      if (userProfile.isRegistered) {
+        const idx = leaderboardData.findIndex(u => u.name.toLowerCase() === userProfile.name.toLowerCase());
+        if (idx > -1) {
+          leaderboardData[idx].xp = userProfile.xp;
+          leaderboardData[idx].grade = userProfile.grade;
+          leaderboardData[idx].notesCount = userProfile.notesCount || 0;
+        } else {
+          leaderboardData.push({
+            id: Date.now(),
+            name: userProfile.name,
+            grade: userProfile.grade,
+            xp: userProfile.xp,
+            notesCount: userProfile.notesCount || 0
+          });
+        }
+      }
+      saveLocalOnly();
+      pushToCloud();
+    }
+
+    function updateProfileUI() {
+      document.getElementById('userNameDisplay').textContent = userProfile.name;
+      document.getElementById('userGradeDisplay').textContent = userProfile.grade;
+      document.getElementById('userAvatar').textContent = userProfile.name.charAt(0).toUpperCase();
+      document.getElementById('userXpDisplay').textContent = userProfile.xp;
+
+      const rank = getRankInfo(userProfile.xp);
+      document.getElementById('userRankDisplay').textContent = rank.title;
+      const remaining = Math.max(0, rank.nextXp - userProfile.xp);
+      document.getElementById('xpToNextDisplay').textContent = userProfile.xp >= 1500
+        ? 'Zirve Rütbe!'
+        : `${rank.nextTitle} için ${remaining} XP`;
+
+      const pct = Math.min(100, Math.round(((userProfile.xp - rank.prevXp) / (rank.nextXp - rank.prevXp)) * 100));
+      document.getElementById('xpProgressBar').style.width = `${pct}%`;
+
+      if (userProfile.isRegistered) {
+        document.getElementById('profileActionText').textContent = userProfile.name;
+        document.getElementById('guestHintBox').innerHTML = `✅ <strong>${userProfile.name}</strong> olarak giriş yapıldı. Kazandığın XP'ler Onur Tablosu'na işlenir.`;
+        document.getElementById('logoutStudentBtn').classList.remove('hidden');
+      } else {
+        document.getElementById('profileActionText').textContent = 'Öğrenci Girişi';
+        document.getElementById('guestHintBox').innerHTML = `Onur Tablosu'nda görünmek ve notları oylamak için sağ üstten <strong>Öğrenci Girişi</strong> yapın.`;
+        document.getElementById('logoutStudentBtn').classList.add('hidden');
+      }
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`section-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('navy-gradient', 'text-white', 'shadow-sm');
+        btn.classList.add('bg-slate-100', 'text-slate-700');
+      });
+      const activeBtn = document.getElementById(`tab-${tabName}`);
+      activeBtn.classList.remove('bg-slate-100', 'text-slate-700');
+      activeBtn.classList.add('navy-gradient', 'text-white', 'shadow-sm');
+
+      if (tabName === 'leaderboard') renderLeaderboard();
+      if (tabName === 'yds') updateStudyProgressUI();
+    }
+
+    function renderFaculty() {
+      const container = document.getElementById('facultyList');
+      container.innerHTML = '';
+
+      facultyData.forEach(fac => {
+        const facNotes = notesData.filter(n => n.facultyId === fac.id && (currentGradeFilter === 'all' || n.grade === currentGradeFilter));
+        const card = document.createElement('div');
+        card.className = 'bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs';
+        card.innerHTML = `
+          <div class="w-full px-5 py-4 flex items-center justify-between hover:bg-slate-50 transition">
+            <button onclick="toggleFaculty('${fac.id}')" class="flex items-center gap-3.5 text-left flex-1">
+              <div class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 text-blue-900 font-extrabold text-xs flex items-center justify-center shrink-0">
+                ${fac.initials}
+              </div>
+              <div>
+                <div class="font-bold text-slate-900 text-sm">${fac.name}</div>
+                <div class="text-xs text-slate-400 mt-0.5">${facNotes.length > 0 ? `${facNotes.length} ders notu paylaşıldı` : 'Henüz ders notu eklenmemiş'}</div>
+              </div>
+            </button>
+            <div class="flex items-center gap-3">
+              ${isAdmin ? `<button onclick="confirmDeleteFaculty('${fac.id}')" class="px-2.5 py-1 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 text-[11px] font-bold transition">Hocayı Sil</button>` : ''}
+              <button onclick="toggleFaculty('${fac.id}')" class="text-xs font-semibold text-slate-400 px-2 py-1">Aç ⌄</button>
+            </div>
+          </div>
+          <div id="notes-${fac.id}" class="hidden border-t border-slate-100 bg-slate-50/70 px-5 py-3.5 space-y-3">
+            ${facNotes.length === 0
+              ? '<p class="text-xs text-slate-400">Bu hoca için seçili sınıfta henüz ders notu yok.</p>'
+              : facNotes.map(note => {
+                const comments = Array.isArray(note.comments) ? note.comments : [];
+                const votes = Array.isArray(note.helpfulVotes) ? note.helpfulVotes : [];
+                const hasVoted = userProfile.isRegistered && votes.includes(userProfile.name.toLowerCase());
+                const isAuthor = userProfile.isRegistered && (note.author || '').toLowerCase() === userProfile.name.toLowerCase();
+                const scoredVotes = Math.min(votes.length, MAX_HELPFUL_VOTES_FOR_XP);
+                const capReached = votes.length >= MAX_HELPFUL_VOTES_FOR_XP;
+
+                return `
+                <div class="bg-white border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+                  <div class="flex items-start justify-between gap-2 flex-wrap">
+                    <div class="space-y-1 flex-1 min-w-[220px]">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 text-[10px] font-bold">${note.grade}</span>
+                        <span class="text-xs font-bold text-slate-800">${note.course} — ${note.title}</span>
+                        ${note.discussionPrompt ? '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">💬 Tartışma Bağlı (+30 XP)</span>' : ''}
+                        ${isAdmin && note.suspiciousFlag ? '<span class="px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[10px] font-bold">⚠️ Hızlı Oy Trafiği</span>' : ''}
+                      </div>
+                      ${note.teachingTip ? `<p class="text-xs text-slate-600 bg-slate-50 border border-slate-100 rounded-lg px-2.5 py-1.5">💡 <strong>Öğretim İpucu:</strong> ${note.teachingTip}</p>` : ''}
+                      <div class="text-[11px] text-slate-400">
+                        Paylaşan: <strong>${note.author}</strong> • Faydalı Oyu: <strong>${votes.length}</strong>${capReached ? ' (XP tavanı 10/10 doldu)' : ` (${scoredVotes}/${MAX_HELPFUL_VOTES_FOR_XP} XP)`}
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <button onclick="voteHelpful(${note.id})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition border ${
+                        hasVoted
+                          ? 'bg-emerald-600 text-white border-emerald-600'
+                          : isAuthor
+                            ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
+                            : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200'
+                      }" title="${isAuthor ? 'Kendi notuna oy veremezsin' : 'Faydalı bulduysan oy ver (+15 XP)'}">
+                        👍 Faydalı (${votes.length})
+                      </button>
+                      <button onclick="toggleNoteComments(${note.id})" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">
+                        💬 Tartışma (${comments.length})
+                      </button>
+                      ${note.link ? `<a href="${note.link}" target="_blank" class="px-2.5 py-1 rounded-lg bg-blue-900 text-white text-[11px] font-bold">Notu Aç</a>` : ''}
+                      ${isAdmin ? `<button onclick="confirmDeleteNote(${note.id})" class="px-2 py-1 rounded-lg bg-red-100 text-red-700 text-[11px] font-bold">Sil</button>` : ''}
+                    </div>
+                  </div>
+
+                  <div id="comments-box-${note.id}" class="hidden border-t border-slate-100 pt-2.5 space-y-2">
+                    <div class="text-[11px] font-bold text-blue-900">
+                      💬 Linked Reading & Note Discussion <span class="text-amber-600">(Katılım +${COMMENT_PARTICIPATION_XP} XP)</span>
+                    </div>
+                    ${note.discussionPrompt ? `
+                      <div class="bg-emerald-50/80 border border-emerald-200 rounded-lg px-3 py-2 text-xs text-emerald-950">
+                        <strong>📌 Tartışma Sorusu:</strong> ${note.discussionPrompt}
+                      </div>
+                    ` : ''}
+                    <div class="space-y-1.5 max-h-48 overflow-y-auto">
+                      ${comments.length === 0
+                        ? '<p class="text-[11px] text-slate-400 italic">Henüz yorum yapılmamış. Metin veya ders notuyla ilgili ilk soruyu/yorumu İngilizce veya Türkçe paylaşabilirsin!</p>'
+                        : comments.map(c => `
+                          <div class="bg-slate-50 border border-slate-200/80 rounded-lg px-2.5 py-2 flex items-start justify-between gap-2">
+                            <div>
+                              <div class="flex items-center gap-1.5">
+                                <span class="text-[11px] font-bold text-slate-800">${c.author}</span>
+                                <span class="text-[10px] text-slate-400">• ${c.date || 'Yeni'}</span>
+                              </div>
+                              <p class="text-xs text-slate-700 mt-0.5 leading-snug">${c.text}</p>
+                            </div>
+                            ${isAdmin ? `<button onclick="confirmDeleteNoteComment(${note.id}, ${c.id})" class="text-[10px] font-bold text-red-600 hover:underline shrink-0">Sil</button>` : ''}
+                          </div>
+                        `).join('')
+                      }
+                    </div>
+                    <div class="flex items-center gap-2 pt-1">
+                      <input type="text" id="comment-input-${note.id}" placeholder="Ask a question or share a key takeaway..." class="flex-1 px-3 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-blue-800" />
+                      <button onclick="addNoteComment(${note.id})" class="px-3 py-1.5 rounded-lg navy-gradient text-white text-[11px] font-bold shrink-0 hover:opacity-95">
+                        Gönder
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              `;}).join('')
+            }
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function voteHelpful(noteId) {
+      if (!userProfile.isRegistered) {
+        showToast('Oy vermek için sağ üstten Öğrenci Girişi yapmalısın.');
+        openProfileModal();
+        return;
+      }
+
+      const note = notesData.find(n => n.id === noteId);
+      if (!note) return;
+
+      const voterKey = userProfile.name.toLowerCase();
+      const authorName = note.author || '';
+
+      if (authorName.toLowerCase() === voterKey) {
+        showToast('Kendi paylaştığın ders notuna faydalı oyu veremezsin.');
+        return;
+      }
+
+      if (!Array.isArray(note.helpfulVotes)) note.helpfulVotes = [];
+      if (note.helpfulVotes.includes(voterKey)) {
+        showToast('Bu ders notuna zaten faydalı oyu verdin.');
+        return;
+      }
+
+      note.helpfulVotes.push(voterKey);
+
+      const now = Date.now();
+      recentVoteLog = recentVoteLog.filter(v => now - v.time < 120000);
+      recentVoteLog.push({ voter: voterKey, author: authorName.toLowerCase(), time: now });
+      localStorage.setItem('nef_elt_v3_vote_log', JSON.stringify(recentVoteLog));
+
+      const rapidVotesToSameAuthor = recentVoteLog.filter(v => v.voter === voterKey && v.author === authorName.toLowerCase()).length;
+      if (rapidVotesToSameAuthor >= 3) {
+        note.suspiciousFlag = true;
+      }
+
+      const withinCap = note.helpfulVotes.length <= MAX_HELPFUL_VOTES_FOR_XP;
+      if (withinCap && authorName && authorName !== 'Misafir Öğrenci') {
+        const authorIdx = leaderboardData.findIndex(u => u.name.toLowerCase() === authorName.toLowerCase());
+        if (authorIdx > -1) {
+          leaderboardData[authorIdx].xp = (leaderboardData[authorIdx].xp || 0) + HELPFUL_VOTE_XP;
+        } else {
+          leaderboardData.push({
+            id: Date.now() + 1,
+            name: authorName,
+            grade: note.grade || '1. Sınıf',
+            xp: HELPFUL_VOTE_XP,
+            notesCount: 1
+          });
+        }
+      }
+
+      saveAllState();
+      renderFaculty();
+      renderLeaderboard();
+
+      const facBox = document.getElementById(`notes-${note.facultyId}`);
+      if (facBox) facBox.classList.remove('hidden');
+
+      if (withinCap) {
+        showToast(`👍 Faydalı oyu verildi! ${authorName} +${HELPFUL_VOTE_XP} XP kazandı.`);
+      } else {
+        showToast('👍 Faydalı oyu kaydedildi (Bu not 10 oy XP tavanına ulaşmış).');
+      }
+    }
+
+    function toggleNoteComments(noteId) {
+      const box = document.getElementById(`comments-box-${noteId}`);
+      if (box) box.classList.toggle('hidden');
+    }
+
+    function addNoteComment(noteId) {
+      const input = document.getElementById(`comment-input-${noteId}`);
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) {
+        showToast('Lütfen bir yorum veya soru yazın.');
+        return;
+      }
+
+      const note = notesData.find(n => n.id === noteId);
+      if (!note) return;
+
+      if (!Array.isArray(note.comments)) note.comments = [];
+      note.comments.push({
+        id: Date.now(),
+        author: userProfile.name,
+        text: text,
+        date: new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })
+      });
+
+      userProfile.xp += COMMENT_PARTICIPATION_XP;
+      saveAllState();
+      updateProfileUI();
+      renderFaculty();
+
+      const facBox = document.getElementById(`notes-${note.facultyId}`);
+      if (facBox) facBox.classList.remove('hidden');
+      const commentBox = document.getElementById(`comments-box-${noteId}`);
+      if (commentBox) commentBox.classList.remove('hidden');
+
+      showToast(`💬 Yorumun tartışma panosuna eklendi! +${COMMENT_PARTICIPATION_XP} XP kazandın.`);
+    }
+
+    function confirmDeleteNoteComment(noteId, commentId) {
+      askConfirmation('Bu yorumu kalıcı olarak silmek istediğinize emin misiniz?', () => {
+        const note = notesData.find(n => n.id === noteId);
+        if (!note || !Array.isArray(note.comments)) return;
+        note.comments = note.comments.filter(c => c.id !== commentId);
+        saveAllState();
+        renderFaculty();
+
+        const facBox = document.getElementById(`notes-${note.facultyId}`);
+        if (facBox) facBox.classList.remove('hidden');
+        const commentBox = document.getElementById(`comments-box-${noteId}`);
+        if (commentBox) commentBox.classList.remove('hidden');
+        showToast('Yorum silindi.');
+      });
+    }
+
+    function openFacultyModal() {
+      document.getElementById('inputNewFacultyName').value = '';
+      document.getElementById('facultyModal').classList.remove('hidden');
+    }
+
+    function addNewFaculty() {
+      const name = document.getElementById('inputNewFacultyName').value.trim();
+      if (!name) {
+        showToast('Lütfen akademisyen adını girin.');
+        return;
+      }
+      const newFac = {
+        id: 'fac_' + Date.now(),
+        name: name,
+        initials: computeInitials(name)
+      };
+      facultyData.push(newFac);
+      saveAllState();
+      renderFaculty();
+      closeModal('facultyModal');
+      showToast(`${name} akademik kadroya eklendi.`);
+    }
+
+    function confirmDeleteFaculty(id) {
+      const fac = facultyData.find(f => f.id === id);
+      askConfirmation(`"${fac ? fac.name : 'Bu akademisyeni'}" ve kendisine bağlı tüm ders notlarını silmek istediğinize emin misiniz?`, () => {
+        facultyData = facultyData.filter(f => f.id !== id);
+        notesData = notesData.filter(n => n.facultyId !== id);
+        saveAllState();
+        renderFaculty();
+        showToast('Akademisyen listeden kaldırıldı.');
+      });
+    }
+
+    function toggleFaculty(id) {
+      document.getElementById(`notes-${id}`).classList.toggle('hidden');
+    }
+
+    function filterGrade(grade) {
+      currentGradeFilter = grade;
+      document.querySelectorAll('.grade-filter').forEach(btn => {
+        if (btn.dataset.grade === grade) {
+          btn.className = 'grade-filter px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-white';
+        } else {
+          btn.className = 'grade-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700';
+        }
+      });
+      renderFaculty();
+    }
+
+    function renderStreakGrid() {
+      const grid = document.getElementById('streakDaysGrid');
+      const badge = document.getElementById('streakCounterBadge');
+      const btn = document.getElementById('dailyCheckInBtn');
+      const streak = userProfile.streak || 0;
+
+      if (badge) {
+        badge.textContent = streak >= 5
+          ? `🏅 Mevcut Seri: ${streak} Gün (İstikrarlı Öğretmen Adayı)`
+          : `Mevcut Seri: ${streak} Gün`;
+      }
+
+      const cycleStart = streak > 0 && streak % 5 === 0
+        ? streak - 4
+        : Math.floor(streak / 5) * 5 + 1;
+
+      grid.innerHTML = '';
+      for (let i = 0; i < 5; i++) {
+        const dayNum = cycleStart + i;
+        const completed = dayNum <= streak;
+        const isMilestone = dayNum % 5 === 0;
+        grid.innerHTML += `
+          <div class="rounded-xl py-2.5 text-center border ${completed ? 'bg-amber-50 border-amber-400 text-amber-800' : 'bg-slate-50 border-slate-200 text-slate-400'}">
+            <div class="text-xs font-extrabold">G${dayNum} ${isMilestone ? '🏅' : ''}</div>
+            <div class="text-xs mt-0.5 font-bold">${completed ? '✓' : '•'}</div>
+          </div>
+        `;
+      }
+
+      const today = new Date().toDateString();
+      if (btn) {
+        if (userProfile.lastCheckInDate === today) {
+          btn.textContent = `✓ Bugünkü Yoklama Alındı (${streak}. Gün)`;
+          btn.classList.add('opacity-75');
+        } else {
+          const nextDay = streak + 1;
+          const nextXp = nextDay % 5 === 0 ? 50 : 25;
+          btn.textContent = nextDay % 5 === 0
+            ? `Günlük Yoklamayı Al (${nextDay}. Gün Özel +${nextXp} XP Bonus!)`
+            : `Günlük Yoklamayı Al (+${nextXp} XP)`;
+          btn.classList.remove('opacity-75');
+        }
+      }
+    }
+
+    function claimDailyCheckIn() {
+      const today = new Date().toDateString();
+      if (userProfile.lastCheckInDate === today) {
+        showToast('Bugünkü yoklamanı zaten aldın!');
+        return;
+      }
+      userProfile.streak = (userProfile.streak || 0) + 1;
+      userProfile.lastCheckInDate = today;
+
+      const isMilestone = userProfile.streak % 5 === 0;
+      const earnedXp = isMilestone ? 50 : 25;
+      userProfile.xp += earnedXp;
+
+      saveAllState();
+      updateProfileUI();
+      renderStreakGrid();
+
+      if (isMilestone) {
+        showToast(`🏅 Tebrikler! ${userProfile.streak}. Gün Seri Bonusu (+${earnedXp} XP) ve İstikrarlı Öğretmen Adayı rozeti!`);
+      } else {
+        showToast(`🎉 Günlük yoklama alındı! +${earnedXp} XP (Seri: ${userProfile.streak}. Gün)`);
+      }
+    }
+
+    function updateStudyProgressUI() {
+      const accuracy = dailyStudyStats.solved > 0
+        ? Math.round((dailyStudyStats.correct / dailyStudyStats.solved) * 100)
+        : 0;
+      document.getElementById('dailyStudyStatsText').textContent =
+        `Bugün: ${dailyStudyStats.solved} Çözülen • %${accuracy} Doğruluk`;
+
+      const goalPct = Math.min(100, Math.round((dailyStudyStats.solved / Math.max(1, ydsQuestionsData.length)) * 100));
+      document.getElementById('dailyStudyProgressBar').style.width = `${goalPct}%`;
+      document.getElementById('notebookCountBadge').textContent = wordNotebook.length;
+    }
+
+    function setYdsMode(mode) {
+      currentYdsMode = mode;
+      ['quiz', 'flashcard', 'notebook'].forEach(m => {
+        const btn = document.getElementById(`modeBtn-${m}`);
+        if (m === mode) {
+          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold navy-gradient text-white shadow-xs transition';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        }
+      });
+
+      const practiceCard = document.getElementById('ydsPracticeCard');
+      const quizView = document.getElementById('ydsQuizView');
+      const flashView = document.getElementById('ydsFlashcardView');
+      const notebookView = document.getElementById('ydsNotebookView');
+      const xpLabel = document.getElementById('ydsXpLabel');
+
+      if (mode === 'notebook') {
+        practiceCard.classList.add('hidden');
+        notebookView.classList.remove('hidden');
+        renderWordNotebook();
+      } else {
+        notebookView.classList.add('hidden');
+        practiceCard.classList.remove('hidden');
+        if (mode === 'quiz') {
+          quizView.classList.remove('hidden');
+          flashView.classList.add('hidden');
+          xpLabel.classList.remove('hidden');
+        } else {
+          quizView.classList.add('hidden');
+          flashView.classList.remove('hidden');
+          xpLabel.classList.add('hidden');
+        }
+        renderYdsQuestion();
+      }
+    }
+
+    function updateBookmarkButtonState(item) {
+      const btn = document.getElementById('bookmarkWordBtn');
+      if (!btn || !item) return;
+      const targetWord = item.options[item.correct];
+      const exists = wordNotebook.some(w => w.word.toLowerCase() === targetWord.toLowerCase());
+      if (exists) {
+        btn.textContent = '★ Defterimde Kayıtlı';
+        btn.className = 'px-3 py-1.5 rounded-lg border border-amber-500 bg-amber-500 text-white text-xs font-bold transition';
+      } else {
+        btn.textContent = '⭐ Defterime Ekle';
+        btn.className = 'px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold transition';
+      }
+    }
+
+    function toggleBookmarkCurrentWord() {
+      if (ydsQuestionsData.length === 0) return;
+      const item = ydsQuestionsData[currentYdsIdx];
+      const targetWord = item.options[item.correct];
+      const existingIdx = wordNotebook.findIndex(w => w.word.toLowerCase() === targetWord.toLowerCase());
+
+      if (existingIdx > -1) {
+        wordNotebook.splice(existingIdx, 1);
+        showToast(`"${targetWord}" kelime defterinden çıkarıldı.`);
+      } else {
+        wordNotebook.unshift({
+          id: Date.now(),
+          word: targetWord,
+          sentence: item.q.replace('_______', `[${targetWord}]`),
+          explanation: item.explanation
+        });
+        showToast(`⭐ "${targetWord}" kişisel kelime defterine kaydedildi!`);
+      }
+      localStorage.setItem('nef_elt_v3_notebook', JSON.stringify(wordNotebook));
+      updateBookmarkButtonState(item);
+      updateStudyProgressUI();
+    }
+
+    function removeNotebookWord(id) {
+      wordNotebook = wordNotebook.filter(w => w.id !== id);
+      localStorage.setItem('nef_elt_v3_notebook', JSON.stringify(wordNotebook));
+      updateStudyProgressUI();
+      renderWordNotebook();
+      showToast('Kelime defterden kaldırıldı.');
+    }
+
+    function renderWordNotebook() {
+      const container = document.getElementById('notebookListContainer');
+      if (wordNotebook.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 bg-slate-50 rounded-xl border border-dashed border-slate-300">
+            <p class="text-xs font-bold text-slate-600">Kelime defterin henüz boş.</p>
+            <p class="text-[11px] text-slate-400 mt-1">Test veya Flashcard modundayken sağ üstteki <strong>"⭐ Defterime Ekle"</strong> butonuna basarak zorlandığın kelimeleri buraya kaydedebilirsin.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = wordNotebook.map(entry => `
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2.5 py-0.5 rounded-lg navy-gradient text-white text-xs font-extrabold">${entry.word}</span>
+            <button onclick="removeNotebookWord(${entry.id})" class="px-2.5 py-1 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 text-[11px] font-bold">
+              Defterden Çıkar
+            </button>
+          </div>
+          <p class="text-xs font-semibold text-slate-800 italic">"${entry.sentence}"</p>
+          <div class="text-[11px] text-slate-600 bg-white p-2.5 rounded-lg border border-slate-200 leading-relaxed">
+            ${entry.explanation}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function flipFlashcard() {
+      const backBox = document.getElementById('flashcardBackBox');
+      backBox.classList.toggle('hidden');
+    }
+
+    function renderYdsQuestion() {
+      ydsAnswered = false;
+      updateStudyProgressUI();
+
+      if (ydsQuestionsData.length === 0) {
+        document.getElementById('ydsQuestionText').textContent = 'Henüz YDS sorusu eklenmemiş.';
+        document.getElementById('ydsOptionsContainer').innerHTML = '';
+        return;
+      }
+      if (currentYdsIdx >= ydsQuestionsData.length) currentYdsIdx = 0;
+
+      const item = ydsQuestionsData[currentYdsIdx];
+      updateBookmarkButtonState(item);
+
+      const dailyBadge = document.getElementById('dailyYdsBadge');
+      if (currentYdsIdx === dailyTargetIdx) {
+        dailyBadge.classList.remove('hidden');
+      } else {
+        dailyBadge.classList.add('hidden');
+      }
+
+      document.getElementById('ydsQuestionCounter').textContent = `Soru (${currentYdsIdx + 1} / ${ydsQuestionsData.length})`;
+      document.getElementById('ydsQuestionText').textContent = `"${item.q}"`;
+
+      const targetWord = item.options[item.correct];
+      document.getElementById('flashcardTargetWord').textContent = targetWord;
+      document.getElementById('flashcardContextSentence').textContent = `"${item.q.replace('_______', targetWord)}"`;
+      const backBox = document.getElementById('flashcardBackBox');
+      backBox.classList.add('hidden');
+      backBox.innerHTML = item.explanation;
+
+      const expBox = document.getElementById('ydsExplanationBox');
+      expBox.classList.add('hidden');
+      expBox.innerHTML = '';
+
+      const optsContainer = document.getElementById('ydsOptionsContainer');
+      optsContainer.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+
+      item.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'yds-opt-btn w-full text-left px-4 py-3 rounded-xl border border-slate-200 hover:border-blue-800 hover:bg-blue-50/40 text-xs md:text-sm font-semibold text-slate-800 transition flex items-center gap-2.5';
+        btn.innerHTML = `<span class="font-extrabold text-blue-900">${letters[idx]})</span> <span>${opt}</span>`;
+        btn.onclick = () => checkYdsAnswer(idx, btn);
+        optsContainer.appendChild(btn);
+      });
+    }
+
+    function checkYdsAnswer(selectedIdx, clickedBtn) {
+      if (ydsAnswered) return;
+      ydsAnswered = true;
+
+      const item = ydsQuestionsData[currentYdsIdx];
+      const allBtns = document.querySelectorAll('.yds-opt-btn');
+      const expBox = document.getElementById('ydsExplanationBox');
+
+      dailyStudyStats.solved += 1;
+
+      allBtns.forEach((b, i) => {
+        b.disabled = true;
+        if (i === item.correct) {
+          b.classList.remove('border-slate-200');
+          b.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900');
+        }
+      });
+
+      if (selectedIdx === item.correct) {
+        dailyStudyStats.correct += 1;
+        userProfile.xp += 50;
+        saveAllState();
+        updateProfileUI();
+        expBox.className = 'mt-5 p-4 rounded-xl border border-emerald-200 bg-emerald-50/80 text-emerald-950 text-xs leading-relaxed';
+        expBox.innerHTML = `<div class="font-extrabold text-emerald-700 mb-1">✅ Tebrikler! Doğru Cevap (+50 XP)</div>${item.explanation}`;
+        showToast('Doğru cevap! +50 XP kazandın.');
+      } else {
+        clickedBtn.classList.remove('border-slate-200');
+        clickedBtn.classList.add('border-red-400', 'bg-red-50', 'text-red-900');
+        expBox.className = 'mt-5 p-4 rounded-xl border border-amber-200 bg-amber-50/80 text-slate-800 text-xs leading-relaxed';
+        expBox.innerHTML = `<div class="font-extrabold text-red-700 mb-1">❌ Yanlış Cevap — Soru Çözümü (İstersen ⭐ Defterime Ekle ile kaydedebilirsin):</div>${item.explanation}`;
+      }
+
+      localStorage.setItem('nef_elt_v3_daily_stats', JSON.stringify(dailyStudyStats));
+      updateStudyProgressUI();
+    }
+
+    function nextYdsQuestion() {
+      if (ydsQuestionsData.length === 0) return;
+      currentYdsIdx = (currentYdsIdx + 1) % ydsQuestionsData.length;
+      renderYdsQuestion();
+    }
+
+    function randomYdsQuestion() {
+      if (ydsQuestionsData.length <= 1) return;
+      let nextIdx = currentYdsIdx;
+      while (nextIdx === currentYdsIdx) {
+        nextIdx = Math.floor(Math.random() * ydsQuestionsData.length);
+      }
+      currentYdsIdx = nextIdx;
+      renderYdsQuestion();
+    }
+
+    function openBulkYdsModal() {
+      document.getElementById('bulkYdsJsonInput').value = '';
+      document.getElementById('bulkYdsModal').classList.remove('hidden');
+    }
+
+    function loadDefault50Questions() {
+      ydsQuestionsData = [...DEFAULT_YDS_QUESTIONS];
+      dailyTargetIdx = getDailyQuestionIndex(ydsQuestionsData.length);
+      currentYdsIdx = 0;
+      saveAllState();
+      renderYdsQuestion();
+      closeModal('bulkYdsModal');
+      showToast('📚 50 soruluk akademik YDS paketi buluta yüklendi!');
+    }
+
+    function importBulkYds(mode) {
+      const raw = document.getElementById('bulkYdsJsonInput').value.trim();
+      if (!raw) {
+        showToast('Lütfen JSON formatında soru listesini yapıştırın.');
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed) || parsed.length === 0) {
+          showToast('Geçerli bir soru dizisi (array) bulunamadı.');
+          return;
+        }
+        const normalized = parsed.map((item, idx) => ({
+          id: item.id || Date.now() + idx,
+          q: item.q,
+          options: item.options,
+          correct: Number(item.correct) || 0,
+          explanation: item.explanation || ''
+        })).filter(item => item.q && Array.isArray(item.options) && item.options.length === 4);
+
+        if (normalized.length === 0) {
+          showToast('Soru formatı hatalı. Her soruda q ve 4 şıklı options alanı olmalı.');
+          return;
+        }
+
+        if (mode === 'replace') {
+          ydsQuestionsData = normalized;
+        } else {
+          ydsQuestionsData = [...ydsQuestionsData, ...normalized];
+        }
+
+        dailyTargetIdx = getDailyQuestionIndex(ydsQuestionsData.length);
+        currentYdsIdx = 0;
+        saveAllState();
+        renderYdsQuestion();
+        closeModal('bulkYdsModal');
+        showToast(`✅ ${normalized.length} soru başarıyla ${mode === 'replace' ? 'güncellendi' : 'eklendi'}!`);
+      } catch (e) {
+        showToast('JSON formatı okunamadı. Lütfen sözdizimini kontrol edin.');
+      }
+    }
+
+    function openYdsModal() {
+      document.getElementById('ydsNewQuestionInput').value = '';
+      document.getElementById('ydsOptA').value = '';
+      document.getElementById('ydsOptB').value = '';
+      document.getElementById('ydsOptC').value = '';
+      document.getElementById('ydsOptD').value = '';
+      document.getElementById('ydsExplanationInput').value = '';
+      document.getElementById('ydsModal').classList.remove('hidden');
+    }
+
+    function addNewYdsQuestion() {
+      const q = document.getElementById('ydsNewQuestionInput').value.trim();
+      const optA = document.getElementById('ydsOptA').value.trim();
+      const optB = document.getElementById('ydsOptB').value.trim();
+      const optC = document.getElementById('ydsOptC').value.trim();
+      const optD = document.getElementById('ydsOptD').value.trim();
+      const correct = parseInt(document.getElementById('ydsCorrectSelect').value, 10);
+      const explanation = document.getElementById('ydsExplanationInput').value.trim();
+
+      if (!q || !optA || !optB || !optC || !optD || !explanation) {
+        showToast('Lütfen soru, tüm şıklar ve çözüm açıklamasını doldurun.');
+        return;
+      }
+
+      ydsQuestionsData.push({
+        id: Date.now(),
+        q,
+        options: [optA, optB, optC, optD],
+        correct,
+        explanation
+      });
+
+      currentYdsIdx = ydsQuestionsData.length - 1;
+      saveAllState();
+      renderYdsQuestion();
+      closeModal('ydsModal');
+      showToast('Yeni YDS sorusu havuza ve buluta eklendi!');
+    }
+
+    function confirmDeleteCurrentYdsQuestion() {
+      if (ydsQuestionsData.length <= 1) {
+        showToast('Sistemde en az 1 soru kalmalıdır.');
+        return;
+      }
+      askConfirmation('Ekrandaki bu YDS sorusunu havuzdan kalıcı olarak silmek istediğinize emin misiniz?', () => {
+        ydsQuestionsData.splice(currentYdsIdx, 1);
+        dailyTargetIdx = getDailyQuestionIndex(ydsQuestionsData.length);
+        currentYdsIdx = 0;
+        saveAllState();
+        renderYdsQuestion();
+        showToast('YDS sorusu silindi.');
+      });
+    }
+
+    function renderLeaderboard() {
+      const container = document.getElementById('leaderboardContainer');
+      const hint = document.getElementById('adminLeaderboardHint');
+      if (isAdmin) hint.classList.remove('hidden');
+      else hint.classList.add('hidden');
+
+      if (leaderboardData.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 bg-slate-50 rounded-xl border border-dashed border-slate-300">
+            <p class="text-xs font-bold text-slate-600">Henüz Onur Tablosu'na kayıtlı öğrenci yok.</p>
+            <p class="text-[11px] text-slate-400 mt-1">Sağ üstteki <strong>Öğrenci Girişi</strong> butonundan giriş yapan ilk öğrenci olarak 1. sıraya yerleşebilirsin!</p>
+          </div>
+        `;
+        return;
+      }
+
+      const sorted = [...leaderboardData].sort((a, b) => b.xp - a.xp);
+      container.innerHTML = sorted.map((student, index) => {
+        const rank = getRankInfo(student.xp);
+        const isCurrentUser = userProfile.isRegistered && student.name.toLowerCase() === userProfile.name.toLowerCase();
+        return `
+          <div class="p-3.5 rounded-xl border ${isCurrentUser ? 'border-blue-600 bg-blue-50/40' : 'border-slate-200 bg-white'} flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg ${index === 0 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700'} font-extrabold text-xs flex items-center justify-center">
+                #${index + 1}
+              </div>
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-bold text-sm text-slate-900">${student.name}</span>
+                  ${isCurrentUser ? '<span class="px-1.5 py-0.5 rounded bg-blue-900 text-white text-[10px] font-bold">SEN</span>' : ''}
+                  <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px] font-semibold">${student.grade}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">${rank.title}</span>
+                </div>
+                <div class="text-[11px] text-slate-400 mt-0.5">${student.notesCount || 0} Ders Notu Paylaşımı</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="font-extrabold text-blue-900 text-sm">${student.xp} XP</span>
+              ${isAdmin ? `<button onclick="confirmDeleteLeaderboardUser(${student.id})" class="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold shadow-xs">Sil</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function confirmDeleteLeaderboardUser(id) {
+      const target = leaderboardData.find(u => u.id === id);
+      askConfirmation(`"${target ? target.name : 'Bu öğrenciyi'}" Onur Tablosu'ndan silmek istediğinize emin misiniz?`, () => {
+        leaderboardData = leaderboardData.filter(u => u.id !== id);
+        if (target && userProfile.isRegistered && target.name.toLowerCase() === userProfile.name.toLowerCase()) {
+          userProfile = { name: 'Misafir Öğrenci', grade: 'Misafir', email: '', xp: 0, notesCount: 0, streak: 0, lastCheckInDate: null, dailyUploadDate: null, dailyUploadCount: 0, isRegistered: false };
+          updateProfileUI();
+        }
+        saveAllState();
+        renderLeaderboard();
+        showToast('Kullanıcı Onur Tablosu\'ndan silindi.');
+      });
+    }
+
+    function renderAnnouncements() {
+      const list = document.getElementById('announcementsList');
+      list.innerHTML = announcementsData.map(a => `
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 flex items-start justify-between gap-3">
+          <div>
+            <span class="text-[10px] font-bold text-amber-600 uppercase">${a.date}</span>
+            <h4 class="font-bold text-sm text-slate-900 mt-0.5">${a.title}</h4>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">${a.body}</p>
+          </div>
+          ${isAdmin ? `<button onclick="confirmDeleteAnnouncement(${a.id})" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-700 text-[11px] font-bold shrink-0">Sil</button>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function renderJobs() {
+      const list = document.getElementById('jobsList');
+      list.innerHTML = jobsData.map(j => `
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col justify-between gap-2">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-900 text-[10px] font-bold">${j.location}</span>
+              ${isAdmin ? `<button onclick="confirmDeleteJob(${j.id})" class="px-2 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-bold">Sil</button>` : ''}
+            </div>
+            <h4 class="font-bold text-sm text-slate-900 mt-2">${j.title}</h4>
+            <p class="text-xs text-slate-600 mt-1">${j.desc}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openCloudModal() {
+      document.getElementById('cloudApiUrlInput').value = cloudApiUrl;
+      document.getElementById('cloudModal').classList.remove('hidden');
+    }
+
+    function saveCloudUrl() {
+      cloudApiUrl = document.getElementById('cloudApiUrlInput').value.trim();
+      localStorage.setItem('nef_elt_v3_cloud_url', cloudApiUrl);
+      closeModal('cloudModal');
+      syncFromCloud();
+      pushToCloud();
+      showToast('Bulut veritabanı bağlantısı kaydedildi!');
+    }
+
+    function resetDefaultCloudUrl() {
+      cloudApiUrl = DEFAULT_CLOUD_API_URL;
+      localStorage.removeItem('nef_elt_v3_cloud_url');
+      document.getElementById('cloudApiUrlInput').value = cloudApiUrl;
+      syncFromCloud();
+      showToast('Varsayılan kalıcı bulut bağlantısına dönüldü.');
+    }
+
+    function openProfileModal() {
+      if (userProfile.isRegistered) {
+        document.getElementById('inputStudentName').value = userProfile.name;
+        document.getElementById('inputStudentGrade').value = userProfile.grade;
+        document.getElementById('inputStudentEmail').value = userProfile.email || '';
+      }
+      document.getElementById('profileModal').classList.remove('hidden');
+    }
+
+    function saveStudentProfile() {
+      const name = document.getElementById('inputStudentName').value.trim();
+      const grade = document.getElementById('inputStudentGrade').value;
+      const email = document.getElementById('inputStudentEmail').value.trim();
+      if (!name) {
+        showToast('Lütfen adınızı ve soyadınızı girin.');
+        return;
+      }
+      const existing = leaderboardData.find(u => u.name.toLowerCase() === name.toLowerCase());
+      userProfile.name = name;
+      userProfile.grade = grade;
+      userProfile.email = email;
+      userProfile.isRegistered = true;
+      if (existing && existing.xp > userProfile.xp) {
+        userProfile.xp = existing.xp;
+        userProfile.notesCount = existing.notesCount || 0;
+      }
+      saveAllState();
+      updateProfileUI();
+      renderFaculty();
+      renderLeaderboard();
+      closeModal('profileModal');
+      showToast(`Hoş geldin ${name}! Profilin Onur Tablosu'na bağlandı.`);
+    }
+
+    function logoutStudent() {
+      userProfile = { name: 'Misafir Öğrenci', grade: 'Misafir', email: '', xp: 0, notesCount: 0, streak: 0, lastCheckInDate: null, dailyUploadDate: null, dailyUploadCount: 0, isRegistered: false };
+      saveLocalOnly();
+      updateProfileUI();
+      renderFaculty();
+      renderStreakGrid();
+      renderLeaderboard();
+      closeModal('profileModal');
+      showToast('Çıkış yapıldı, Misafir Moduna geçildi.');
+    }
+
+    function openAdminModal() {
+      if (isAdmin) {
+        logoutAdmin();
+        return;
+      }
+      document.getElementById('adminPasswordInput').value = '';
+      document.getElementById('adminModal').classList.remove('hidden');
+    }
+
+    function verifyAdmin() {
+      const pass = document.getElementById('adminPasswordInput').value.trim();
+      if (pass === 'NEFELT2026') {
+        isAdmin = true;
+        document.getElementById('adminStatusIcon').textContent = '🛡️';
+        document.getElementById('adminBtnText').textContent = 'Yönetici Açık';
+        document.getElementById('adminBtn').className = 'px-3 py-1.5 rounded-lg text-xs font-bold border border-amber-400 bg-amber-50 text-amber-800 flex items-center gap-1.5 transition';
+        document.getElementById('adminBanner').classList.remove('hidden');
+        document.getElementById('addFacultyBtn').classList.remove('hidden');
+        document.getElementById('addYdsBtn').classList.remove('hidden');
+        document.getElementById('deleteYdsBtn').classList.remove('hidden');
+        document.getElementById('addAnnouncementBtn').classList.remove('hidden');
+        document.getElementById('addJobBtn').classList.remove('hidden');
+        closeModal('adminModal');
+        renderAll();
+        showToast('Yönetici yetkisi açıldı.');
+      } else {
+        showToast('Hatalı yönetici şifresi!');
+      }
+    }
+
+    function logoutAdmin() {
+      isAdmin = false;
+      document.getElementById('adminStatusIcon').textContent = '🔒';
+      document.getElementById('adminBtnText').textContent = 'Yönetici Girişi';
+      document.getElementById('adminBtn').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 flex items-center gap-1.5 transition';
+      document.getElementById('adminBanner').classList.add('hidden');
+      document.getElementById('addFacultyBtn').classList.add('hidden');
+      document.getElementById('addYdsBtn').classList.add('hidden');
+      document.getElementById('deleteYdsBtn').classList.add('hidden');
+      document.getElementById('addAnnouncementBtn').classList.add('hidden');
+      document.getElementById('addJobBtn').classList.add('hidden');
+      renderAll();
+      showToast('Yönetici çıkışı yapıldı.');
+    }
+
+    function openNoteModal() {
+      const sel = document.getElementById('noteFacultySelect');
+      sel.innerHTML = facultyData.map(f => `<option value="${f.id}">${f.name}</option>`).join('');
+
+      const today = new Date().toDateString();
+      const usedToday = userProfile.dailyUploadDate === today ? (userProfile.dailyUploadCount || 0) : 0;
+      const remainingBase = Math.max(0, DAILY_BASE_REWARD_LIMIT - usedToday);
+      const capEl = document.getElementById('dailyCapInfoText');
+      if (capEl) {
+        capEl.textContent = remainingBase > 0
+          ? `Bugün kalan taban ödül hakkın: ${remainingBase} / ${DAILY_BASE_REWARD_LIMIT} (+${NOTE_BASE_XP} XP). Tartışma sorusu eklersen +${DISCUSSION_LINK_XP} XP bonus kazanırsın.`
+          : `Bugünkü ${DAILY_BASE_REWARD_LIMIT} taban ödül hakkını doldurdun (0 XP taban). Yine de not yükleyip arkadaş oylarından (+${HELPFUL_VOTE_XP} XP) puan kazanabilirsin.`;
+      }
+
+      document.getElementById('noteModal').classList.remove('hidden');
+    }
+
+    function addNewNote() {
       const facultyId = document.getElementById('noteFacultySelect').value;
       const grade = document.getElementById('noteGradeSelect').value;
       const course = document.getElementById('noteCourseInput').value.trim();
@@ -80,7 +1903,6 @@ function addNewNote() {
         () => {
           notesData = notesData.filter(n => n.id !== id);
 
-          // Onur Tablosu'ndan (leaderboard) puanı ve not sayısını düş
           const authorName = targetNote.author || '';
           if (authorName && authorName !== 'Misafir Öğrenci') {
             const lbIdx = leaderboardData.findIndex(u => u.name.toLowerCase() === authorName.toLowerCase());
@@ -89,7 +1911,6 @@ function addNewNote() {
               leaderboardData[lbIdx].notesCount = Math.max(0, (leaderboardData[lbIdx].notesCount || 1) - 1);
             }
 
-            // Eğer silinen not o an giriş yapmış kullanıcıya aitse kendi profilinden de düş
             if (userProfile.isRegistered && userProfile.name.toLowerCase() === authorName.toLowerCase()) {
               userProfile.xp = Math.max(0, (userProfile.xp || 0) - totalDeductXp);
               userProfile.notesCount = Math.max(0, (userProfile.notesCount || 1) - 1);
@@ -104,3 +1925,70 @@ function addNewNote() {
         }
       );
     }
+
+    function openAnnouncementModal() { document.getElementById('announcementModal').classList.remove('hidden'); }
+    function addAnnouncement() {
+      const title = document.getElementById('annTitleInput').value.trim();
+      const body = document.getElementById('annBodyInput').value.trim();
+      if (!title || !body) return;
+      announcementsData.unshift({ id: Date.now(), title, body, date: 'Yeni Duyuru' });
+      saveAllState();
+      renderAnnouncements();
+      closeModal('announcementModal');
+      document.getElementById('annTitleInput').value = '';
+      document.getElementById('annBodyInput').value = '';
+      showToast('Duyuru yayınlandı.');
+    }
+    function confirmDeleteAnnouncement(id) {
+      askConfirmation('Bu duyuruyu silmek istediğinize emin misiniz?', () => {
+        announcementsData = announcementsData.filter(a => a.id !== id);
+        saveAllState();
+        renderAnnouncements();
+        showToast('Duyuru silindi.');
+      });
+    }
+
+    function openJobModal() { document.getElementById('jobModal').classList.remove('hidden'); }
+    function addJob() {
+      const title = document.getElementById('jobTitleInput').value.trim();
+      const location = document.getElementById('jobLocationInput').value.trim() || 'Balıkesir';
+      const desc = document.getElementById('jobDescInput').value.trim();
+      if (!title || !desc) return;
+      jobsData.unshift({ id: Date.now(), title, location, desc });
+      saveAllState();
+      renderJobs();
+      closeModal('jobModal');
+      document.getElementById('jobTitleInput').value = '';
+      document.getElementById('jobLocationInput').value = '';
+      document.getElementById('jobDescInput').value = '';
+      showToast('İlan yayınlandı.');
+    }
+    function confirmDeleteJob(id) {
+      askConfirmation('Bu iş / özel ders ilanını silmek istediğinize emin misiniz?', () => {
+        jobsData = jobsData.filter(j => j.id !== id);
+        saveAllState();
+        renderJobs();
+        showToast('İlan silindi.');
+      });
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function renderAll() {
+      updateProfileUI();
+      renderFaculty();
+      renderStreakGrid();
+      renderLeaderboard();
+      renderAnnouncements();
+      renderJobs();
+      updateStudyProgressUI();
+    }
+
+    renderAll();
+    renderYdsQuestion();
+    syncFromCloud();
+  </script>
+</body>
+</html>
