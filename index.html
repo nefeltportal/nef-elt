@@ -1848,7 +1848,7 @@
       document.getElementById('noteModal').classList.remove('hidden');
     }
 
-    function addNewNote() {
+   function addNewNote() {
       const facultyId = document.getElementById('noteFacultySelect').value;
       const grade = document.getElementById('noteGradeSelect').value;
       const course = document.getElementById('noteCourseInput').value.trim();
@@ -1883,6 +1883,8 @@
         discussionPrompt,
         link,
         author: userProfile.name,
+        earnedBaseXp: baseXpEarned,
+        earnedDiscussionXp: discussionXpEarned,
         helpfulVotes: [],
         comments: []
       });
@@ -1912,77 +1914,43 @@
     }
 
     function confirmDeleteNote(id) {
-      askConfirmation('Bu ders notunu ve altındaki tüm yorumları kalıcı olarak silmek istediğinize emin misiniz?', () => {
-        notesData = notesData.filter(n => n.id !== id);
-        saveAllState();
-        renderFaculty();
-        showToast('Ders notu silindi.');
-      });
-    }
+      const targetNote = notesData.find(n => n.id === id);
+      if (!targetNote) return;
 
-    function openAnnouncementModal() { document.getElementById('announcementModal').classList.remove('hidden'); }
-    function addAnnouncement() {
-      const title = document.getElementById('annTitleInput').value.trim();
-      const body = document.getElementById('annBodyInput').value.trim();
-      if (!title || !body) return;
-      announcementsData.unshift({ id: Date.now(), title, body, date: 'Yeni Duyuru' });
-      saveAllState();
-      renderAnnouncements();
-      closeModal('announcementModal');
-      document.getElementById('annTitleInput').value = '';
-      document.getElementById('annBodyInput').value = '';
-      showToast('Duyuru yayınlandı.');
-    }
-    function confirmDeleteAnnouncement(id) {
-      askConfirmation('Bu duyuruyu silmek istediğinize emin misiniz?', () => {
-        announcementsData = announcementsData.filter(a => a.id !== id);
-        saveAllState();
-        renderAnnouncements();
-        showToast('Duyuru silindi.');
-      });
-    }
+      const baseXp = targetNote.earnedBaseXp !== undefined ? targetNote.earnedBaseXp : NOTE_BASE_XP;
+      const discussionXp = targetNote.earnedDiscussionXp !== undefined
+        ? targetNote.earnedDiscussionXp
+        : (targetNote.discussionPrompt ? DISCUSSION_LINK_XP : 0);
+      const votesCount = Array.isArray(targetNote.helpfulVotes) ? targetNote.helpfulVotes.length : 0;
+      const voteXp = Math.min(votesCount, MAX_HELPFUL_VOTES_FOR_XP) * HELPFUL_VOTE_XP;
+      const totalDeductXp = baseXp + discussionXp + voteXp;
 
-    function openJobModal() { document.getElementById('jobModal').classList.remove('hidden'); }
-    function addJob() {
-      const title = document.getElementById('jobTitleInput').value.trim();
-      const location = document.getElementById('jobLocationInput').value.trim() || 'Balıkesir';
-      const desc = document.getElementById('jobDescInput').value.trim();
-      if (!title || !desc) return;
-      jobsData.unshift({ id: Date.now(), title, location, desc });
-      saveAllState();
-      renderJobs();
-      closeModal('jobModal');
-      document.getElementById('jobTitleInput').value = '';
-      document.getElementById('jobLocationInput').value = '';
-      document.getElementById('jobDescInput').value = '';
-      showToast('İlan yayınlandı.');
-    }
-    function confirmDeleteJob(id) {
-      askConfirmation('Bu iş / özel ders ilanını silmek istediğinize emin misiniz?', () => {
-        jobsData = jobsData.filter(j => j.id !== id);
-        saveAllState();
-        renderJobs();
-        showToast('İlan silindi.');
-      });
-    }
+      askConfirmation(
+        `"${targetNote.title}" notunu silmek istediğinize emin misiniz? Paylaşan öğrenciden (${targetNote.author}) bu nottan kazandığı -${totalDeductXp} XP Onur Tablosu'ndan düşülecektir.`,
+        () => {
+          notesData = notesData.filter(n => n.id !== id);
 
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
-    }
+          // Onur Tablosu'ndan (leaderboard) puanı ve not sayısını düş
+          const authorName = targetNote.author || '';
+          if (authorName && authorName !== 'Misafir Öğrenci') {
+            const lbIdx = leaderboardData.findIndex(u => u.name.toLowerCase() === authorName.toLowerCase());
+            if (lbIdx > -1) {
+              leaderboardData[lbIdx].xp = Math.max(0, (leaderboardData[lbIdx].xp || 0) - totalDeductXp);
+              leaderboardData[lbIdx].notesCount = Math.max(0, (leaderboardData[lbIdx].notesCount || 1) - 1);
+            }
 
-    function renderAll() {
-      updateProfileUI();
-      renderFaculty();
-      renderStreakGrid();
-      renderLeaderboard();
-      renderAnnouncements();
-      renderJobs();
-      updateStudyProgressUI();
-    }
+            // Eğer silinen not o an giriş yapmış kullanıcıya aitse kendi profilinden de düş
+            if (userProfile.isRegistered && userProfile.name.toLowerCase() === authorName.toLowerCase()) {
+              userProfile.xp = Math.max(0, (userProfile.xp || 0) - totalDeductXp);
+              userProfile.notesCount = Math.max(0, (userProfile.notesCount || 1) - 1);
+              updateProfileUI();
+            }
+          }
 
-    renderAll();
-    renderYdsQuestion();
-    syncFromCloud();
-  </script>
-</body>
-</html>
+          saveAllState();
+          renderFaculty();
+          renderLeaderboard();
+          showToast(`Ders notu silindi. ${authorName} adlı öğrenciden -${totalDeductXp} XP düşüldü.`);
+        }
+      );
+    }
