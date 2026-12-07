@@ -20,8 +20,12 @@
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
     <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl navy-gradient flex items-center justify-center text-white font-extrabold text-sm shadow">
-          NEF
+        <!-- NEF ELT Logo (logo.png yoksa yedek NEF kutusu görünür) -->
+        <div class="w-12 h-12 rounded-full overflow-hidden border border-slate-200 shadow-xs bg-white flex items-center justify-center shrink-0">
+          <img src="logo.png" alt="NEF ELT Logo" class="w-full h-full object-cover" onerror="this.style.display='none'; document.getElementById('logoFallback').classList.remove('hidden');" />
+          <div id="logoFallback" class="hidden w-full h-full navy-gradient flex items-center justify-center text-white font-extrabold text-xs">
+            NEF
+          </div>
         </div>
         <div>
           <div class="flex items-center gap-2">
@@ -78,13 +82,16 @@
       <div class="bg-amber-50 border border-amber-300 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 flex-wrap">
           <span class="px-2 py-1 rounded-md bg-amber-600 text-white text-[10px] font-extrabold uppercase">Yönetici Yetkisi Açık</span>
-          <span class="text-xs text-slate-700">Hoca, YDS sorusu, ders notu, duyuru, ilan ve Onur Tablosu'nu yönetebilirsiniz.</span>
+          <span class="text-xs text-slate-700">Hoca, YDS havuzu, ders notu, duyuru, ilan ve Onur Tablosu'nu yönetebilirsiniz.</span>
         </div>
-        <div class="flex items-center gap-3">
-          <button onclick="openCloudModal()" class="px-2.5 py-1 rounded-lg bg-blue-900 text-white text-[11px] font-bold hover:opacity-95">
-            ☁️ Bulut Veritabanı Ayarı
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="openBulkYdsModal()" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-[11px] font-bold hover:opacity-95">
+            📥 Haftalık YDS Havuzu Yükle
           </button>
-          <button onclick="logoutAdmin()" class="text-xs font-bold text-amber-800 underline hover:text-amber-950">Çıkış</button>
+          <button onclick="openCloudModal()" class="px-2.5 py-1 rounded-lg bg-blue-900 text-white text-[11px] font-bold hover:opacity-95">
+            ☁️ Bulut Ayarı
+          </button>
+          <button onclick="logoutAdmin()" class="text-xs font-bold text-amber-800 underline hover:text-amber-950 ml-1">Çıkış</button>
         </div>
       </div>
     </div>
@@ -194,18 +201,21 @@
               📅 Günün YDS Sorusu
             </span>
             <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-900 text-xs font-bold border border-blue-200" id="ydsQuestionCounter">
-              Soru (1 / 6)
+              Soru (1 / 50)
             </span>
             <span id="ydsXpLabel" class="text-xs font-extrabold text-amber-600">+50 XP</span>
           </div>
-          <div class="flex items-center gap-2 flex-wrap">
+          <div class="flex items-center gap-1.5 flex-wrap">
             <button onclick="toggleBookmarkCurrentWord()" id="bookmarkWordBtn" class="px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold transition">
               ⭐ Defterime Ekle
             </button>
-            <button onclick="openYdsModal()" id="addYdsBtn" class="hidden px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition">
-              + Yeni YDS Sorusu Ekle
+            <button onclick="randomYdsQuestion()" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-900 text-xs font-bold transition">
+              🔀 Karışık
             </button>
-            <button onclick="deleteCurrentYdsQuestion()" id="deleteYdsBtn" class="hidden px-3 py-1.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold transition">
+            <button onclick="openYdsModal()" id="addYdsBtn" class="hidden px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition">
+              + Soru Ekle
+            </button>
+            <button onclick="confirmDeleteCurrentYdsQuestion()" id="deleteYdsBtn" class="hidden px-3 py-1.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold transition">
               Soruyu Sil
             </button>
             <button onclick="nextYdsQuestion()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
@@ -320,6 +330,60 @@
     </section>
 
   </main>
+
+  <!-- MODAL: ONAY PENCERESİ (TÜM SİLME İŞLEMLERİ İÇİN) -->
+  <div id="confirmModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-red-200">
+      <div class="flex items-center gap-2.5 text-red-700 mb-2">
+        <span class="text-xl">⚠️</span>
+        <h3 class="text-base font-extrabold">Silme Onayı</h3>
+      </div>
+      <p id="confirmModalMessage" class="text-xs text-slate-600 leading-relaxed">
+        Bu öğeyi silmek istediğinize emin misiniz? Bu işlem geri alınamaz.
+      </p>
+      <div class="flex justify-end gap-2 mt-5">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+          Vazgeç
+        </button>
+        <button onclick="executeConfirmedAction()" class="px-4 py-2 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white shadow-xs transition">
+          Evet, Sil
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: HAFTALIK TOPLU YDS HAVUZU YÜKLE (ADMİN) -->
+  <div id="bulkYdsModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-4">
+      <div>
+        <h3 class="text-base font-extrabold text-slate-900">📥 Haftalık YDS Kelime & Soru Havuzu Yönetimi</h3>
+        <p class="text-xs text-slate-500 mt-1">
+          İster yerleşik 50 soruluk akademik paketi tek tıkla buluta yükleyebilir, ister her hafta yeni hazırladığın JSON soru listesini yapıştırıp tüm havuzu güncelleyebilirsin.
+        </p>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="text-xs font-extrabold text-blue-950">📚 Yerleşik 50 Soruluk Akademik YDS Paketi</div>
+          <div class="text-[11px] text-blue-800">Buluttaki eski 6 soruyu tek tıkla 50 soruluk güncel havuzla değiştirir.</div>
+        </div>
+        <button onclick="loadDefault50Questions()" class="px-3 py-1.5 rounded-lg navy-gradient text-white text-xs font-bold hover:opacity-95 shrink-0">
+          50 Soruyu Buluta Yükle
+        </button>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Yeni Haftalık Soru Paketi (JSON Formatı)</label>
+        <textarea id="bulkYdsJsonInput" rows="6" placeholder='[{"q":"Soru cümlesi _______ ...","options":["A","B","C","D"],"correct":0,"explanation":"Açıklama..."}]' class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800"></textarea>
+      </div>
+
+      <div class="flex flex-wrap justify-end gap-2">
+        <button onclick="closeModal('bulkYdsModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">Kapat</button>
+        <button onclick="importBulkYds('append')" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white">Mevcut Havuza Ekle</button>
+        <button onclick="importBulkYds('replace')" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white">Haftalık Havuzu Değiştir</button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL: YENİ YDS SORUSU EKLE -->
   <div id="ydsModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
@@ -545,55 +609,65 @@
       { id: 'ay', name: 'Arş. Gör. Ayşe Yılmaz', initials: 'AY' }
     ];
 
+    // 50 Soruluk Genişletilmiş Akademik YDS & ELT Kelime Havuzu
     const DEFAULT_YDS_QUESTIONS = [
-      {
-        id: 101,
-        q: "Providing constructive feedback rather than harsh criticism can significantly _______ learners' speaking anxiety.",
-        options: ["exacerbate", "alleviate", "deteriorate", "impede"],
-        correct: 1,
-        explanation: "<strong>Doğru Cevap: B) alleviate (hafifletmek / azaltmak)</strong><br>Cümlede sert eleştiri yerine yapıcı geri bildirim vermenin öğrencilerin konuşma kaygısını önemli ölçüde <em>hafifletebileceği / azaltabileceği</em> ifade edilmektedir.<br><span class='text-slate-600'>Diğer şıklar: A) exacerbate (kötüleştirmek) • C) deteriorate (bozulmak) • D) impede (engellemek)</span>"
-      },
-      {
-        id: 102,
-        q: "The committee decided to _______ the implementation of the new curriculum until all faculty members had reviewed the draft.",
-        options: ["defer", "provoke", "compile", "emerge"],
-        correct: 0,
-        explanation: "<strong>Doğru Cevap: A) defer (ertelemek)</strong><br>Komitenin yeni müfredatın uygulanmasını tüm öğretim üyeleri taslağı inceleyene kadar <em>ertelemeye</em> karar verdiği anlatılmaktadır.<br><span class='text-slate-600'>Diğer şıklar: B) provoke (kışkırtmak) • C) compile (derlemek) • D) emerge (ortaya çıkmak)</span>"
-      },
-      {
-        id: 103,
-        q: "Despite the _______ evidence supporting the new language acquisition theory, several linguists remained skeptical.",
-        options: ["negligible", "compelling", "ambiguous", "obsolete"],
-        correct: 1,
-        explanation: "<strong>Doğru Cevap: B) compelling (ikna edici / güçlü)</strong><br>'Despite' (rağmen) zıtlık bağlacı nedeniyle, teoriyi destekleyen <em>ikna edici / güçlü</em> kanıtlara rağmen bazı dilbilimcilerin şüpheci kaldığı vurgulanmaktadır.<br><span class='text-slate-600'>Diğer şıklar: A) negligible (önemsiz) • C) ambiguous (belirsiz) • D) obsolete (modası geçmiş)</span>"
-      },
-      {
-        id: 104,
-        q: "In academic writing, researchers must _______ their arguments with empirical data rather than personal assumptions.",
-        options: ["substantiate", "fluctuate", "alleviate", "relinquish"],
-        correct: 0,
-        explanation: "<strong>Doğru Cevap: A) substantiate (kanıtlamak / desteklemek)</strong><br>Akademik yazımda araştırmacıların argümanlarını kişisel varsayımlar yerine deneysel verilerle <em>desteklemeleri</em> gerektiği belirtilmektedir.<br><span class='text-slate-600'>Diğer şıklar: B) fluctuate (dalgalanmak) • C) alleviate (hafifletmek) • D) relinquish (vazgeçmek)</span>"
-      },
-      {
-        id: 105,
-        q: "The sudden _______ of digital learning tools during the last decade has transformed traditional classroom dynamics.",
-        options: ["scarcity", "proliferation", "reluctance", "omission"],
-        correct: 1,
-        explanation: "<strong>Doğru Cevap: B) proliferation (hızla çoğalma / yayılma)</strong><br>Son on yılda dijital öğrenme araçlarının ani <em>yayılmasının</em> geleneksel sınıf dinamiklerini dönüştürdüğü ifade edilmektedir.<br><span class='text-slate-600'>Diğer şıklar: A) scarcity (kıtlık) • C) reluctance (isteksizlik) • D) omission (ihmal / çıkarma)</span>"
-      },
-      {
-        id: 106,
-        q: "Although the two dialects share a common origin, their syntactic structures have _______ considerably over centuries.",
-        options: ["converged", "diverged", "reconciled", "persisted"],
-        correct: 1,
-        explanation: "<strong>Doğru Cevap: B) diverged (farklılaşmak / ayrışmak)</strong><br>İki lehçenin ortak bir kökeni paylaşmasına rağmen sözdizimsel yapılarının yüzyıllar içinde önemli ölçüde <em>farklılaştığı</em> belirtilmektedir.<br><span class='text-slate-600'>Diğer şıklar: A) converged (birleşmek) • C) reconciled (uzlaşmak) • D) persisted (sürmek)</span>"
-      }
+      { id: 101, q: "Providing constructive feedback rather than harsh criticism can significantly _______ learners' speaking anxiety.", options: ["exacerbate", "alleviate", "deteriorate", "impede"], correct: 1, explanation: "<strong>alleviate (hafifletmek / azaltmak)</strong><br>Eş anlam: mitigate, ease • Zıt anlam: exacerbate, aggravate" },
+      { id: 102, q: "The committee decided to _______ the implementation of the new curriculum until all faculty members had reviewed the draft.", options: ["defer", "provoke", "compile", "emerge"], correct: 0, explanation: "<strong>defer (ertelemek)</strong><br>Eş anlam: postpone, delay • Zıt anlam: expedite, hasten" },
+      { id: 103, q: "Despite the _______ evidence supporting the new language acquisition theory, several linguists remained skeptical.", options: ["negligible", "compelling", "ambiguous", "obsolete"], correct: 1, explanation: "<strong>compelling (ikna edici / güçlü)</strong><br>Eş anlam: convincing, persuasive • Zıt anlam: weak, unconvincing" },
+      { id: 104, q: "In academic writing, researchers must _______ their arguments with empirical data rather than personal assumptions.", options: ["substantiate", "fluctuate", "alleviate", "relinquish"], correct: 0, explanation: "<strong>substantiate (kanıtlamak / desteklemek)</strong><br>Eş anlam: corroborate, verify • Zıt anlam: refute, disprove" },
+      { id: 105, q: "The sudden _______ of digital learning tools during the last decade has transformed traditional classroom dynamics.", options: ["scarcity", "proliferation", "reluctance", "omission"], correct: 1, explanation: "<strong>proliferation (hızla çoğalma / yayılma)</strong><br>Eş anlam: rapid increase, expansion • Zıt anlam: scarcity, decline" },
+      { id: 106, q: "Although the two dialects share a common origin, their syntactic structures have _______ considerably over centuries.", options: ["converged", "diverged", "reconciled", "persisted"], correct: 1, explanation: "<strong>diverged (farklılaşmak / ayrışmak)</strong><br>Eş anlam: deviate, differ • Zıt anlam: converge, unite" },
+      { id: 107, q: "The teacher's instructions were so _______ that none of the students understood how to complete the assignment.", options: ["ambiguous", "coherent", "explicit", "lucid"], correct: 0, explanation: "<strong>ambiguous (belirsiz / muğlak)</strong><br>Eş anlam: vague, unclear • Zıt anlam: explicit, clear" },
+      { id: 108, q: "Consistent exposure to authentic English texts is _______ to developing strong reading comprehension skills.", options: ["detrimental", "conducive", "irrelevant", "adverse"], correct: 1, explanation: "<strong>conducive (elverişli / katkı sağlayan)</strong><br>Eş anlam: favorable, beneficial • Zıt anlam: detrimental, harmful" },
+      { id: 109, q: "Lack of adequate sleep can _______ cognitive performance and reduce students' ability to retain new vocabulary.", options: ["enhance", "impair", "foster", "bolster"], correct: 1, explanation: "<strong>impair (bozmak / zayıflatmak)</strong><br>Eş anlam: weaken, damage • Zıt anlam: enhance, improve" },
+      { id: 110, q: "The longitudinal study revealed a _______ difference between the test scores of the experimental and control groups.", options: ["negligible", "profound", "trivial", "superficial"], correct: 1, explanation: "<strong>profound (derin / büyük)</strong><br>Eş anlam: deep, significant • Zıt anlam: superficial, trivial" },
+      { id: 111, q: "Many traditional teaching methods have become _______ due to the integration of interactive AI platforms.", options: ["obsolete", "prevalent", "viable", "indispensable"], correct: 0, explanation: "<strong>obsolete (modası geçmiş / kullanılmayan)</strong><br>Eş anlam: outdated, archaic • Zıt anlam: modern, current" },
+      { id: 112, q: "A _______ approach to grammar instruction combines explicit rules with meaningful communicative tasks.", options: ["rigid", "comprehensive", "fragmented", "narrow"], correct: 1, explanation: "<strong>comprehensive (kapsamlı / geniş)</strong><br>Eş anlam: thorough, extensive • Zıt anlam: partial, limited" },
+      { id: 113, q: "The researcher tried to _______ the bias in the survey by selecting participants randomly from five universities.", options: ["amplify", "mitigate", "trigger", "aggravate"], correct: 1, explanation: "<strong>mitigate (hafifletmek / azaltmak)</strong><br>Eş anlam: alleviate, reduce • Zıt anlam: aggravate, intensify" },
+      { id: 114, q: "Peer collaboration helps _______ a supportive classroom atmosphere where learners feel safe making mistakes.", options: ["hinder", "foster", "suppress", "undermine"], correct: 1, explanation: "<strong>foster (teşvik etmek / geliştirmek)</strong><br>Eş anlam: promote, nurture • Zıt anlam: hinder, discourage" },
+      { id: 115, q: "The author's main thesis was _______ by several recent experiments conducted in bilingual schools.", options: ["corroborated", "contradicted", "fabricated", "neglected"], correct: 0, explanation: "<strong>corroborated (doğrulamak / desteklemek)</strong><br>Eş anlam: confirm, substantiate • Zıt anlam: contradict, refute" },
+      { id: 116, q: "Students often show _______ to participate in speaking activities when they fear being judged by their peers.", options: ["enthusiasm", "reluctance", "eagerness", "proficiency"], correct: 1, explanation: "<strong>reluctance (isteksizlik / çekingenlik)</strong><br>Eş anlam: hesitation, unwillingness • Zıt anlam: eagerness, willingness" },
+      { id: 117, q: "Effective classroom management is _______ for maintaining student engagement during crowded lessons.", options: ["dispensable", "indispensable", "redundant", "optional"], correct: 1, explanation: "<strong>indispensable (vazgeçilmez / zorunlu)</strong><br>Eş anlam: essential, crucial • Zıt anlam: dispensable, unnecessary" },
+      { id: 118, q: "The _______ of the article was difficult to grasp because it relied heavily on dense philosophical jargon.", options: ["essence", "margin", "obstacle", "remnant"], correct: 0, explanation: "<strong>essence (öz / temel anlam)</strong><br>Eş anlam: core, gist • Zıt anlam: periphery, surface" },
+      { id: 119, q: "Overusing translation in the classroom may _______ learners' ability to think directly in the target language.", options: ["facilitate", "impede", "accelerate", "reinforce"], correct: 1, explanation: "<strong>impede (engellemek / yavaşlatmak)</strong><br>Eş anlam: obstruct, hinder • Zıt anlam: facilitate, assist" },
+      { id: 120, q: "The findings of the pilot study are still _______ and require further testing with a larger sample size.", options: ["definitive", "tentative", "conclusive", "absolute"], correct: 1, explanation: "<strong>tentative (kesin olmayan / geçici)</strong><br>Eş anlam: provisional, uncertain • Zıt anlam: definitive, certain" },
+      { id: 121, q: "Technology-enhanced materials can _______ language learning by providing immediate audio and visual feedback.", options: ["facilitate", "complicate", "obstruct", "deter"], correct: 0, explanation: "<strong>facilitate (kolaylaştırmak)</strong><br>Eş anlam: ease, assist • Zıt anlam: obstruct, hinder" },
+      { id: 122, q: "The committee rejected the proposal because the budget estimates were based on _______ assumptions.", options: ["sound", "flawed", "accurate", "rigorous"], correct: 1, explanation: "<strong>flawed (kusurlu / hatalı)</strong><br>Eş anlam: defective, faulty • Zıt anlam: flawless, sound" },
+      { id: 123, q: "Cultural competence is now widely recognized as an _______ component of foreign language teacher education.", options: ["integral", "isolated", "marginal", "external"], correct: 0, explanation: "<strong>integral (ayrılmaz / bütünleyici)</strong><br>Eş anlam: essential, fundamental • Zıt anlam: separate, peripheral" },
+      { id: 124, q: "Frequent testing without constructive guidance can _______ anxiety rather than promote genuine learning.", options: ["relieve", "exacerbate", "soothe", "diminish"], correct: 1, explanation: "<strong>exacerbate (kötüleştirmek / şiddetlendirmek)</strong><br>Eş anlam: worsen, aggravate • Zıt anlam: alleviate, soothe" },
+      { id: 125, q: "The professor gave a _______ summary of the three-hour lecture in just five minutes.", options: ["verbose", "concise", "rambling", "lengthy"], correct: 1, explanation: "<strong>concise (özlü / kısa ve net)</strong><br>Eş anlam: brief, succinct • Zıt anlam: verbose, wordy" },
+      { id: 126, q: "Motivation levels tend to _______ throughout the semester depending on exam schedules and workload.", options: ["stabilize", "fluctuate", "stagnate", "persist"], correct: 1, explanation: "<strong>fluctuate (dalgalanmak / değişmek)</strong><br>Eş anlam: vary, oscillate • Zıt anlam: stabilize, remain steady" },
+      { id: 127, q: "The new textbook was praised for its _______ layout, which makes complex linguistic terms easy to follow.", options: ["coherent", "chaotic", "obscure", "convoluted"], correct: 0, explanation: "<strong>coherent (tutarlı / anlaşılır)</strong><br>Eş anlam: logical, well-organized • Zıt anlam: incoherent, chaotic" },
+      { id: 128, q: "Researchers must _______ from drawing broad generalizations based on a single case study.", options: ["refrain", "insist", "proceed", "embark"], correct: 0, explanation: "<strong>refrain (kaçınmak / uzak durmak)</strong><br>Eş anlam: abstain, desist • Zıt anlam: indulge, continue" },
+      { id: 129, q: "The _______ spread of English as a lingua franca has reshaped international academic publishing.", options: ["ubiquitous", "scarce", "rare", "localized"], correct: 0, explanation: "<strong>ubiquitous (her yerde bulunan / yaygın)</strong><br>Eş anlam: omnipresent, pervasive • Zıt anlam: rare, scarce" },
+      { id: 130, q: "Critics argued that the standardized test failed to _______ students' actual communicative competence.", options: ["distort", "assess", "ignore", "conceal"], correct: 1, explanation: "<strong>assess (değerlendirmek / ölçmek)</strong><br>Eş anlam: evaluate, gauge • Zıt anlam: ignore, overlook" },
+      { id: 131, q: "A _______ of qualified teachers in rural areas remains a major challenge for educational equity.", options: ["surplus", "shortage", "abundance", "excess"], correct: 1, explanation: "<strong>shortage (kıtlık / eksiklik)</strong><br>Eş anlam: scarcity, deficit • Zıt anlam: surplus, abundance" },
+      { id: 132, q: "The seminar aimed to _______ the gap between theoretical linguistics and practical classroom teaching.", options: ["widen", "bridge", "deepen", "sever"], correct: 1, explanation: "<strong>bridge (köprü kurmak / kapatmak)</strong><br>Eş anlam: connect, link • Zıt anlam: widen, separate" },
+      { id: 133, q: "Students who actively _______ new words in context remember them much longer than those who memorize lists.", options: ["utilize", "abandon", "neglect", "omit"], correct: 0, explanation: "<strong>utilize (kullanmak / faydalanmak)</strong><br>Eş anlam: employ, use • Zıt anlam: waste, neglect" },
+      { id: 134, q: "The _______ of the experiment depended heavily on controlling external variables.", options: ["validity", "ambiguity", "fallacy", "fragility"], correct: 0, explanation: "<strong>validity (geçerlilik)</strong><br>Eş anlam: soundness, legitimacy • Zıt anlam: invalidity, fallacy" },
+      { id: 135, q: "Because the data were _______, the research team had to repeat the entire observation phase.", options: ["reliable", "inconclusive", "robust", "consistent"], correct: 1, explanation: "<strong>inconclusive (sonuçsuz / kesin olmayan)</strong><br>Eş anlam: indecisive, uncertain • Zıt anlam: conclusive, definitive" },
+      { id: 136, q: "Good mentors know how to _______ their students' strengths while gently addressing their weaknesses.", options: ["undermine", "bolster", "diminish", "erode"], correct: 1, explanation: "<strong>bolster (desteklemek / güçlendirmek)</strong><br>Eş anlam: reinforce, strengthen • Zıt anlam: undermine, weaken" },
+      { id: 137, q: "The policy change had an _______ effect on attendance, causing more students to miss morning classes.", options: ["adverse", "favorable", "beneficial", "optimal"], correct: 0, explanation: "<strong>adverse (olumsuz / ters)</strong><br>Eş anlam: unfavorable, harmful • Zıt anlam: favorable, beneficial" },
+      { id: 138, q: "In academic essays, writers should avoid _______ phrases that add length without contributing new meaning.", options: ["redundant", "pivotal", "succinct", "vital"], correct: 0, explanation: "<strong>redundant (gereksiz / fazlalık)</strong><br>Eş anlam: superfluous, unnecessary • Zıt anlam: essential, concise" },
+      { id: 139, q: "The symposium brought together _______ scholars from across Europe to discuss second language acquisition.", options: ["eminent", "obscure", "novice", "anonymous"], correct: 0, explanation: "<strong>eminent (seçkin / tanınmış)</strong><br>Eş anlam: distinguished, renowned • Zıt anlam: obscure, unknown" },
+      { id: 140, q: "Early childhood is widely considered a _______ period for acquiring native-like pronunciation.", options: ["trivial", "pivotal", "marginal", "secondary"], correct: 1, explanation: "<strong>pivotal (kritik / dönüm noktası niteliğinde)</strong><br>Eş anlam: crucial, central • Zıt anlam: trivial, minor" },
+      { id: 141, q: "The university decided to _______ additional funding to support undergraduate research projects.", options: ["withhold", "allocate", "confiscate", "deprive"], correct: 1, explanation: "<strong>allocate (tahsis etmek / ayırmak)</strong><br>Eş anlam: assign, distribute • Zıt anlam: withhold, retain" },
+      { id: 142, q: "Despite facing numerous setbacks, the research group remained _______ in their pursuit of a solution.", options: ["resilient", "fragile", "apathetic", "hesitant"], correct: 0, explanation: "<strong>resilient (dayanıklı / çabuk toparlanan)</strong><br>Eş anlam: tough, adaptable • Zıt anlam: fragile, vulnerable" },
+      { id: 143, q: "The lecturer used everyday analogies to _______ abstract phonological concepts for first-year students.", options: ["obscure", "elucidate", "complicate", "confound"], correct: 1, explanation: "<strong>elucidate (açıklığa kavuşturmak / aydınlatmak)</strong><br>Eş anlam: clarify, explain • Zıt anlam: obscure, confuse" },
+      { id: 144, q: "A _______ attitude toward feedback prevents learners from noticing and correcting recurring errors.", options: ["receptive", "defensive", "proactive", "open"], correct: 1, explanation: "<strong>defensive (savunmacı)</strong><br>Eş anlam: protective, guarded • Zıt anlam: receptive, open" },
+      { id: 145, q: "The rapid _______ of authentic podcasts has made listening practice more accessible than ever.", options: ["decline", "emergence", "extinction", "erosion"], correct: 1, explanation: "<strong>emergence (ortaya çıkış)</strong><br>Eş anlam: appearance, rise • Zıt anlam: disappearance, decline" },
+      { id: 146, q: "Teachers must _______ their lesson plans to accommodate learners with diverse proficiency levels.", options: ["adapt", "freeze", "neglect", "abandon"], correct: 0, explanation: "<strong>adapt (uyarlamak / adapte etmek)</strong><br>Eş anlam: modify, adjust • Zıt anlam: keep rigid, preserve unchanged" },
+      { id: 147, q: "The article presents a _______ critique of rote memorization in foreign language classrooms.", options: ["superficial", "rigorous", "careless", "vague"], correct: 1, explanation: "<strong>rigorous (titiz / ayrıntılı)</strong><br>Eş anlam: thorough, strict • Zıt anlam: superficial, lax" },
+      { id: 148, q: "Without regular review, newly learned academic vocabulary tends to _______ rapidly from memory.", options: ["fade", "endure", "solidify", "persist"], correct: 0, explanation: "<strong>fade (solmak / yavaşça kaybolmak)</strong><br>Eş anlam: vanish, diminish • Zıt anlam: endure, persist" },
+      { id: 149, q: "The study aims to _______ whether gamified quizzes improve long-term vocabulary retention.", options: ["ascertain", "conceal", "disregard", "fabricate"], correct: 0, explanation: "<strong>ascertain (tespit etmek / kesin olarak belirlemek)</strong><br>Eş anlam: determine, verify • Zıt anlam: overlook, guess" },
+      { id: 150, q: "Building learner autonomy is the _______ goal of modern student-centered language instruction.", options: ["ultimate", "trivial", "accidental", "redundant"], correct: 0, explanation: "<strong>ultimate (nihai / en son)</strong><br>Eş anlam: final, primary • Zıt anlam: initial, minor" }
     ];
 
     let isAdmin = false;
     let currentGradeFilter = 'all';
     let ydsAnswered = false;
     let currentYdsMode = 'quiz';
+    let pendingConfirmCallback = null;
     let cloudApiUrl = localStorage.getItem('nef_elt_v3_cloud_url') || DEFAULT_CLOUD_API_URL;
 
     let userProfile = JSON.parse(localStorage.getItem('nef_elt_v3_user')) || {
@@ -621,11 +695,12 @@
     }
 
     let facultyData = JSON.parse(localStorage.getItem('nef_elt_v3_faculty')) || [...DEFAULT_FACULTY];
-    let ydsQuestionsData = JSON.parse(localStorage.getItem('nef_elt_v3_yds')) || [...DEFAULT_YDS_QUESTIONS];
+    let storedYds = JSON.parse(localStorage.getItem('nef_elt_v3_yds'));
+    let ydsQuestionsData = (Array.isArray(storedYds) && storedYds.length >= 10) ? storedYds : [...DEFAULT_YDS_QUESTIONS];
     let leaderboardData = JSON.parse(localStorage.getItem('nef_elt_v3_leaderboard')) || [];
     let notesData = JSON.parse(localStorage.getItem('nef_elt_v3_notes')) || [];
     let announcementsData = JSON.parse(localStorage.getItem('nef_elt_v3_announcements')) || [
-      { id: 1, title: 'NEF ELT Akademik Portal Yayında!', body: 'Öğrenci girişi yaparak ders notu paylaşabilir ve YDS Kelime Arenası sorularıyla XP kazanabilirsiniz.', date: 'Aralık 2026' }
+      { id: 1, title: 'NEF ELT Akademik Portal Yayında!', body: 'Öğrenci girişi yaparak ders notu paylaşabilir ve 50 soruluk YDS Kelime Arenası ile XP kazanabilirsiniz.', date: 'Aralık 2026' }
     ];
     let jobsData = JSON.parse(localStorage.getItem('nef_elt_v3_jobs')) || [
       { id: 1, title: 'İlkokul & Ortaokul İngilizce Özel Ders', location: 'Altıeylül / Balıkesir', desc: 'Haftada 2 gün birebir konuşma ve okul destek dersi verecek 3. veya 4. sınıf ELT öğrencisi aranmaktadır.' }
@@ -645,6 +720,24 @@
       t.textContent = msg;
       t.classList.remove('translate-y-20', 'opacity-0');
       setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 3200);
+    }
+
+    // Ortak Silme Onay Penceresi
+    function askConfirmation(message, onConfirm) {
+      document.getElementById('confirmModalMessage').textContent = message;
+      pendingConfirmCallback = onConfirm;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      pendingConfirmCallback = null;
+      document.getElementById('confirmModal').classList.add('hidden');
+    }
+
+    function executeConfirmedAction() {
+      const cb = pendingConfirmCallback;
+      closeConfirmModal();
+      if (typeof cb === 'function') cb();
     }
 
     function getRankInfo(xp) {
@@ -674,7 +767,10 @@
         const data = await res.json();
         if (data && data.status === 'ok') {
           if (Array.isArray(data.faculty) && data.faculty.length > 0) facultyData = data.faculty;
-          if (Array.isArray(data.ydsQuestions) && data.ydsQuestions.length > 0) ydsQuestionsData = data.ydsQuestions;
+          // Bulutta 10 veya daha fazla soru varsa onu al; eski 6 soruluk havuz varsa yeni 50 soruluk paketi koru
+          if (Array.isArray(data.ydsQuestions) && data.ydsQuestions.length >= 10) {
+            ydsQuestionsData = data.ydsQuestions;
+          }
           if (Array.isArray(data.leaderboard)) leaderboardData = data.leaderboard;
           if (Array.isArray(data.notes)) notesData = data.notes;
           if (Array.isArray(data.announcements) && data.announcements.length > 0) announcementsData = data.announcements;
@@ -819,7 +915,7 @@
               </div>
             </button>
             <div class="flex items-center gap-3">
-              ${isAdmin ? `<button onclick="deleteFaculty('${fac.id}')" class="px-2.5 py-1 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 text-[11px] font-bold transition">Hocayı Sil</button>` : ''}
+              ${isAdmin ? `<button onclick="confirmDeleteFaculty('${fac.id}')" class="px-2.5 py-1 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 text-[11px] font-bold transition">Hocayı Sil</button>` : ''}
               <button onclick="toggleFaculty('${fac.id}')" class="text-xs font-semibold text-slate-400 px-2 py-1">Aç ⌄</button>
             </div>
           </div>
@@ -843,7 +939,7 @@
                         💬 Tartışma (${comments.length})
                       </button>
                       ${note.link ? `<a href="${note.link}" target="_blank" class="px-2.5 py-1 rounded-lg bg-blue-900 text-white text-[11px] font-bold">Notu Aç</a>` : ''}
-                      ${isAdmin ? `<button onclick="deleteNote(${note.id})" class="px-2 py-1 rounded-lg bg-red-100 text-red-700 text-[11px] font-bold">Sil</button>` : ''}
+                      ${isAdmin ? `<button onclick="confirmDeleteNote(${note.id})" class="px-2 py-1 rounded-lg bg-red-100 text-red-700 text-[11px] font-bold">Sil</button>` : ''}
                     </div>
                   </div>
 
@@ -864,7 +960,7 @@
                               </div>
                               <p class="text-xs text-slate-700 mt-0.5 leading-snug">${c.text}</p>
                             </div>
-                            ${isAdmin ? `<button onclick="deleteNoteComment(${note.id}, ${c.id})" class="text-[10px] font-bold text-red-600 hover:underline shrink-0">Sil</button>` : ''}
+                            ${isAdmin ? `<button onclick="confirmDeleteNoteComment(${note.id}, ${c.id})" class="text-[10px] font-bold text-red-600 hover:underline shrink-0">Sil</button>` : ''}
                           </div>
                         `).join('')
                       }
@@ -915,7 +1011,6 @@
       updateProfileUI();
       renderFaculty();
 
-      // Açık olan klasör ve yorum kutusunu açık tut
       const facBox = document.getElementById(`notes-${note.facultyId}`);
       if (facBox) facBox.classList.remove('hidden');
       const commentBox = document.getElementById(`comments-box-${noteId}`);
@@ -924,18 +1019,20 @@
       showToast('💬 Yorumun tartışma panosuna eklendi! +15 XP kazandın.');
     }
 
-    function deleteNoteComment(noteId, commentId) {
-      const note = notesData.find(n => n.id === noteId);
-      if (!note || !Array.isArray(note.comments)) return;
-      note.comments = note.comments.filter(c => c.id !== commentId);
-      saveAllState();
-      renderFaculty();
+    function confirmDeleteNoteComment(noteId, commentId) {
+      askConfirmation('Bu yorumu kalıcı olarak silmek istediğinize emin misiniz?', () => {
+        const note = notesData.find(n => n.id === noteId);
+        if (!note || !Array.isArray(note.comments)) return;
+        note.comments = note.comments.filter(c => c.id !== commentId);
+        saveAllState();
+        renderFaculty();
 
-      const facBox = document.getElementById(`notes-${note.facultyId}`);
-      if (facBox) facBox.classList.remove('hidden');
-      const commentBox = document.getElementById(`comments-box-${noteId}`);
-      if (commentBox) commentBox.classList.remove('hidden');
-      showToast('Yorum silindi.');
+        const facBox = document.getElementById(`notes-${note.facultyId}`);
+        if (facBox) facBox.classList.remove('hidden');
+        const commentBox = document.getElementById(`comments-box-${noteId}`);
+        if (commentBox) commentBox.classList.remove('hidden');
+        showToast('Yorum silindi.');
+      });
     }
 
     function openFacultyModal() {
@@ -961,12 +1058,15 @@
       showToast(`${name} akademik kadroya eklendi.`);
     }
 
-    function deleteFaculty(id) {
-      facultyData = facultyData.filter(f => f.id !== id);
-      notesData = notesData.filter(n => n.facultyId !== id);
-      saveAllState();
-      renderFaculty();
-      showToast('Akademisyen listeden kaldırıldı.');
+    function confirmDeleteFaculty(id) {
+      const fac = facultyData.find(f => f.id === id);
+      askConfirmation(`"${fac ? fac.name : 'Bu akademisyeni'}" ve kendisine bağlı tüm ders notlarını silmek istediğinize emin misiniz?`, () => {
+        facultyData = facultyData.filter(f => f.id !== id);
+        notesData = notesData.filter(n => n.facultyId !== id);
+        saveAllState();
+        renderFaculty();
+        showToast('Akademisyen listeden kaldırıldı.');
+      });
     }
 
     function toggleFaculty(id) {
@@ -998,7 +1098,6 @@
           : `Mevcut Seri: ${streak} Gün`;
       }
 
-      // 5'lik bloklar halinde göster (1-5, 6-10, 11-15...) böylece 5'ten sonra sıfırlanmadan büyür
       const cycleStart = streak > 0 && streak % 5 === 0
         ? streak - 4
         : Math.floor(streak / 5) * 5 + 1;
@@ -1274,6 +1373,74 @@
       renderYdsQuestion();
     }
 
+    function randomYdsQuestion() {
+      if (ydsQuestionsData.length <= 1) return;
+      let nextIdx = currentYdsIdx;
+      while (nextIdx === currentYdsIdx) {
+        nextIdx = Math.floor(Math.random() * ydsQuestionsData.length);
+      }
+      currentYdsIdx = nextIdx;
+      renderYdsQuestion();
+    }
+
+    // Haftalık Toplu YDS Yükleme (Admin)
+    function openBulkYdsModal() {
+      document.getElementById('bulkYdsJsonInput').value = '';
+      document.getElementById('bulkYdsModal').classList.remove('hidden');
+    }
+
+    function loadDefault50Questions() {
+      ydsQuestionsData = [...DEFAULT_YDS_QUESTIONS];
+      dailyTargetIdx = getDailyQuestionIndex(ydsQuestionsData.length);
+      currentYdsIdx = 0;
+      saveAllState();
+      renderYdsQuestion();
+      closeModal('bulkYdsModal');
+      showToast('📚 50 soruluk akademik YDS paketi buluta yüklendi!');
+    }
+
+    function importBulkYds(mode) {
+      const raw = document.getElementById('bulkYdsJsonInput').value.trim();
+      if (!raw) {
+        showToast('Lütfen JSON formatında soru listesini yapıştırın.');
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed) || parsed.length === 0) {
+          showToast('Geçerli bir soru dizisi (array) bulunamadı.');
+          return;
+        }
+        const normalized = parsed.map((item, idx) => ({
+          id: item.id || Date.now() + idx,
+          q: item.q,
+          options: item.options,
+          correct: Number(item.correct) || 0,
+          explanation: item.explanation || ''
+        })).filter(item => item.q && Array.isArray(item.options) && item.options.length === 4);
+
+        if (normalized.length === 0) {
+          showToast('Soru formatı hatalı. Her soruda q ve 4 şıklı options alanı olmalı.');
+          return;
+        }
+
+        if (mode === 'replace') {
+          ydsQuestionsData = normalized;
+        } else {
+          ydsQuestionsData = [...ydsQuestionsData, ...normalized];
+        }
+
+        dailyTargetIdx = getDailyQuestionIndex(ydsQuestionsData.length);
+        currentYdsIdx = 0;
+        saveAllState();
+        renderYdsQuestion();
+        closeModal('bulkYdsModal');
+        showToast(`✅ ${normalized.length} soru başarıyla ${mode === 'replace' ? 'güncellendi' : 'eklendi'}!`);
+      } catch (e) {
+        showToast('JSON formatı okunamadı. Lütfen sözdizimini kontrol edin.');
+      }
+    }
+
     function openYdsModal() {
       document.getElementById('ydsNewQuestionInput').value = '';
       document.getElementById('ydsOptA').value = '';
@@ -1313,17 +1480,19 @@
       showToast('Yeni YDS sorusu havuza ve buluta eklendi!');
     }
 
-    function deleteCurrentYdsQuestion() {
+    function confirmDeleteCurrentYdsQuestion() {
       if (ydsQuestionsData.length <= 1) {
         showToast('Sistemde en az 1 soru kalmalıdır.');
         return;
       }
-      ydsQuestionsData.splice(currentYdsIdx, 1);
-      dailyTargetIdx = getDailyQuestionIndex(ydsQuestionsData.length);
-      currentYdsIdx = 0;
-      saveAllState();
-      renderYdsQuestion();
-      showToast('YDS sorusu silindi.');
+      askConfirmation('Ekrandaki bu YDS sorusunu havuzdan kalıcı olarak silmek istediğinize emin misiniz?', () => {
+        ydsQuestionsData.splice(currentYdsIdx, 1);
+        dailyTargetIdx = getDailyQuestionIndex(ydsQuestionsData.length);
+        currentYdsIdx = 0;
+        saveAllState();
+        renderYdsQuestion();
+        showToast('YDS sorusu silindi.');
+      });
     }
 
     // 3. Onur Tablosu
@@ -1365,23 +1534,25 @@
             </div>
             <div class="flex items-center gap-3">
               <span class="font-extrabold text-blue-900 text-sm">${student.xp} XP</span>
-              ${isAdmin ? `<button onclick="deleteLeaderboardUser(${student.id})" class="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold shadow-xs">Sil</button>` : ''}
+              ${isAdmin ? `<button onclick="confirmDeleteLeaderboardUser(${student.id})" class="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold shadow-xs">Sil</button>` : ''}
             </div>
           </div>
         `;
       }).join('');
     }
 
-    function deleteLeaderboardUser(id) {
+    function confirmDeleteLeaderboardUser(id) {
       const target = leaderboardData.find(u => u.id === id);
-      leaderboardData = leaderboardData.filter(u => u.id !== id);
-      if (target && userProfile.isRegistered && target.name.toLowerCase() === userProfile.name.toLowerCase()) {
-        userProfile = { name: 'Misafir Öğrenci', grade: 'Misafir', email: '', xp: 0, notesCount: 0, streak: 0, lastCheckInDate: null, isRegistered: false };
-        updateProfileUI();
-      }
-      saveAllState();
-      renderLeaderboard();
-      showToast('Kullanıcı Onur Tablosu\'ndan silindi.');
+      askConfirmation(`"${target ? target.name : 'Bu öğrenciyi'}" Onur Tablosu'ndan silmek istediğinize emin misiniz?`, () => {
+        leaderboardData = leaderboardData.filter(u => u.id !== id);
+        if (target && userProfile.isRegistered && target.name.toLowerCase() === userProfile.name.toLowerCase()) {
+          userProfile = { name: 'Misafir Öğrenci', grade: 'Misafir', email: '', xp: 0, notesCount: 0, streak: 0, lastCheckInDate: null, isRegistered: false };
+          updateProfileUI();
+        }
+        saveAllState();
+        renderLeaderboard();
+        showToast('Kullanıcı Onur Tablosu\'ndan silindi.');
+      });
     }
 
     // 4. Duyurular ve İş Panosu
@@ -1394,7 +1565,7 @@
             <h4 class="font-bold text-sm text-slate-900 mt-0.5">${a.title}</h4>
             <p class="text-xs text-slate-600 mt-1 leading-relaxed">${a.body}</p>
           </div>
-          ${isAdmin ? `<button onclick="deleteAnnouncement(${a.id})" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-700 text-[11px] font-bold shrink-0">Sil</button>` : ''}
+          ${isAdmin ? `<button onclick="confirmDeleteAnnouncement(${a.id})" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-700 text-[11px] font-bold shrink-0">Sil</button>` : ''}
         </div>
       `).join('');
     }
@@ -1406,7 +1577,7 @@
           <div>
             <div class="flex items-center justify-between gap-2">
               <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-900 text-[10px] font-bold">${j.location}</span>
-              ${isAdmin ? `<button onclick="deleteJob(${j.id})" class="px-2 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-bold">Sil</button>` : ''}
+              ${isAdmin ? `<button onclick="confirmDeleteJob(${j.id})" class="px-2 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-bold">Sil</button>` : ''}
             </div>
             <h4 class="font-bold text-sm text-slate-900 mt-2">${j.title}</h4>
             <p class="text-xs text-slate-600 mt-1">${j.desc}</p>
@@ -1567,11 +1738,13 @@
       showToast('Ders notu eklendi! +150 XP kazandın.');
     }
 
-    function deleteNote(id) {
-      notesData = notesData.filter(n => n.id !== id);
-      saveAllState();
-      renderFaculty();
-      showToast('Ders notu silindi.');
+    function confirmDeleteNote(id) {
+      askConfirmation('Bu ders notunu ve altındaki tüm yorumları kalıcı olarak silmek istediğinize emin misiniz?', () => {
+        notesData = notesData.filter(n => n.id !== id);
+        saveAllState();
+        renderFaculty();
+        showToast('Ders notu silindi.');
+      });
     }
 
     function openAnnouncementModal() { document.getElementById('announcementModal').classList.remove('hidden'); }
@@ -1587,10 +1760,13 @@
       document.getElementById('annBodyInput').value = '';
       showToast('Duyuru yayınlandı.');
     }
-    function deleteAnnouncement(id) {
-      announcementsData = announcementsData.filter(a => a.id !== id);
-      saveAllState();
-      renderAnnouncements();
+    function confirmDeleteAnnouncement(id) {
+      askConfirmation('Bu duyuruyu silmek istediğinize emin misiniz?', () => {
+        announcementsData = announcementsData.filter(a => a.id !== id);
+        saveAllState();
+        renderAnnouncements();
+        showToast('Duyuru silindi.');
+      });
     }
 
     function openJobModal() { document.getElementById('jobModal').classList.remove('hidden'); }
@@ -1608,10 +1784,13 @@
       document.getElementById('jobDescInput').value = '';
       showToast('İlan yayınlandı.');
     }
-    function deleteJob(id) {
-      jobsData = jobsData.filter(j => j.id !== id);
-      saveAllState();
-      renderJobs();
+    function confirmDeleteJob(id) {
+      askConfirmation('Bu iş / özel ders ilanını silmek istediğinize emin misiniz?', () => {
+        jobsData = jobsData.filter(j => j.id !== id);
+        saveAllState();
+        renderJobs();
+        showToast('İlan silindi.');
+      });
     }
 
     function closeModal(id) {
