@@ -72,7 +72,7 @@
         </div>
 
         <div id="guestHintBox" class="text-xs text-slate-500 bg-white px-3 py-2 rounded-xl border border-slate-200">
-          Onur Tablosu'nda görünmek için sağ üstten <strong>Öğrenci Girişi</strong> yapın.
+          Onur Tablosu'nda görünmek ve notları oylamak için sağ üstten <strong>Öğrenci Girişi</strong> yapın.
         </div>
       </div>
     </div>
@@ -124,7 +124,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-xl font-extrabold text-slate-900">Akademik Kadro & Ders Notları</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Hocalarımıza tıklayarak ders klasörlerini açabilir, yeni ders notu ekleyebilir veya notların altında tartışmaya katılabilirsiniz.</p>
+          <p class="text-xs text-slate-500 mt-0.5">Hocalarımıza tıklayarak ders klasörlerini açabilir, faydalı notları oylayabilir veya notların altında tartışmaya katılabilirsiniz.</p>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <button onclick="openFacultyModal()" id="addFacultyBtn" class="hidden px-3.5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow transition">
@@ -132,9 +132,22 @@
           </button>
           <button onclick="openNoteModal()" class="px-4 py-2.5 rounded-xl navy-gradient text-white text-xs font-bold shadow hover:opacity-95 flex items-center gap-2 transition">
             <span>+ Yeni Ders Notu Ekle</span>
-            <span class="px-2 py-0.5 rounded-md bg-amber-500 text-white text-[11px]">+150 XP</span>
+            <span class="px-2 py-0.5 rounded-md bg-amber-500 text-white text-[11px]">+60 XP</span>
           </button>
         </div>
+      </div>
+
+      <!-- Fayda Odaklı XP Sistemi Bilgi Bandı (Game-Design Kuralı) -->
+      <div class="bg-blue-50/80 border border-blue-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-blue-950">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="px-2 py-0.5 rounded-md bg-blue-900 text-white text-[10px] font-extrabold uppercase">Fayda Odaklı XP</span>
+          <span>
+            <strong>+60 XP</strong> Not Yükleme <span class="text-blue-700">(günde max 2 taban ödül)</span> •
+            <strong>+15 XP</strong> Her "Faydalı Bulundu" Oyu <span class="text-blue-700">(max 10 oy = +150 XP)</span> •
+            <strong>+30 XP</strong> Okuma Tartışması Bağlantısı
+          </span>
+        </div>
+        <span class="text-[11px] font-extrabold text-amber-700">Tek Nottan Max 240 XP</span>
       </div>
 
       <!-- Sınıf Filtresi -->
@@ -270,7 +283,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
             <h2 class="text-lg font-extrabold text-slate-900">🏆 Onur Tablosu (NEF ELT Leaderboard)</h2>
-            <p class="text-xs text-slate-500">Hesabıyla giriş yapan öğrencilerin not paylaşımı ve YDS kelime görevleriyle kazandığı canlı XP sıralaması.</p>
+            <p class="text-xs text-slate-500">Fayda odaklı not paylaşımı, akran oyları, tartışma katkıları ve YDS kelime görevleriyle kazanılan canlı XP sıralaması.</p>
           </div>
           <span id="adminLeaderboardHint" class="hidden text-xs font-bold px-2.5 py-1 rounded-lg bg-red-50 text-red-700 border border-red-200">
             Yönetici Modu: Kayıtları silebilirsiniz
@@ -477,7 +490,7 @@
   <div id="profileModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
       <h3 class="text-base font-extrabold text-slate-900">👤 Öğrenci Girişi Yap</h3>
-      <p class="text-xs text-slate-500 mt-1">Kazandığın XP'lerin kendi adınla Onur Tablosu'nda görünmesi için bilgilerini gir.</p>
+      <p class="text-xs text-slate-500 mt-1">Kazandığın XP'lerin kendi adınla Onur Tablosu'nda görünmesi ve faydalı notları oylayabilmen için bilgilerini gir.</p>
       <div class="space-y-3 mt-4">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Adın Soyadın *</label>
@@ -520,18 +533,21 @@
     </div>
   </div>
 
-  <!-- MODAL: DERS NOTU EKLE -->
+  <!-- MODAL: DERS NOTU EKLE (YENİ FAYDA ODAKLI XP SİSTEMİ) -->
   <div id="noteModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
-      <h3 class="text-base font-extrabold text-slate-900">📄 Yeni Ders Notu Paylaş (+150 XP)</h3>
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+      <h3 class="text-base font-extrabold text-slate-900">📄 Yeni Ders Notu Paylaş (+60 XP Taban)</h3>
+      <p id="dailyCapInfoText" class="text-[11px] text-slate-500 mt-1">
+        Günde en fazla 2 not taban puan (+60 XP) verir. Ekstra notlar arkadaşların "Faydalı Bulundu" (+15 XP) oylarıyla puan kazanır.
+      </p>
       <div class="space-y-3 mt-4">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Akademisyen Seçin</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Akademisyen Seçin *</label>
           <select id="noteFacultySelect" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl"></select>
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Sınıf</label>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Sınıf *</label>
             <select id="noteGradeSelect" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl">
               <option value="1. Sınıf">1. Sınıf</option>
               <option value="2. Sınıf">2. Sınıf</option>
@@ -540,13 +556,23 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Ders Adı</label>
-            <input type="text" id="noteCourseInput" placeholder="Örn: Linguistics I" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl" />
+            <label class="block text-xs font-bold text-slate-700 mb-1">Ders Adı *</label>
+            <input type="text" id="noteCourseInput" placeholder="Örn: Approaches in ELT" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl" />
           </div>
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Not Başlığı & Kısa Açıklama</label>
-          <input type="text" id="noteTitleInput" placeholder="Örn: Vize Özet Notları (PDF / Drive)" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl" />
+          <label class="block text-xs font-bold text-slate-700 mb-1">Not Başlığı *</label>
+          <input type="text" id="noteTitleInput" placeholder="Örn: Vize Özet Notları (PDF / Slides)" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Kısa Öğretim İpucu / Özet (Teaching Tip) *</label>
+          <textarea id="noteTipInput" rows="2" placeholder="Örn: Bu yaklaşımlar 6. sınıf iletişim etkinliklerinde kullanılabilir..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">
+            Okuma Tartışması Sorusu / Bağlantısı <span class="text-emerald-700 font-extrabold">(+30 XP Bonus • İsteğe Bağlı)</span>
+          </label>
+          <input type="text" id="noteDiscussionInput" placeholder="Örn: How would you adapt this method for young learners?" class="w-full px-3 py-2 text-xs border border-emerald-300 bg-emerald-50/40 rounded-xl" />
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Drive / Dosya Bağlantısı (İsteğe Bağlı)</label>
@@ -555,7 +581,7 @@
       </div>
       <div class="flex justify-end gap-2 mt-5">
         <button onclick="closeModal('noteModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">İptal</button>
-        <button onclick="addNewNote()" class="px-4 py-2 rounded-xl text-xs font-bold navy-gradient text-white">Notu Yayınla (+150 XP)</button>
+        <button onclick="addNewNote()" class="px-4 py-2 rounded-xl text-xs font-bold navy-gradient text-white">Notu Yayınla</button>
       </div>
     </div>
   </div>
@@ -596,6 +622,14 @@
 
   <script>
     const DEFAULT_CLOUD_API_URL = "https://script.google.com/macros/s/AKfycbzRGeE2Rm2dR-F90HwJTQmIeuogze2kewfqfF32K2yLbOWYXdflYiTao8-gEHMAQv4qQw/exec";
+
+    // Game-Design (Grup 5) Yeni Fayda Odaklı XP Sabitleri
+    const NOTE_BASE_XP = 60;
+    const DAILY_BASE_REWARD_LIMIT = 2;
+    const HELPFUL_VOTE_XP = 15;
+    const MAX_HELPFUL_VOTES_FOR_XP = 10;
+    const DISCUSSION_LINK_XP = 30;
+    const COMMENT_PARTICIPATION_XP = 15;
 
     const DEFAULT_FACULTY = [
       { id: 'mb', name: 'Prof. Dr. Mehmet Baştürk', initials: 'MB' },
@@ -678,8 +712,13 @@
       notesCount: 0,
       streak: 0,
       lastCheckInDate: null,
+      dailyUploadDate: null,
+      dailyUploadCount: 0,
       isRegistered: false
     };
+
+    // Hızlı oy takası kontrolü için yerel zaman damgası kaydı
+    let recentVoteLog = JSON.parse(localStorage.getItem('nef_elt_v3_vote_log')) || [];
 
     // Kişisel Kelime Defteri & Günlük Çalışma İlerlemesi
     let wordNotebook = JSON.parse(localStorage.getItem('nef_elt_v3_notebook')) || [];
@@ -700,7 +739,7 @@
     let leaderboardData = JSON.parse(localStorage.getItem('nef_elt_v3_leaderboard')) || [];
     let notesData = JSON.parse(localStorage.getItem('nef_elt_v3_notes')) || [];
     let announcementsData = JSON.parse(localStorage.getItem('nef_elt_v3_announcements')) || [
-      { id: 1, title: 'NEF ELT Akademik Portal Yayında!', body: 'Öğrenci girişi yaparak ders notu paylaşabilir ve 50 soruluk YDS Kelime Arenası ile XP kazanabilirsiniz.', date: 'Aralık 2026' }
+      { id: 1, title: 'NEF ELT Akademik Portal Yayında!', body: 'Öğrenci girişi yaparak fayda odaklı ders notu paylaşabilir, akran oylaması yapabilir ve 50 soruluk YDS Kelime Arenası ile XP kazanabilirsiniz.', date: 'Aralık 2026' }
     ];
     let jobsData = JSON.parse(localStorage.getItem('nef_elt_v3_jobs')) || [
       { id: 1, title: 'İlkokul & Ortaokul İngilizce Özel Ders', location: 'Altıeylül / Balıkesir', desc: 'Haftada 2 gün birebir konuşma ve okul destek dersi verecek 3. veya 4. sınıf ELT öğrencisi aranmaktadır.' }
@@ -719,7 +758,7 @@
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.remove('translate-y-20', 'opacity-0');
-      setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 3200);
+      setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 3500);
     }
 
     // Ortak Silme Onay Penceresi
@@ -767,7 +806,6 @@
         const data = await res.json();
         if (data && data.status === 'ok') {
           if (Array.isArray(data.faculty) && data.faculty.length > 0) facultyData = data.faculty;
-          // Bulutta 10 veya daha fazla soru varsa onu al; eski 6 soruluk havuz varsa yeni 50 soruluk paketi koru
           if (Array.isArray(data.ydsQuestions) && data.ydsQuestions.length >= 10) {
             ydsQuestionsData = data.ydsQuestions;
           }
@@ -873,7 +911,7 @@
         document.getElementById('logoutStudentBtn').classList.remove('hidden');
       } else {
         document.getElementById('profileActionText').textContent = 'Öğrenci Girişi';
-        document.getElementById('guestHintBox').innerHTML = `Onur Tablosu'nda görünmek için sağ üstten <strong>Öğrenci Girişi</strong> yapın.`;
+        document.getElementById('guestHintBox').innerHTML = `Onur Tablosu'nda görünmek ve notları oylamak için sağ üstten <strong>Öğrenci Girişi</strong> yapın.`;
         document.getElementById('logoutStudentBtn').classList.add('hidden');
       }
     }
@@ -894,7 +932,7 @@
       if (tabName === 'yds') updateStudyProgressUI();
     }
 
-    // 1. Akademik Kadro, Notlar ve Week 5 Tartışma Kutusu
+    // 1. Akademik Kadro, Notlar, Faydalı Oylama (+15 XP) ve Tartışma Kutusu
     function renderFaculty() {
       const container = document.getElementById('facultyList');
       container.innerHTML = '';
@@ -924,17 +962,37 @@
               ? '<p class="text-xs text-slate-400">Bu hoca için seçili sınıfta henüz ders notu yok.</p>'
               : facNotes.map(note => {
                 const comments = Array.isArray(note.comments) ? note.comments : [];
+                const votes = Array.isArray(note.helpfulVotes) ? note.helpfulVotes : [];
+                const hasVoted = userProfile.isRegistered && votes.includes(userProfile.name.toLowerCase());
+                const isAuthor = userProfile.isRegistered && (note.author || '').toLowerCase() === userProfile.name.toLowerCase();
+                const scoredVotes = Math.min(votes.length, MAX_HELPFUL_VOTES_FOR_XP);
+                const capReached = votes.length >= MAX_HELPFUL_VOTES_FOR_XP;
+
                 return `
                 <div class="bg-white border border-slate-200 rounded-xl p-3.5 space-y-2.5">
-                  <div class="flex items-center justify-between gap-2 flex-wrap">
-                    <div>
+                  <div class="flex items-start justify-between gap-2 flex-wrap">
+                    <div class="space-y-1 flex-1 min-w-[220px]">
                       <div class="flex items-center gap-2 flex-wrap">
                         <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 text-[10px] font-bold">${note.grade}</span>
                         <span class="text-xs font-bold text-slate-800">${note.course} — ${note.title}</span>
+                        ${note.discussionPrompt ? '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">💬 Tartışma Bağlı (+30 XP)</span>' : ''}
+                        ${isAdmin && note.suspiciousFlag ? '<span class="px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[10px] font-bold">⚠️ Hızlı Oy Trafiği</span>' : ''}
                       </div>
-                      <div class="text-[11px] text-slate-400 mt-1">Paylaşan: ${note.author}</div>
+                      ${note.teachingTip ? `<p class="text-xs text-slate-600 bg-slate-50 border border-slate-100 rounded-lg px-2.5 py-1.5">💡 <strong>Öğretim İpucu:</strong> ${note.teachingTip}</p>` : ''}
+                      <div class="text-[11px] text-slate-400">
+                        Paylaşan: <strong>${note.author}</strong> • Faydalı Oyu: <strong>${votes.length}</strong>${capReached ? ' (XP tavanı 10/10 doldu)' : ` (${scoredVotes}/${MAX_HELPFUL_VOTES_FOR_XP} XP)`}
+                      </div>
                     </div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <button onclick="voteHelpful(${note.id})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition border ${
+                        hasVoted
+                          ? 'bg-emerald-600 text-white border-emerald-600'
+                          : isAuthor
+                            ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
+                            : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200'
+                      }" title="${isAuthor ? 'Kendi notuna oy veremezsin' : 'Faydalı bulduysan oy ver (+15 XP)'}">
+                        👍 Faydalı (${votes.length})
+                      </button>
                       <button onclick="toggleNoteComments(${note.id})" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">
                         💬 Tartışma (${comments.length})
                       </button>
@@ -943,11 +1001,16 @@
                     </div>
                   </div>
 
-                  <!-- Week 5 Yorumlaşma & Tartışma Kutusu -->
+                  <!-- Linked Reading & Note Discussion Kutusu -->
                   <div id="comments-box-${note.id}" class="hidden border-t border-slate-100 pt-2.5 space-y-2">
                     <div class="text-[11px] font-bold text-blue-900">
-                      💬 Linked Reading & Note Discussion <span class="text-amber-600">(Katılım +15 XP)</span>
+                      💬 Linked Reading & Note Discussion <span class="text-amber-600">(Katılım +${COMMENT_PARTICIPATION_XP} XP)</span>
                     </div>
+                    ${note.discussionPrompt ? `
+                      <div class="bg-emerald-50/80 border border-emerald-200 rounded-lg px-3 py-2 text-xs text-emerald-950">
+                        <strong>📌 Tartışma Sorusu:</strong> ${note.discussionPrompt}
+                      </div>
+                    ` : ''}
                     <div class="space-y-1.5 max-h-48 overflow-y-auto">
                       ${comments.length === 0
                         ? '<p class="text-[11px] text-slate-400 italic">Henüz yorum yapılmamış. Metin veya ders notuyla ilgili ilk soruyu/yorumu İngilizce veya Türkçe paylaşabilirsin!</p>'
@@ -981,6 +1044,75 @@
       });
     }
 
+    // "Faydalı Bulundu" (+15 XP) Akran Oylaması ve Anti-Spam Kuralları
+    function voteHelpful(noteId) {
+      if (!userProfile.isRegistered) {
+        showToast('Oy vermek için sağ üstten Öğrenci Girişi yapmalısın.');
+        openProfileModal();
+        return;
+      }
+
+      const note = notesData.find(n => n.id === noteId);
+      if (!note) return;
+
+      const voterKey = userProfile.name.toLowerCase();
+      const authorName = note.author || '';
+
+      if (authorName.toLowerCase() === voterKey) {
+        showToast('Kendi paylaştığın ders notuna faydalı oyu veremezsin.');
+        return;
+      }
+
+      if (!Array.isArray(note.helpfulVotes)) note.helpfulVotes = [];
+      if (note.helpfulVotes.includes(voterKey)) {
+        showToast('Bu ders notuna zaten faydalı oyu verdin.');
+        return;
+      }
+
+      note.helpfulVotes.push(voterKey);
+
+      // Hızlı oy takası / seri oy kontrolü (2 dakika içinde aynı kişiye 3+ oy)
+      const now = Date.now();
+      recentVoteLog = recentVoteLog.filter(v => now - v.time < 120000);
+      recentVoteLog.push({ voter: voterKey, author: authorName.toLowerCase(), time: now });
+      localStorage.setItem('nef_elt_v3_vote_log', JSON.stringify(recentVoteLog));
+
+      const rapidVotesToSameAuthor = recentVoteLog.filter(v => v.voter === voterKey && v.author === authorName.toLowerCase()).length;
+      if (rapidVotesToSameAuthor >= 3) {
+        note.suspiciousFlag = true;
+      }
+
+      // İlk 10 oy için not sahibine +15 XP ekle (max +150 XP tavanı)
+      const withinCap = note.helpfulVotes.length <= MAX_HELPFUL_VOTES_FOR_XP;
+      if (withinCap && authorName && authorName !== 'Misafir Öğrenci') {
+        const authorIdx = leaderboardData.findIndex(u => u.name.toLowerCase() === authorName.toLowerCase());
+        if (authorIdx > -1) {
+          leaderboardData[authorIdx].xp = (leaderboardData[authorIdx].xp || 0) + HELPFUL_VOTE_XP;
+        } else {
+          leaderboardData.push({
+            id: Date.now() + 1,
+            name: authorName,
+            grade: note.grade || '1. Sınıf',
+            xp: HELPFUL_VOTE_XP,
+            notesCount: 1
+          });
+        }
+      }
+
+      saveAllState();
+      renderFaculty();
+      renderLeaderboard();
+
+      const facBox = document.getElementById(`notes-${note.facultyId}`);
+      if (facBox) facBox.classList.remove('hidden');
+
+      if (withinCap) {
+        showToast(`👍 Faydalı oyu verildi! ${authorName} +${HELPFUL_VOTE_XP} XP kazandı.`);
+      } else {
+        showToast('👍 Faydalı oyu kaydedildi (Bu not 10 oy XP tavanına ulaşmış).');
+      }
+    }
+
     function toggleNoteComments(noteId) {
       const box = document.getElementById(`comments-box-${noteId}`);
       if (box) box.classList.toggle('hidden');
@@ -1006,7 +1138,7 @@
         date: new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })
       });
 
-      userProfile.xp += 15;
+      userProfile.xp += COMMENT_PARTICIPATION_XP;
       saveAllState();
       updateProfileUI();
       renderFaculty();
@@ -1016,7 +1148,7 @@
       const commentBox = document.getElementById(`comments-box-${noteId}`);
       if (commentBox) commentBox.classList.remove('hidden');
 
-      showToast('💬 Yorumun tartışma panosuna eklendi! +15 XP kazandın.');
+      showToast(`💬 Yorumun tartışma panosuna eklendi! +${COMMENT_PARTICIPATION_XP} XP kazandın.`);
     }
 
     function confirmDeleteNoteComment(noteId, commentId) {
@@ -1546,7 +1678,7 @@
       askConfirmation(`"${target ? target.name : 'Bu öğrenciyi'}" Onur Tablosu'ndan silmek istediğinize emin misiniz?`, () => {
         leaderboardData = leaderboardData.filter(u => u.id !== id);
         if (target && userProfile.isRegistered && target.name.toLowerCase() === userProfile.name.toLowerCase()) {
-          userProfile = { name: 'Misafir Öğrenci', grade: 'Misafir', email: '', xp: 0, notesCount: 0, streak: 0, lastCheckInDate: null, isRegistered: false };
+          userProfile = { name: 'Misafir Öğrenci', grade: 'Misafir', email: '', xp: 0, notesCount: 0, streak: 0, lastCheckInDate: null, dailyUploadDate: null, dailyUploadCount: 0, isRegistered: false };
           updateProfileUI();
         }
         saveAllState();
@@ -1637,15 +1769,17 @@
       }
       saveAllState();
       updateProfileUI();
+      renderFaculty();
       renderLeaderboard();
       closeModal('profileModal');
       showToast(`Hoş geldin ${name}! Profilin Onur Tablosu'na bağlandı.`);
     }
 
     function logoutStudent() {
-      userProfile = { name: 'Misafir Öğrenci', grade: 'Misafir', email: '', xp: 0, notesCount: 0, streak: 0, lastCheckInDate: null, isRegistered: false };
+      userProfile = { name: 'Misafir Öğrenci', grade: 'Misafir', email: '', xp: 0, notesCount: 0, streak: 0, lastCheckInDate: null, dailyUploadDate: null, dailyUploadCount: 0, isRegistered: false };
       saveLocalOnly();
       updateProfileUI();
+      renderFaculty();
       renderStreakGrid();
       renderLeaderboard();
       closeModal('profileModal');
@@ -1700,6 +1834,17 @@
     function openNoteModal() {
       const sel = document.getElementById('noteFacultySelect');
       sel.innerHTML = facultyData.map(f => `<option value="${f.id}">${f.name}</option>`).join('');
+
+      const today = new Date().toDateString();
+      const usedToday = userProfile.dailyUploadDate === today ? (userProfile.dailyUploadCount || 0) : 0;
+      const remainingBase = Math.max(0, DAILY_BASE_REWARD_LIMIT - usedToday);
+      const capEl = document.getElementById('dailyCapInfoText');
+      if (capEl) {
+        capEl.textContent = remainingBase > 0
+          ? `Bugün kalan taban ödül hakkın: ${remainingBase} / ${DAILY_BASE_REWARD_LIMIT} (+${NOTE_BASE_XP} XP). Tartışma sorusu eklersen +${DISCUSSION_LINK_XP} XP bonus kazanırsın.`
+          : `Bugünkü ${DAILY_BASE_REWARD_LIMIT} taban ödül hakkını doldurdun (0 XP taban). Yine de not yükleyip arkadaş oylarından (+${HELPFUL_VOTE_XP} XP) puan kazanabilirsin.`;
+      }
+
       document.getElementById('noteModal').classList.remove('hidden');
     }
 
@@ -1708,12 +1853,25 @@
       const grade = document.getElementById('noteGradeSelect').value;
       const course = document.getElementById('noteCourseInput').value.trim();
       const title = document.getElementById('noteTitleInput').value.trim();
+      const teachingTip = document.getElementById('noteTipInput').value.trim();
+      const discussionPrompt = document.getElementById('noteDiscussionInput').value.trim();
       const link = document.getElementById('noteLinkInput').value.trim();
 
-      if (!course || !title) {
-        showToast('Ders adı ve not başlığı zorunludur.');
+      if (!course || !title || !teachingTip) {
+        showToast('Ders adı, not başlığı ve kısa öğretim ipucu zorunludur.');
         return;
       }
+
+      const today = new Date().toDateString();
+      if (userProfile.dailyUploadDate !== today) {
+        userProfile.dailyUploadDate = today;
+        userProfile.dailyUploadCount = 0;
+      }
+      userProfile.dailyUploadCount = (userProfile.dailyUploadCount || 0) + 1;
+
+      const baseXpEarned = userProfile.dailyUploadCount <= DAILY_BASE_REWARD_LIMIT ? NOTE_BASE_XP : 0;
+      const discussionXpEarned = discussionPrompt ? DISCUSSION_LINK_XP : 0;
+      const totalEarned = baseXpEarned + discussionXpEarned;
 
       notesData.unshift({
         id: Date.now(),
@@ -1721,21 +1879,36 @@
         grade,
         course,
         title,
+        teachingTip,
+        discussionPrompt,
         link,
         author: userProfile.name,
+        helpfulVotes: [],
         comments: []
       });
 
-      userProfile.xp += 150;
+      userProfile.xp += totalEarned;
       userProfile.notesCount = (userProfile.notesCount || 0) + 1;
       saveAllState();
       updateProfileUI();
       renderFaculty();
       closeModal('noteModal');
+
       document.getElementById('noteCourseInput').value = '';
       document.getElementById('noteTitleInput').value = '';
+      document.getElementById('noteTipInput').value = '';
+      document.getElementById('noteDiscussionInput').value = '';
       document.getElementById('noteLinkInput').value = '';
-      showToast('Ders notu eklendi! +150 XP kazandın.');
+
+      if (baseXpEarned > 0 && discussionXpEarned > 0) {
+        showToast(`Ders notu eklendi! +${baseXpEarned} XP taban + ${discussionXpEarned} XP tartışma bonusu = +${totalEarned} XP!`);
+      } else if (baseXpEarned > 0) {
+        showToast(`Ders notu eklendi! +${baseXpEarned} XP kazandın (Faydalı oylarla +150 XP'ye kadar çıkabilir).`);
+      } else if (discussionXpEarned > 0) {
+        showToast(`Not eklendi! Günlük taban sınırı doldu (0 XP), tartışma bağlantısından +${discussionXpEarned} XP kazandın.`);
+      } else {
+        showToast('Not eklendi! Günlük 2 taban ödül sınırına ulaştın; arkadaş oylarından +15 XP kazanabilirsin.');
+      }
     }
 
     function confirmDeleteNote(id) {
