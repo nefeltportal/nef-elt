@@ -692,31 +692,57 @@
     let pendingConfirmCallback = null;
     let cloudApiUrl = localStorage.getItem('nef_elt_v3_cloud_url') || DEFAULT_CLOUD_API_URL;
 
-    let userProfile = JSON.parse(localStorage.getItem('nef_elt_v3_user')) || {
-      name: 'Misafir Öğrenci',
-      grade: 'Misafir',
-      email: '',
-      xp: 0,
-      notesCount: 0,
-      streak: 0,
-      lastCheckInDate: null,
-      dailyUploadDate: null,
-      dailyUploadCount: 0,
-      isRegistered: false
-    };
+    const todayKey = new Date().toDateString();
+
+    function createEmptyDailyStats(dateStr = todayKey) {
+      return { date: dateStr, solved: 0, correct: 0 };
+    }
+
+    function createGuestProfile() {
+      return {
+        name: 'Misafir Öğrenci',
+        grade: 'Misafir',
+        email: '',
+        xp: 0,
+        notesCount: 0,
+        streak: 0,
+        lastCheckInDate: null,
+        dailyUploadDate: null,
+        dailyUploadCount: 0,
+        isRegistered: false,
+        notebook: [],
+        dailyStudyStats: createEmptyDailyStats(todayKey)
+      };
+    }
+
+    function normalizeUserStudyData(profileObj) {
+      const stats = profileObj && profileObj.dailyStudyStats && profileObj.dailyStudyStats.date === todayKey
+        ? {
+            date: todayKey,
+            solved: Number(profileObj.dailyStudyStats.solved) || 0,
+            correct: Number(profileObj.dailyStudyStats.correct) || 0
+          }
+        : createEmptyDailyStats(todayKey);
+
+      const notebook = Array.isArray(profileObj && profileObj.notebook)
+        ? profileObj.notebook
+        : [];
+
+      return { notebook, dailyStudyStats: stats };
+    }
+
+    let userProfile = JSON.parse(localStorage.getItem('nef_elt_v3_user')) || createGuestProfile();
+    if (!userProfile.isRegistered) {
+      userProfile = createGuestProfile();
+    } else {
+      const normalized = normalizeUserStudyData(userProfile);
+      userProfile.notebook = normalized.notebook;
+      userProfile.dailyStudyStats = normalized.dailyStudyStats;
+    }
 
     let recentVoteLog = JSON.parse(localStorage.getItem('nef_elt_v3_vote_log')) || [];
-    let wordNotebook = JSON.parse(localStorage.getItem('nef_elt_v3_notebook')) || [];
-    const todayKey = new Date().toDateString();
-    let dailyStudyStats = JSON.parse(localStorage.getItem('nef_elt_v3_daily_stats')) || {
-      date: todayKey,
-      solved: 0,
-      correct: 0
-    };
-    if (dailyStudyStats.date !== todayKey) {
-      dailyStudyStats = { date: todayKey, solved: 0, correct: 0 };
-      localStorage.setItem('nef_elt_v3_daily_stats', JSON.stringify(dailyStudyStats));
-    }
+    let wordNotebook = userProfile.isRegistered ? [...userProfile.notebook] : [];
+    let dailyStudyStats = userProfile.isRegistered ? { ...userProfile.dailyStudyStats } : createEmptyDailyStats(todayKey);
 
     let facultyData = JSON.parse(localStorage.getItem('nef_elt_v3_faculty')) || [...DEFAULT_FACULTY];
     let storedYds = JSON.parse(localStorage.getItem('nef_elt_v3_yds'));
@@ -777,6 +803,19 @@
       return (parts[0] || 'AK').slice(0, 2).toUpperCase();
     }
 
+    function syncActiveUserStudyState() {
+      if (!userProfile.isRegistered) {
+        wordNotebook = [];
+        dailyStudyStats = createEmptyDailyStats(todayKey);
+        return;
+      }
+      const norm = normalizeUserStudyData(userProfile);
+      wordNotebook = [...norm.notebook];
+      dailyStudyStats = { ...norm.dailyStudyStats };
+      userProfile.notebook = [...wordNotebook];
+      userProfile.dailyStudyStats = { ...dailyStudyStats };
+    }
+
     async function syncFromCloud() {
       const badge = document.getElementById('dbStatusBadge');
       if (!cloudApiUrl) {
@@ -802,15 +841,46 @@
 
           if (userProfile.isRegistered) {
             const remoteMe = leaderboardData.find(u => u.name.toLowerCase() === userProfile.name.toLowerCase());
-            if (remoteMe && remoteMe.xp > userProfile.xp) {
-              userProfile.xp = remoteMe.xp;
-              userProfile.notesCount = remoteMe.notesCount || userProfile.notesCount;
+            if (remoteMe) {
+              userProfile.xp = Math.max(Number(userProfile.xp) || 0, Number(remoteMe.xp) || 0);
+              userProfile.notesCount = Math.max(Number(userProfile.notesCount) || 0, Number(remoteMe.notesCount) || 0);
+              if (remoteMe.streak !== undefined) {
+                userProfile.streak = Math.max(Number(userProfile.streak) || 0, Number(remoteMe.streak) || 0);
+              }
+              if (remoteMe.lastCheckInDate) {
+                userProfile.lastCheckInDate = remoteMe.lastCheckInDate;
+              }
+
+              const remoteNorm = normalizeUserStudyData(remoteMe);
+              const localNorm = normalizeUserStudyData(userProfile);
+
+              // Buluttaki kelime defteri ile yerel kelime defterini birleştir (tekrarsız)
+              const mergedMap = new Map();
+              [...remoteNorm.notebook, ...localNorm.notebook].forEach(entry => {
+                if (entry && entry.word) {
+                  const key = entry.word.toLowerCase();
+                  if (!mergedMap.has(key)) mergedMap.set(key, entry);
+                }
+              });
+              userProfile.notebook = Array.from(mergedMap.values());
+
+              // Bugünkü çalışma istatistiklerinde daha güncel/yüksek olanı al
+              userProfile.dailyStudyStats = {
+                date: todayKey,
+                solved: Math.max(remoteNorm.dailyStudyStats.solved, localNorm.dailyStudyStats.solved),
+                correct: Math.max(remoteNorm.dailyStudyStats.correct, localNorm.dailyStudyStats.correct)
+              };
             }
+            syncActiveUserStudyState();
           }
 
           saveLocalOnly();
           renderAll();
-          renderYdsQuestion();
+          if (currentYdsMode === 'notebook') {
+            renderWordNotebook();
+          } else {
+            renderYdsQuestion();
+          }
           badge.textContent = '☁️ Canlı Bulut Aktif';
           badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
         }
@@ -853,18 +923,34 @@
 
     function saveAllState() {
       if (userProfile.isRegistered) {
+        const norm = normalizeUserStudyData({
+          notebook: wordNotebook,
+          dailyStudyStats: dailyStudyStats
+        });
+        userProfile.notebook = norm.notebook;
+        userProfile.dailyStudyStats = norm.dailyStudyStats;
+
         const idx = leaderboardData.findIndex(u => u.name.toLowerCase() === userProfile.name.toLowerCase());
+        const userPayload = {
+          name: userProfile.name,
+          grade: userProfile.grade,
+          xp: userProfile.xp,
+          notesCount: userProfile.notesCount || 0,
+          streak: userProfile.streak || 0,
+          lastCheckInDate: userProfile.lastCheckInDate || null,
+          notebook: userProfile.notebook,
+          dailyStudyStats: userProfile.dailyStudyStats
+        };
+
         if (idx > -1) {
-          leaderboardData[idx].xp = userProfile.xp;
-          leaderboardData[idx].grade = userProfile.grade;
-          leaderboardData[idx].notesCount = userProfile.notesCount || 0;
+          leaderboardData[idx] = {
+            ...leaderboardData[idx],
+            ...userPayload
+          };
         } else {
           leaderboardData.push({
             id: Date.now(),
-            name: userProfile.name,
-            grade: userProfile.grade,
-            xp: userProfile.xp,
-            notesCount: userProfile.notesCount || 0
+            ...userPayload
           });
         }
       }
@@ -890,11 +976,11 @@
 
       if (userProfile.isRegistered) {
         document.getElementById('profileActionText').textContent = userProfile.name;
-        document.getElementById('guestHintBox').innerHTML = `✅ <strong>${userProfile.name}</strong> olarak giriş yapıldı. Kazandığın XP'ler Onur Tablosu'na işlenir.`;
+        document.getElementById('guestHintBox').innerHTML = `✅ <strong>${userProfile.name}</strong> olarak giriş yapıldı. Kazandığın XP'ler, kelimeler ve istatistikler buluta işlenir.`;
         document.getElementById('logoutStudentBtn').classList.remove('hidden');
       } else {
         document.getElementById('profileActionText').textContent = 'Öğrenci Girişi';
-        document.getElementById('guestHintBox').innerHTML = `Onur Tablosu'nda görünmek ve notları oylamak için sağ üstten <strong>Öğrenci Girişi</strong> yapın.`;
+        document.getElementById('guestHintBox').innerHTML = `Onur Tablosu'nda görünmek ve verilerini buluta kaydetmek için sağ üstten <strong>Öğrenci Girişi</strong> yapın.`;
         document.getElementById('logoutStudentBtn').classList.add('hidden');
       }
     }
@@ -979,7 +1065,7 @@
                         💬 Tartışma (${comments.length})
                       </button>
                       ${note.link ? `<a href="${note.link}" target="_blank" class="px-2.5 py-1 rounded-lg bg-blue-900 text-white text-[11px] font-bold">Notu Aç</a>` : ''}
-                      ${isAdmin ? `<button onclick="confirmDeleteNote(${note.id})" class="px-2 py-1 rounded-lg bg-red-100 text-red-700 text-[11px] font-bold">Sil</button>` : ''}
+                      ${isAdmin ? `<button onclick="confirmDeleteNote(${note.id})" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-700 text-[11px] font-bold">Sil</button>` : ''}
                     </div>
                   </div>
 
@@ -1265,15 +1351,18 @@
     }
 
     function updateStudyProgressUI() {
-      const accuracy = dailyStudyStats.solved > 0
-        ? Math.round((dailyStudyStats.correct / dailyStudyStats.solved) * 100)
+      const stats = userProfile.isRegistered ? dailyStudyStats : createEmptyDailyStats(todayKey);
+      const nb = userProfile.isRegistered ? wordNotebook : [];
+
+      const accuracy = stats.solved > 0
+        ? Math.round((stats.correct / stats.solved) * 100)
         : 0;
       document.getElementById('dailyStudyStatsText').textContent =
-        `Bugün: ${dailyStudyStats.solved} Çözülen • %${accuracy} Doğruluk`;
+        `Bugün: ${stats.solved} Çözülen • %${accuracy} Doğruluk`;
 
-      const goalPct = Math.min(100, Math.round((dailyStudyStats.solved / Math.max(1, ydsQuestionsData.length)) * 100));
+      const goalPct = Math.min(100, Math.round((stats.solved / Math.max(1, ydsQuestionsData.length)) * 100));
       document.getElementById('dailyStudyProgressBar').style.width = `${goalPct}%`;
-      document.getElementById('notebookCountBadge').textContent = wordNotebook.length;
+      document.getElementById('notebookCountBadge').textContent = nb.length;
     }
 
     function setYdsMode(mode) {
@@ -1317,7 +1406,7 @@
       const btn = document.getElementById('bookmarkWordBtn');
       if (!btn || !item) return;
       const targetWord = item.options[item.correct];
-      const exists = wordNotebook.some(w => w.word.toLowerCase() === targetWord.toLowerCase());
+      const exists = userProfile.isRegistered && wordNotebook.some(w => w.word.toLowerCase() === targetWord.toLowerCase());
       if (exists) {
         btn.textContent = '★ Defterimde Kayıtlı';
         btn.className = 'px-3 py-1.5 rounded-lg border border-amber-500 bg-amber-500 text-white text-xs font-bold transition';
@@ -1328,6 +1417,11 @@
     }
 
     function toggleBookmarkCurrentWord() {
+      if (!userProfile.isRegistered) {
+        showToast('Kelime defterine kaydetmek ve buluta eşitlemek için Öğrenci Girişi yapmalısın.');
+        openProfileModal();
+        return;
+      }
       if (ydsQuestionsData.length === 0) return;
       const item = ydsQuestionsData[currentYdsIdx];
       const targetWord = item.options[item.correct];
@@ -1345,14 +1439,15 @@
         });
         showToast(`⭐ "${targetWord}" kişisel kelime defterine kaydedildi!`);
       }
-      localStorage.setItem('nef_elt_v3_notebook', JSON.stringify(wordNotebook));
+      saveAllState();
       updateBookmarkButtonState(item);
       updateStudyProgressUI();
     }
 
     function removeNotebookWord(id) {
+      if (!userProfile.isRegistered) return;
       wordNotebook = wordNotebook.filter(w => w.id !== id);
-      localStorage.setItem('nef_elt_v3_notebook', JSON.stringify(wordNotebook));
+      saveAllState();
       updateStudyProgressUI();
       renderWordNotebook();
       showToast('Kelime defterden kaldırıldı.');
@@ -1360,6 +1455,16 @@
 
     function renderWordNotebook() {
       const container = document.getElementById('notebookListContainer');
+      if (!userProfile.isRegistered) {
+        container.innerHTML = `
+          <div class="text-center py-8 bg-slate-50 rounded-xl border border-dashed border-slate-300">
+            <p class="text-xs font-bold text-slate-700">Misafir modundasın.</p>
+            <p class="text-[11px] text-slate-500 mt-1">Kişisel kelime defterini görüntülemek ve cihazlar arası eşitlemek için sağ üstten <strong>Öğrenci Girişi</strong> yapabilirsin.</p>
+          </div>
+        `;
+        return;
+      }
+
       if (wordNotebook.length === 0) {
         container.innerHTML = `
           <div class="text-center py-8 bg-slate-50 rounded-xl border border-dashed border-slate-300">
@@ -1447,6 +1552,9 @@
       const allBtns = document.querySelectorAll('.yds-opt-btn');
       const expBox = document.getElementById('ydsExplanationBox');
 
+      if (dailyStudyStats.date !== todayKey) {
+        dailyStudyStats = createEmptyDailyStats(todayKey);
+      }
       dailyStudyStats.solved += 1;
 
       allBtns.forEach((b, i) => {
@@ -1460,7 +1568,6 @@
       if (selectedIdx === item.correct) {
         dailyStudyStats.correct += 1;
         userProfile.xp += 50;
-        saveAllState();
         updateProfileUI();
         expBox.className = 'mt-5 p-4 rounded-xl border border-emerald-200 bg-emerald-50/80 text-emerald-950 text-xs leading-relaxed';
         expBox.innerHTML = `<div class="font-extrabold text-emerald-700 mb-1">✅ Tebrikler! Doğru Cevap (+50 XP)</div>${item.explanation}`;
@@ -1472,7 +1579,11 @@
         expBox.innerHTML = `<div class="font-extrabold text-red-700 mb-1">❌ Yanlış Cevap — Soru Çözümü (İstersen ⭐ Defterime Ekle ile kaydedebilirsin):</div>${item.explanation}`;
       }
 
-      localStorage.setItem('nef_elt_v3_daily_stats', JSON.stringify(dailyStudyStats));
+      if (userProfile.isRegistered) {
+        saveAllState();
+      } else {
+        saveLocalOnly();
+      }
       updateStudyProgressUI();
     }
 
@@ -1653,7 +1764,9 @@
       askConfirmation(`"${target ? target.name : 'Bu öğrenciyi'}" Onur Tablosu'ndan silmek istediğinize emin misiniz?`, () => {
         leaderboardData = leaderboardData.filter(u => u.id !== id);
         if (target && userProfile.isRegistered && target.name.toLowerCase() === userProfile.name.toLowerCase()) {
-          userProfile = { name: 'Misafir Öğrenci', grade: 'Misafir', email: '', xp: 0, notesCount: 0, streak: 0, lastCheckInDate: null, dailyUploadDate: null, dailyUploadCount: 0, isRegistered: false };
+          userProfile = createGuestProfile();
+          wordNotebook = [];
+          dailyStudyStats = createEmptyDailyStats(todayKey);
           updateProfileUI();
         }
         saveAllState();
@@ -1719,6 +1832,9 @@
         document.getElementById('inputStudentName').value = userProfile.name;
         document.getElementById('inputStudentGrade').value = userProfile.grade;
         document.getElementById('inputStudentEmail').value = userProfile.email || '';
+      } else {
+        document.getElementById('inputStudentName').value = '';
+        document.getElementById('inputStudentEmail').value = '';
       }
       document.getElementById('profileModal').classList.remove('hidden');
     }
@@ -1732,29 +1848,53 @@
         return;
       }
       const existing = leaderboardData.find(u => u.name.toLowerCase() === name.toLowerCase());
-      userProfile.name = name;
-      userProfile.grade = grade;
-      userProfile.email = email;
-      userProfile.isRegistered = true;
-      if (existing && existing.xp > userProfile.xp) {
-        userProfile.xp = existing.xp;
-        userProfile.notesCount = existing.notesCount || 0;
+      userProfile = {
+        ...createGuestProfile(),
+        name: name,
+        grade: grade,
+        email: email,
+        isRegistered: true
+      };
+
+      if (existing) {
+        userProfile.xp = Number(existing.xp) || 0;
+        userProfile.notesCount = Number(existing.notesCount) || 0;
+        userProfile.streak = Number(existing.streak) || 0;
+        userProfile.lastCheckInDate = existing.lastCheckInDate || null;
+        const norm = normalizeUserStudyData(existing);
+        userProfile.notebook = norm.notebook;
+        userProfile.dailyStudyStats = norm.dailyStudyStats;
       }
+
+      syncActiveUserStudyState();
       saveAllState();
       updateProfileUI();
       renderFaculty();
+      renderStreakGrid();
       renderLeaderboard();
+      if (currentYdsMode === 'notebook') {
+        renderWordNotebook();
+      } else {
+        renderYdsQuestion();
+      }
       closeModal('profileModal');
-      showToast(`Hoş geldin ${name}! Profilin Onur Tablosu'na bağlandı.`);
+      showToast(`Hoş geldin ${name}! Kelime defterin ve istatistiklerin hesabına bağlandı.`);
     }
 
     function logoutStudent() {
-      userProfile = { name: 'Misafir Öğrenci', grade: 'Misafir', email: '', xp: 0, notesCount: 0, streak: 0, lastCheckInDate: null, dailyUploadDate: null, dailyUploadCount: 0, isRegistered: false };
+      userProfile = createGuestProfile();
+      wordNotebook = [];
+      dailyStudyStats = createEmptyDailyStats(todayKey);
       saveLocalOnly();
       updateProfileUI();
       renderFaculty();
       renderStreakGrid();
       renderLeaderboard();
+      if (currentYdsMode === 'notebook') {
+        renderWordNotebook();
+      } else {
+        renderYdsQuestion();
+      }
       closeModal('profileModal');
       showToast('Çıkış yapıldı, Misafir Moduna geçildi.');
     }
