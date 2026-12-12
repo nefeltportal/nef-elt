@@ -206,7 +206,7 @@
               <option value="Sınav & Hazırlık">📝 Sınav & Hazırlık</option>
               <option value="Genel Sohbet">☕ Genel Sohbet</option>
             </select>
-            <input type="text" id="chatTopicTitleInput" placeholder="Konu Başlığı (İsteğe bağlı — Örn: Prof. Dr. Sevim İnal Çeviri Finali)" class="flex-1 min-w-[220px] px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+            <input type="text" id="chatTopicTitleInput" placeholder="Konu Başlığı (İsteğe bağlı — Örn: Çeviri Dersi Final Hazırlığı)" class="flex-1 min-w-[220px] px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
           </div>
           <div class="flex items-center gap-2">
             <input type="text" id="chatMessageInput" placeholder="Sorunu veya mesajını yaz... (Örn: 3. sınıf edebiyat notu elinde olan paylaşabilir mi?)" class="flex-1 px-3 py-2.5 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" onkeydown="if(event.key==='Enter') postChatMessage()" />
@@ -459,7 +459,7 @@
         </div>
       </div>
 
-      <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+      <div class="flex items-center justify-between pt-2 border-t border-slate-100 flex-wrap gap-2">
         <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
           <input type="checkbox" id="dontShowTutorialAgain" class="rounded border-slate-300" checked />
           <span>Bir daha otomatik açma (istediğimde üstteki "Nasıl Çalışır?" butonundan açarım)</span>
@@ -477,7 +477,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-base font-extrabold text-slate-900">📋 Yönetici Not Onay Penceresi</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Öğrencilerin gönderdiği notları inceleyin. Onaylanan notlar Akademik Arşiv'de yayınlanır ve paylaşan öğrenciye XP'si işlenir.</p>
+          <p class="text-xs text-slate-500 mt-0.5">Öğrencilerin gönderdiği notun ders, başlık, öğretim ipucu ve varsa bağlantısını inceleyin. Onaylanan notlar Akademik Arşiv'de yayınlanır ve paylaşan öğrenciye XP'si işlenir.</p>
         </div>
         <button onclick="closeModal('pendingNotesModal')" class="text-xs font-bold text-slate-400 hover:text-slate-700 px-2 py-1">✕</button>
       </div>
@@ -780,7 +780,7 @@
     const MAX_HELPFUL_VOTES_FOR_XP = 10;
     const DISCUSSION_LINK_XP = 30;
     const COMMENT_PARTICIPATION_XP = 15;
-    const CHAT_TTL_MS = 14 * 24 * 60 * 60 * 1000; // Her mesaj/yanıt için 14 gün ömür
+    const CHAT_TTL_MS = 14 * 24 * 60 * 60 * 1000;
     const COMMENT_EMOJI_SET = ['👍', '💡', '👏', '❓'];
 
     const DEFAULT_FACULTY = [
@@ -938,7 +938,6 @@
       { id: 1, title: 'İlkokul & Ortaokul İngilizce Özel Ders', location: 'Altıeylül / Balıkesir', desc: 'Haftada 2 gün birebir konuşma ve okul destek dersi verecek 3. veya 4. sınıf ELT öğrencisi aranmaktadır.' }
     ];
 
-    // Süresi 14 günü dolmuş mesajları ve yanıtları temizler (her mesajın kendi 14 günü vardır)
     function pruneExpiredChatMessages() {
       const now = Date.now();
       let changed = false;
@@ -955,7 +954,6 @@
           changed = true;
         }
 
-        // Ana mesajın süresi dolmadıysa VEYA içinde henüz 14 günü dolmamış güncel yanıt varsa akışta kalır
         if ((now - created) < CHAT_TTL_MS || validReplies.length > 0) {
           filtered.push({ ...msg, replies: validReplies });
         } else {
@@ -1042,7 +1040,6 @@
       if (typeof cb === 'function') cb();
     }
 
-    // Bağlılık (Loyalty) Ünvanları — genel XP sadakatine dayalıdır
     function getLoyaltyRankInfo(xp) {
       if (xp >= 1500) return { title: '👑 Department Legend', nextTitle: 'Maksimum Rütbe', nextXp: 2500, prevXp: 1500 };
       if (xp >= 750) return { title: '🎓 ELT Mentor', nextTitle: 'Department Legend', nextXp: 1500, prevXp: 750 };
@@ -1050,7 +1047,6 @@
       return { title: '🌱 Freshman Observer', nextTitle: 'Active Contributor', nextXp: 250, prevXp: 0 };
     }
 
-    // Eyleme Dayalı Uzmanlık Rozetleri — yalnızca ilgili gerçek aksiyon yapıldığında verilir
     function getActionBadgesForUser(userObj) {
       const badges = [];
       const approvedNotesCount = Number(userObj.notesCount) || 0;
@@ -1301,7 +1297,6 @@
       if (tabName === 'yds') updateStudyProgressUI();
     }
 
-    // YÖNETİCİ NOT ONAY SAYACI VE PENCERESİ
     function updatePendingNotesBadge() {
       const pendingCount = notesData.filter(n => n.status === 'pending').length;
       const badge = document.getElementById('pendingNotesBadge');
@@ -1329,16 +1324,19 @@
       container.innerHTML = pendingNotes.map(note => {
         const fac = facultyData.find(f => f.id === note.facultyId);
         const potentialXp = (Number(note.pendingBaseXp) || 0) + (Number(note.pendingDiscussionXp) || 0);
+        const safeLink = (note.link || '').trim();
+        const hasValidHttpLink = /^https?:\/\//i.test(safeLink);
+
         return `
-          <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/40 space-y-2">
+          <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/40 space-y-2.5">
             <div class="flex items-start justify-between gap-2 flex-wrap">
-              <div>
+              <div class="space-y-1">
                 <div class="flex items-center gap-2 flex-wrap">
-                  <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-900 text-[10px] font-bold">${note.grade}</span>
-                  <span class="text-xs font-extrabold text-slate-900">${note.course} — ${note.title}</span>
+                  <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-900 text-[10px] font-bold">${note.grade || '-'}</span>
+                  <span class="text-xs font-extrabold text-slate-900">${note.course || '-'} — ${note.title || '-'}</span>
                 </div>
-                <div class="text-[11px] text-slate-500 mt-0.5">
-                  Hoca: <strong>${fac ? fac.name : 'Belirtilmemiş'}</strong> • Gönderen: <strong>${note.author}</strong> • Onayda Verilecek XP: <strong>+${potentialXp} XP</strong>
+                <div class="text-[11px] text-slate-600">
+                  Hoca: <strong>${fac ? fac.name : 'Belirtilmemiş'}</strong> • Gönderen: <strong>${note.author || 'Misafir Öğrenci'}</strong> • Onayda Verilecek XP: <strong>+${potentialXp} XP</strong>
                 </div>
               </div>
               <div class="flex items-center gap-1.5">
@@ -1350,11 +1348,25 @@
                 </button>
               </div>
             </div>
-            <p class="text-xs text-slate-700 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
-              💡 <strong>Öğretim İpucu:</strong> ${note.teachingTip}
-            </p>
-            ${note.discussionPrompt ? `<p class="text-[11px] text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1">📌 <strong>Tartışma Sorusu:</strong> ${note.discussionPrompt}</p>` : ''}
-            ${note.link ? `<a href="${note.link}" target="_blank" class="inline-block text-[11px] font-bold text-blue-800 underline">🔗 Eklenen Dosya / Drive Bağlantısını İncele</a>` : ''}
+
+            <div class="text-xs text-slate-700 bg-white border border-slate-200 rounded-lg px-3 py-2 space-y-1">
+              <div><strong>📚 Ders:</strong> ${note.course || '-'}</div>
+              <div><strong>📄 Not Başlığı:</strong> ${note.title || '-'}</div>
+              <div><strong>💡 Öğretim İpucu:</strong> ${note.teachingTip || '-'}</div>
+            </div>
+
+            ${note.discussionPrompt ? `
+              <p class="text-[11px] text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5">
+                📌 <strong>Tartışma Sorusu:</strong> ${note.discussionPrompt}
+              </p>
+            ` : ''}
+
+            <div class="flex items-center justify-between gap-2 pt-0.5 flex-wrap">
+              ${hasValidHttpLink
+                ? `<a href="${safeLink}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-900 hover:bg-blue-950 text-white text-[11px] font-bold">🔗 Not / Drive Bağlantısını Yeni Sekmede İncele</a>`
+                : `<span class="text-[11px] text-slate-400 italic">Dosya / Drive bağlantısı eklenmemiş.</span>`
+              }
+            </div>
           </div>
         `;
       }).join('');
@@ -1422,7 +1434,6 @@
       updatePendingNotesBadge();
 
       facultyData.forEach(fac => {
-        // Genel kullanıcılar yalnızca onaylı (status !== 'pending') notları ve kendi gönderdiği bekleyen notları görür
         const facNotes = notesData.filter(n => {
           if (n.facultyId !== fac.id) return false;
           if (currentGradeFilter !== 'all' && n.grade !== currentGradeFilter) return false;
@@ -1499,7 +1510,7 @@
                           💬 Tartışma (${comments.length})
                         </button>
                       ` : ''}
-                      ${note.link ? `<a href="${note.link}" target="_blank" class="px-2.5 py-1 rounded-lg bg-blue-900 text-white text-[11px] font-bold">Notu Aç</a>` : ''}
+                      ${note.link ? `<a href="${note.link}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-blue-900 text-white text-[11px] font-bold">Notu Aç</a>` : ''}
                       ${isAdmin && !isPending ? `<button onclick="confirmDeleteNote(${note.id})" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-700 text-[11px] font-bold">Sil</button>` : ''}
                     </div>
                   </div>
@@ -1569,7 +1580,6 @@
       });
     }
 
-    // Yorumlara Emoji Tepki Verme
     function toggleCommentEmoji(noteId, commentId, emoji) {
       const note = notesData.find(n => n.id === noteId);
       if (!note || !Array.isArray(note.comments)) return;
@@ -1600,7 +1610,6 @@
       if (commentBox) commentBox.classList.remove('hidden');
     }
 
-    // ANLIK SOHBET & SORU-CEVAP FONKSİYONLARI (14 GÜNLÜK ÖMÜR)
     function filterChatCategory(cat) {
       currentChatCategory = cat;
       document.querySelectorAll('.chat-cat-btn').forEach(btn => {
@@ -1670,7 +1679,7 @@
         author: userProfile.name,
         grade: userProfile.grade,
         text: text,
-        createdAt: now // Bu yanıtın kendi 14 günlük süresi başlar
+        createdAt: now
       });
 
       if (userProfile.isRegistered) {
@@ -2466,7 +2475,7 @@
           <div>
             <div class="flex items-center justify-between gap-2">
               <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-900 text-[10px] font-bold">${j.location}</span>
-              ${isAdmin ? `<button onclick="confirmDeleteJob(${j.id})" class="px-2 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-bold">Sil</button>` : ''}
+              ${isAdmin ? `<button onclick="confirmDeleteJob(${j.id})" class="px-2.5 py-1 rounded bg-red-100 text-red-700 text-[10px] font-bold">Sil</button>` : ''}
             </div>
             <h4 class="font-bold text-sm text-slate-900 mt-2">${j.title}</h4>
             <p class="text-xs text-slate-600 mt-1">${j.desc}</p>
@@ -2638,7 +2647,7 @@
       const capEl = document.getElementById('dailyCapInfoText');
       if (capEl) {
         capEl.textContent = remainingBase > 0
-          ? `Notunuz önce Yönetici Onayına düşer. Onaylandığında +${NOTE_BASE_XP} XP taban (bugün kalan hak: ${remainingBase}/${DAILY_BASE_REWARD_LIMIT})${DISCUSSION_LINK_XP ? ` ve tartışma sorusu varsa +${DISCUSSION_LINK_XP} XP bonus` : ''} hesabınıza işlenir.`
+          ? `Notunuz önce Yönetici Onayına düşer. Onaylandığında +${NOTE_BASE_XP} XP taban (bugün kalan hak: ${remainingBase}/${DAILY_BASE_REWARD_LIMIT}) ve tartışma sorusu varsa +${DISCUSSION_LINK_XP} XP bonus hesabınıza işlenir.`
           : `Notunuz önce Yönetici Onayına düşer. Bugünkü ${DAILY_BASE_REWARD_LIMIT} taban ödül hakkını doldurdunuz; onay sonrası arkadaş oylarından (+${HELPFUL_VOTE_XP} XP) puan kazanabilirsiniz.`;
       }
 
@@ -2669,7 +2678,6 @@
       const baseXpPlanned = userProfile.dailyUploadCount <= DAILY_BASE_REWARD_LIMIT ? NOTE_BASE_XP : 0;
       const discussionXpPlanned = discussionPrompt ? DISCUSSION_LINK_XP : 0;
 
-      // Not artık doğrudan herkese açık yayınlanmaz; önce 'pending' olarak yönetici onayına düşer
       notesData.unshift({
         id: Date.now(),
         facultyId,
@@ -2807,7 +2815,6 @@
     renderYdsQuestion();
     syncFromCloud();
 
-    // İlk kez giren kullanıcılar için Rehber (Tutorial) penceresini otomatik göster
     if (!localStorage.getItem('nef_elt_v3_tutorial_seen')) {
       setTimeout(() => openTutorialModal(), 500);
     }
