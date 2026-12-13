@@ -741,7 +741,7 @@
 
   <!-- MODAL: DUYURU / ETKİNLİK EKLE VEYA ÖNER -->
   <div id="announcementModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto">
       <h3 id="annModalTitle" class="text-base font-extrabold text-slate-900">📢 Duyuru / Etkinlik Öner</h3>
       <p id="annModalSubtitle" class="text-[11px] text-slate-500 mt-1">
         Gönderdiğiniz duyuru veya etkinlik önerisi önce Yönetici Onay Merkezine düşer; onaylandıktan sonra tüm öğrencilere yayınlanır.
@@ -756,8 +756,12 @@
           <input type="text" id="annDateInput" placeholder="Örn: 20 Aralık 2026, 14:00 • NEF Konferans Salonu" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800" />
         </div>
         <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Afiş / Görsel Linki (İsteğe Bağlı)</label>
+          <input type="url" id="annPosterInput" placeholder="https://drive.google.com/... veya görsel linki" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800" />
+        </div>
+        <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Duyuru / Etkinlik Detayları *</label>
-          <textarea id="annBodyInput" rows="3" placeholder="İçerik, yer, saat ve iletişim/katılım bilgilerini yazın..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800"></textarea>
+          <textarea id="annBodyInput" rows="3" placeholder="İçerik, yer, saat ve varsa bağlantı/katılım bilgilerini yazın..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800"></textarea>
         </div>
       </div>
       <div class="flex justify-end gap-2 mt-4">
@@ -769,7 +773,7 @@
 
   <!-- MODAL: İŞ / ÖZEL DERS İLANI EKLE VEYA ÖNER -->
   <div id="jobModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto">
       <h3 id="jobModalTitle" class="text-base font-extrabold text-slate-900">💼 Özel Ders / İş İlanı Öner</h3>
       <p id="jobModalSubtitle" class="text-[11px] text-slate-500 mt-1">
         Gönderdiğiniz ilan tüm detaylarıyla Yönetici Onay Merkezine düşer; onaylandıktan sonra panoda yayınlanır.
@@ -784,8 +788,12 @@
           <input type="text" id="jobLocationInput" placeholder="Örn: Altıeylül / Karesi / Online" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800" />
         </div>
         <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">İlan / Başvuru Linki (İsteğe Bağlı)</label>
+          <input type="url" id="jobLinkInput" placeholder="https://... (Doğrudan tıklanabilir buton olarak görünür)" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800" />
+        </div>
+        <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">İlan Detayları ve İletişim Bilgisi *</label>
-          <textarea id="jobDescInput" rows="3" placeholder="Seviye, haftalık ders saati, aranan şartlar ve iletişim bilgisini yazın..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800"></textarea>
+          <textarea id="jobDescInput" rows="3" placeholder="Seviye, haftalık ders saati, aranan şartlar ve iletişim/link bilgisini yazın..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800"></textarea>
         </div>
       </div>
       <div class="flex justify-end gap-2 mt-4">
@@ -809,6 +817,52 @@
     const COMMENT_PARTICIPATION_XP = 15;
     const CHAT_TTL_MS = 14 * 24 * 60 * 60 * 1000;
     const COMMENT_EMOJI_SET = ['👍', '💡', '👏', '❓'];
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function linkifyText(text) {
+      const escaped = escapeHtml(text);
+      const urlRegex = /(https?:\/\/[^\s<]+|www\.[^\s<]+)/gi;
+      return escaped.replace(urlRegex, match => {
+        const href = /^https?:\/\//i.test(match) ? match : 'https://' + match;
+        return `<a href="${href}" target="_blank" rel="noopener noreferrer" class="text-blue-700 font-semibold underline hover:text-blue-950 break-all">${match}</a>`;
+      });
+    }
+
+    function getPosterPreviewUrl(url) {
+      const clean = (url || '').trim();
+      if (!/^https?:\/\//i.test(clean)) return '';
+      const driveMatch = clean.match(/drive\.google\.com\/file\/d\/([^/]+)/i) || clean.match(/drive\.google\.com\/open\?id=([^&]+)/i);
+      if (driveMatch && driveMatch[1]) {
+        return `https://drive.google.com/thumbnail?id=${driveMatch[1]}&sz=w1000`;
+      }
+      return clean;
+    }
+
+    function renderPosterBlock(posterUrl) {
+      const safeUrl = (posterUrl || '').trim();
+      if (!/^https?:\/\//i.test(safeUrl)) return '';
+      const previewSrc = getPosterPreviewUrl(safeUrl);
+      const escapedUrl = escapeHtml(safeUrl);
+      const escapedPreview = escapeHtml(previewSrc);
+      return `
+        <div class="mt-2.5 space-y-1.5">
+          <a href="${escapedUrl}" target="_blank" rel="noopener noreferrer" class="block group">
+            <img src="${escapedPreview}" alt="Etkinlik Afişi" class="max-h-64 rounded-xl border border-slate-200 object-contain bg-slate-50 shadow-xs group-hover:opacity-95 transition" onerror="this.style.display='none';" />
+          </a>
+          <a href="${escapedUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 text-[11px] font-bold transition">
+            🖼️ Afişi / Görseli Yeni Sekmede Aç
+          </a>
+        </div>
+      `;
+    }
 
     const DEFAULT_FACULTY = [
       { id: 'mb', name: 'Prof. Dr. Mehmet Baştürk', initials: 'MB' },
@@ -961,10 +1015,10 @@
       }
     ];
     let announcementsData = JSON.parse(localStorage.getItem('nef_elt_v3_announcements')) || [
-      { id: 1, title: 'NEF ELT Akademik Portal Yayında!', body: 'Öğrenci girişi yaparak onaylı ders notu paylaşabilir, 14 günlük anlık sohbet alanında soru sorabilir ve 50 soruluk YDS Kelime Arenası ile XP kazanabilirsiniz.', date: 'Aralık 2026', author: 'NEF ELT Koordinasyon', status: 'approved', publishedAt: Date.now() - 3600000 }
+      { id: 1, title: 'NEF ELT Akademik Portal Yayında!', body: 'Öğrenci girişi yaparak onaylı ders notu paylaşabilir, 14 günlük anlık sohbet alanında soru sorabilir ve 50 soruluk YDS Kelime Arenası ile XP kazanabilirsiniz.', date: 'Aralık 2026', posterUrl: '', author: 'NEF ELT Koordinasyon', status: 'approved', publishedAt: Date.now() - 3600000 }
     ];
     let jobsData = JSON.parse(localStorage.getItem('nef_elt_v3_jobs')) || [
-      { id: 1, title: 'İlkokul & Ortaokul İngilizce Özel Ders', location: 'Altıeylül / Balıkesir', desc: 'Haftada 2 gün birebir konuşma ve okul destek dersi verecek 3. veya 4. sınıf ELT öğrencisi aranmaktadır.', author: 'NEF ELT Koordinasyon', status: 'approved', publishedAt: Date.now() - 3600000 }
+      { id: 1, title: 'İlkokul & Ortaokul İngilizce Özel Ders', location: 'Altıeylül / Balıkesir', desc: 'Haftada 2 gün birebir konuşma ve okul destek dersi verecek 3. veya 4. sınıf ELT öğrencisi aranmaktadır.', link: '', author: 'NEF ELT Koordinasyon', status: 'approved', publishedAt: Date.now() - 3600000 }
     ];
 
     function pruneExpiredChatMessages() {
@@ -1502,11 +1556,11 @@
             <div class="flex items-start justify-between gap-2 flex-wrap">
               <div class="space-y-1">
                 <div class="flex items-center gap-2 flex-wrap">
-                  <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold">${a.date || 'Yeni Duyuru'}</span>
-                  <span class="text-xs font-extrabold text-slate-900">${a.title || '-'}</span>
+                  <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold">${escapeHtml(a.date || 'Yeni Duyuru')}</span>
+                  <span class="text-xs font-extrabold text-slate-900">${escapeHtml(a.title || '-')}</span>
                 </div>
                 <div class="text-[11px] text-slate-600">
-                  Öneren: <strong>${a.author || 'Misafir Öğrenci'}</strong>
+                  Öneren: <strong>${escapeHtml(a.author || 'Misafir Öğrenci')}</strong>
                 </div>
               </div>
               <div class="flex items-center gap-1.5">
@@ -1519,9 +1573,10 @@
               </div>
             </div>
             <div class="text-xs text-slate-700 bg-white border border-slate-200 rounded-lg px-3 py-2 space-y-1">
-              <div><strong>📢 Başlık:</strong> ${a.title || '-'}</div>
-              <div><strong>📅 Tarih / Zaman:</strong> ${a.date || '-'}</div>
-              <div><strong>📝 Detaylar:</strong> ${a.body || '-'}</div>
+              <div><strong>📢 Başlık:</strong> ${escapeHtml(a.title || '-')}</div>
+              <div><strong>📅 Tarih / Zaman:</strong> ${escapeHtml(a.date || '-')}</div>
+              <div><strong>📝 Detaylar:</strong> ${linkifyText(a.body || '-')}</div>
+              ${renderPosterBlock(a.posterUrl)}
             </div>
           </div>
         `).join('');
@@ -1530,34 +1585,39 @@
 
       if (pendingJobs.length > 0) {
         html += `<div class="space-y-2.5"><h4 class="text-xs font-extrabold text-emerald-900 uppercase tracking-wide">💼 Onay Bekleyen Özel Ders & İş İlanları (${pendingJobs.length})</h4>`;
-        html += pendingJobs.map(j => `
-          <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/40 space-y-2.5">
-            <div class="flex items-start justify-between gap-2 flex-wrap">
-              <div class="space-y-1">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-900 text-[10px] font-bold">${j.location || 'Balıkesir'}</span>
-                  <span class="text-xs font-extrabold text-slate-900">${j.title || '-'}</span>
+        html += pendingJobs.map(j => {
+          const safeJobLink = (j.link || '').trim();
+          const hasJobLink = /^https?:\/\//i.test(safeJobLink);
+          return `
+            <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/40 space-y-2.5">
+              <div class="flex items-start justify-between gap-2 flex-wrap">
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-900 text-[10px] font-bold">${escapeHtml(j.location || 'Balıkesir')}</span>
+                    <span class="text-xs font-extrabold text-slate-900">${escapeHtml(j.title || '-')}</span>
+                  </div>
+                  <div class="text-[11px] text-slate-600">
+                    Gönderen: <strong>${escapeHtml(j.author || 'Misafir Öğrenci')}</strong>
+                  </div>
                 </div>
-                <div class="text-[11px] text-slate-600">
-                  Gönderen: <strong>${j.author || 'Misafir Öğrenci'}</strong>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="approvePendingJob(${j.id})" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-xs">
+                    ✅ Onayla & Yayınla
+                  </button>
+                  <button onclick="rejectPendingJob(${j.id})" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold shadow-xs">
+                    ✕ Reddet
+                  </button>
                 </div>
               </div>
-              <div class="flex items-center gap-1.5">
-                <button onclick="approvePendingJob(${j.id})" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-xs">
-                  ✅ Onayla & Yayınla
-                </button>
-                <button onclick="rejectPendingJob(${j.id})" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold shadow-xs">
-                  ✕ Reddet
-                </button>
+              <div class="text-xs text-slate-700 bg-white border border-slate-200 rounded-lg px-3 py-2 space-y-1.5">
+                <div><strong>💼 İlan Başlığı:</strong> ${escapeHtml(j.title || '-')}</div>
+                <div><strong>📍 Konum / Kurum:</strong> ${escapeHtml(j.location || '-')}</div>
+                <div><strong>📝 Detay & İletişim:</strong> ${linkifyText(j.desc || '-')}</div>
+                ${hasJobLink ? `<div class="pt-1"><a href="${escapeHtml(safeJobLink)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-900 hover:bg-blue-950 text-white text-[11px] font-bold">🔗 İlan / Başvuru Linkini Aç</a></div>` : ''}
               </div>
             </div>
-            <div class="text-xs text-slate-700 bg-white border border-slate-200 rounded-lg px-3 py-2 space-y-1">
-              <div><strong>💼 İlan Başlığı:</strong> ${j.title || '-'}</div>
-              <div><strong>📍 Konum / Kurum:</strong> ${j.location || '-'}</div>
-              <div><strong>📝 Detay & İletişim:</strong> ${j.desc || '-'}</div>
-            </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
         html += `</div>`;
       }
 
@@ -1974,27 +2034,27 @@
               <div class="space-y-1">
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-900 text-[10px] font-bold">${msg.category || 'Genel Sohbet'}</span>
-                  ${msg.topic ? `<span class="text-xs font-extrabold text-slate-900">📌 ${msg.topic}</span>` : ''}
+                  ${msg.topic ? `<span class="text-xs font-extrabold text-slate-900">📌 ${escapeHtml(msg.topic)}</span>` : ''}
                   <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold">⏳ ${formatRemainingDays(msg.createdAt)}</span>
                 </div>
                 <div class="text-[11px] text-slate-400">
-                  <strong>${msg.author}</strong> (${msg.grade || 'Öğrenci'}) • ${new Date(msg.createdAt).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                  <strong>${escapeHtml(msg.author)}</strong> (${escapeHtml(msg.grade || 'Öğrenci')}) • ${new Date(msg.createdAt).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
                 </div>
               </div>
               ${isAdmin ? `<button onclick="confirmDeleteChatMessage(${msg.id})" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-700 text-[10px] font-bold">Sil</button>` : ''}
             </div>
 
-            <p class="text-xs md:text-sm text-slate-800 leading-relaxed">${msg.text}</p>
+            <p class="text-xs md:text-sm text-slate-800 leading-relaxed">${linkifyText(msg.text)}</p>
 
             ${replies.length > 0 ? `
               <div class="pl-3 border-l-2 border-blue-200 space-y-2 pt-1">
                 ${replies.map(r => `
                   <div class="bg-slate-50 rounded-lg px-3 py-2 text-xs">
                     <div class="flex items-center justify-between gap-2">
-                      <span class="font-bold text-slate-800">${r.author} <span class="font-normal text-slate-400">(${r.grade || 'Öğrenci'})</span></span>
+                      <span class="font-bold text-slate-800">${escapeHtml(r.author)} <span class="font-normal text-slate-400">(${escapeHtml(r.grade || 'Öğrenci')})</span></span>
                       <span class="text-[10px] text-amber-700 font-semibold">⏳ ${formatRemainingDays(r.createdAt)}</span>
                     </div>
-                    <p class="text-slate-700 mt-0.5 leading-snug">${r.text}</p>
+                    <p class="text-slate-700 mt-0.5 leading-snug">${linkifyText(r.text)}</p>
                   </div>
                 `).join('')}
               </div>
@@ -2725,12 +2785,13 @@
           <div class="bg-white border ${isPending ? 'border-amber-300 bg-amber-50/30' : 'border-slate-200'} rounded-2xl p-4 flex items-start justify-between gap-3 flex-wrap">
             <div class="flex-1 min-w-[220px]">
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-[10px] font-bold text-amber-600 uppercase">${a.date || 'Duyuru'}</span>
+                <span class="text-[10px] font-bold text-amber-600 uppercase">${escapeHtml(a.date || 'Duyuru')}</span>
                 ${isPending ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-extrabold">⏳ Yönetici Onayı Bekliyor</span>' : ''}
               </div>
-              <h4 class="font-bold text-sm text-slate-900 mt-0.5">${a.title}</h4>
-              <p class="text-xs text-slate-600 mt-1 leading-relaxed">${a.body}</p>
-              ${a.author ? `<div class="text-[11px] text-slate-400 mt-1.5">Paylaşan: <strong>${a.author}</strong></div>` : ''}
+              <h4 class="font-bold text-sm text-slate-900 mt-0.5">${escapeHtml(a.title)}</h4>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed whitespace-pre-line">${linkifyText(a.body)}</p>
+              ${renderPosterBlock(a.posterUrl)}
+              ${a.author ? `<div class="text-[11px] text-slate-400 mt-2">Paylaşan: <strong>${escapeHtml(a.author)}</strong></div>` : ''}
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               ${isPending && isAdmin ? `
@@ -2767,12 +2828,14 @@
 
       list.innerHTML = visibleJobs.map(j => {
         const isPending = j.status === 'pending';
+        const safeJobLink = (j.link || '').trim();
+        const hasJobLink = /^https?:\/\//i.test(safeJobLink);
         return `
-          <div class="bg-white border ${isPending ? 'border-amber-300 bg-amber-50/30' : 'border-slate-200'} rounded-2xl p-4 flex flex-col justify-between gap-2">
+          <div class="bg-white border ${isPending ? 'border-amber-300 bg-amber-50/30' : 'border-slate-200'} rounded-2xl p-4 flex flex-col justify-between gap-2.5">
             <div>
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-900 text-[10px] font-bold">${j.location}</span>
+                  <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-900 text-[10px] font-bold">${escapeHtml(j.location)}</span>
                   ${isPending ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-extrabold">⏳ Onay Bekliyor</span>' : ''}
                 </div>
                 <div class="flex items-center gap-1.5">
@@ -2783,9 +2846,16 @@
                   ${isAdmin && !isPending ? `<button onclick="confirmDeleteJob(${j.id})" class="px-2.5 py-1 rounded bg-red-100 text-red-700 text-[10px] font-bold">Sil</button>` : ''}
                 </div>
               </div>
-              <h4 class="font-bold text-sm text-slate-900 mt-2">${j.title}</h4>
-              <p class="text-xs text-slate-600 mt-1 leading-relaxed">${j.desc}</p>
-              ${j.author ? `<div class="text-[11px] text-slate-400 mt-2">Paylaşan: <strong>${j.author}</strong></div>` : ''}
+              <h4 class="font-bold text-sm text-slate-900 mt-2">${escapeHtml(j.title)}</h4>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed whitespace-pre-line">${linkifyText(j.desc)}</p>
+              ${hasJobLink ? `
+                <div class="mt-2.5">
+                  <a href="${escapeHtml(safeJobLink)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg navy-gradient text-white text-[11px] font-bold hover:opacity-95 transition">
+                    🔗 İlan / Başvuru Linkine Git
+                  </a>
+                </div>
+              ` : ''}
+              ${j.author ? `<div class="text-[11px] text-slate-400 mt-2">Paylaşan: <strong>${escapeHtml(j.author)}</strong></div>` : ''}
             </div>
           </div>
         `;
@@ -3063,6 +3133,7 @@
     function addAnnouncement() {
       const title = document.getElementById('annTitleInput').value.trim();
       const customDate = document.getElementById('annDateInput').value.trim();
+      const posterUrl = document.getElementById('annPosterInput').value.trim();
       const body = document.getElementById('annBodyInput').value.trim();
       if (!title || !body) {
         showToast('Lütfen duyuru başlığını ve detaylarını girin.');
@@ -3078,6 +3149,7 @@
         title,
         body,
         date: displayDate,
+        posterUrl,
         author: userProfile.name,
         status: status,
         createdAt: now,
@@ -3095,6 +3167,7 @@
       closeModal('announcementModal');
       document.getElementById('annTitleInput').value = '';
       document.getElementById('annDateInput').value = '';
+      document.getElementById('annPosterInput').value = '';
       document.getElementById('annBodyInput').value = '';
 
       if (isAdmin) {
@@ -3126,6 +3199,7 @@
     function addJob() {
       const title = document.getElementById('jobTitleInput').value.trim();
       const location = document.getElementById('jobLocationInput').value.trim() || 'Balıkesir';
+      const link = document.getElementById('jobLinkInput').value.trim();
       const desc = document.getElementById('jobDescInput').value.trim();
       if (!title || !desc) {
         showToast('Lütfen ilan başlığını ve detay/iletişim bilgisini girin.');
@@ -3139,6 +3213,7 @@
         id: now,
         title,
         location,
+        link,
         desc,
         author: userProfile.name,
         status: status,
@@ -3157,6 +3232,7 @@
       closeModal('jobModal');
       document.getElementById('jobTitleInput').value = '';
       document.getElementById('jobLocationInput').value = '';
+      document.getElementById('jobLinkInput').value = '';
       document.getElementById('jobDescInput').value = '';
 
       if (isAdmin) {
