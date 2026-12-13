@@ -87,11 +87,11 @@
       <div class="bg-amber-50 border border-amber-300 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 flex-wrap">
           <span class="px-2 py-1 rounded-md bg-amber-600 text-white text-[10px] font-extrabold uppercase">Yönetici Yetkisi Açık</span>
-          <span class="text-xs text-slate-700">Not onaylarını, hocaları, YDS havuzunu, sohbeti ve ilanları yönetebilirsiniz.</span>
+          <span class="text-xs text-slate-700">Not, duyuru ve ilan onaylarını, hocaları, YDS havuzunu ve sohbeti yönetebilirsiniz.</span>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <button onclick="openPendingNotesModal()" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-[11px] font-bold hover:opacity-95 flex items-center gap-1.5">
-            <span>📋 Onay Bekleyen Notlar</span>
+            <span>📋 Onay Bekleyenler</span>
             <span id="pendingNotesBadge" class="px-1.5 py-0.2 rounded-full bg-white text-amber-800 text-[10px] font-extrabold">0</span>
           </button>
           <button onclick="openBulkYdsModal()" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-[11px] font-bold hover:opacity-95">
@@ -120,11 +120,13 @@
       <button onclick="switchTab('leaderboard')" id="tab-leaderboard" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
         🏆 Onur Tablosu & Rozetler
       </button>
-      <button onclick="switchTab('announcements')" id="tab-announcements" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-        📢 Duyurular & Etkinlikler
+      <button onclick="switchTab('announcements')" id="tab-announcements" class="tab-btn relative px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5">
+        <span>📢 Duyurular & Etkinlikler</span>
+        <span id="announcementsUnreadDot" class="hidden w-2.5 h-2.5 rounded-full bg-red-600 ring-2 ring-white animate-pulse" title="Yeni duyuru / etkinlik var"></span>
       </button>
-      <button onclick="switchTab('jobs')" id="tab-jobs" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-        💼 Özel Ders & İş Panosu
+      <button onclick="switchTab('jobs')" id="tab-jobs" class="tab-btn relative px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5">
+        <span>💼 Özel Ders & İş Panosu</span>
+        <span id="jobsUnreadDot" class="hidden w-2.5 h-2.5 rounded-full bg-red-600 ring-2 ring-white animate-pulse" title="Yeni özel ders / iş ilanı var"></span>
       </button>
     </nav>
   </header>
@@ -401,13 +403,13 @@
 
     <!-- 5. SEKME: DUYURULAR & ETKİNLİKLER -->
     <section id="section-announcements" class="tab-section hidden space-y-4">
-      <div class="flex items-center justify-between">
+      <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-lg font-extrabold text-slate-900">📢 Bölüm Duyuruları & Topluluk Etkinlikleri</h2>
-          <p class="text-xs text-slate-500">Akademik takvim, sınav duyuruları ve kulüp etkinlikleri.</p>
+          <p class="text-xs text-slate-500">Akademik takvim, sınav duyuruları ve kulüp etkinlikleri. Üye önerileri yönetici onayının ardından yayınlanır.</p>
         </div>
-        <button onclick="openAnnouncementModal()" id="addAnnouncementBtn" class="hidden px-3.5 py-2 rounded-xl navy-gradient text-white text-xs font-bold shadow">
-          + Duyuru Yayınla
+        <button onclick="openAnnouncementModal()" id="addAnnouncementBtn" class="px-3.5 py-2 rounded-xl navy-gradient text-white text-xs font-bold shadow hover:opacity-95 transition">
+          + Duyuru / Etkinlik Öner
         </button>
       </div>
       <div id="announcementsList" class="space-y-3"></div>
@@ -415,13 +417,13 @@
 
     <!-- 6. SEKME: ÖZEL DERS & İŞ PANOSU -->
     <section id="section-jobs" class="tab-section hidden space-y-4">
-      <div class="flex items-center justify-between">
+      <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-lg font-extrabold text-slate-900">💼 Özel Ders & Staj / İş İlanları</h2>
-          <p class="text-xs text-slate-500">Balıkesir içi özel ders talepleri ve dil kursu ilanları.</p>
+          <p class="text-xs text-slate-500">Balıkesir içi özel ders talepleri ve dil kursu ilanları. Üyelerin gönderdiği ilanlar yönetici onayından sonra panoda yayınlanır.</p>
         </div>
-        <button onclick="openJobModal()" id="addJobBtn" class="hidden px-3.5 py-2 rounded-xl navy-gradient text-white text-xs font-bold shadow">
-          + İlan Ekle
+        <button onclick="openJobModal()" id="addJobBtn" class="px-3.5 py-2 rounded-xl navy-gradient text-white text-xs font-bold shadow hover:opacity-95 transition">
+          + İlan Öner
         </button>
       </div>
       <div id="jobsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
@@ -450,8 +452,8 @@
           <p class="text-slate-600 leading-relaxed">Ders planına katkı sağlayan bir notta <strong>"👍 Faydalı"</strong> butonuna bastığında not sahibine <strong>+15 XP</strong> kazandırırsın. Yorumların altındaki emojilerle uzun mesaj yazmadan hızlı tepki verebilirsin.</p>
         </div>
         <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-          <div class="font-extrabold text-blue-950">3. 💬 14 Günlük Sohbet & Soru-Cevap</div>
-          <p class="text-slate-600 leading-relaxed">Sınav haftası tüyoları veya eksik ders notu arayışları için sohbet sekmesini kullanabilirsin. Kırmızı nokta yeni mesaj olduğunu gösterir. <strong>Her mesaj atıldığı andan itibaren 14 gün</strong> yayında kalır.</p>
+          <div class="font-extrabold text-blue-950">3. 💬 14 Günlük Sohbet & Bildirimler</div>
+          <p class="text-slate-600 leading-relaxed">Sohbet, Duyurular ve Özel Ders & İş Panosu sekmelerindeki kırmızı nokta yeni içerik olduğunu gösterir. Üyeler duyuru ve iş ilanı önerebilir; onaylanan içerikler tüm öğrencilere açılır.</p>
         </div>
         <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
           <div class="font-extrabold text-blue-950">4. 🏆 Bağlılık Ünvanları & Eylem Rozetleri</div>
@@ -471,17 +473,17 @@
     </div>
   </div>
 
-  <!-- MODAL: YÖNETİCİ NOT ONAY PENCERESİ -->
+  <!-- MODAL: YÖNETİCİ ONAY MERKEZİ (NOTLAR, DUYURULAR VE İLANLAR) -->
   <div id="pendingNotesModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-amber-300 max-h-[90vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-base font-extrabold text-slate-900">📋 Yönetici Not Onay Penceresi</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Öğrencilerin gönderdiği notun ders, başlık, öğretim ipucu ve varsa bağlantısını inceleyin. Onaylanan notlar Akademik Arşiv'de yayınlanır ve paylaşan öğrenciye XP'si işlenir.</p>
+          <h3 class="text-base font-extrabold text-slate-900">📋 Yönetici Onay Merkezi</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Üyelerin gönderdiği ders notları, duyuru/etkinlik önerileri ve özel ders/iş ilanlarını tüm detaylarıyla inceleyip onaylayabilir veya reddedebilirsiniz.</p>
         </div>
         <button onclick="closeModal('pendingNotesModal')" class="text-xs font-bold text-slate-400 hover:text-slate-700 px-2 py-1">✕</button>
       </div>
-      <div id="pendingNotesListContainer" class="space-y-3"></div>
+      <div id="pendingNotesListContainer" class="space-y-4"></div>
       <div class="flex justify-end">
         <button onclick="closeModal('pendingNotesModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">Kapat</button>
       </div>
@@ -675,7 +677,7 @@
   <div id="adminModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200">
       <h3 class="text-base font-extrabold text-slate-900">🔒 Yönetici Doğrulaması</h3>
-      <p class="text-xs text-slate-500 mt-1">Not onayları, hoca, YDS sorusu ve içerik yönetimi için yönetici şifresini girin.</p>
+      <p class="text-xs text-slate-500 mt-1">Not, duyuru ve ilan onayları ile hoca, YDS sorusu ve içerik yönetimi için yönetici şifresini girin.</p>
       <input type="password" id="adminPasswordInput" placeholder="Yönetici Şifresi" class="w-full mt-4 px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800" />
       <div class="flex justify-end gap-2 mt-4">
         <button onclick="closeModal('adminModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">Vazgeç</button>
@@ -737,33 +739,58 @@
     </div>
   </div>
 
-  <!-- MODAL: DUYURU EKLE -->
+  <!-- MODAL: DUYURU / ETKİNLİK EKLE VEYA ÖNER -->
   <div id="announcementModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
-      <h3 class="text-base font-extrabold text-slate-900">📢 Yeni Duyuru Yayınla</h3>
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+      <h3 id="annModalTitle" class="text-base font-extrabold text-slate-900">📢 Duyuru / Etkinlik Öner</h3>
+      <p id="annModalSubtitle" class="text-[11px] text-slate-500 mt-1">
+        Gönderdiğiniz duyuru veya etkinlik önerisi önce Yönetici Onay Merkezine düşer; onaylandıktan sonra tüm öğrencilere yayınlanır.
+      </p>
       <div class="space-y-3 mt-4">
-        <input type="text" id="annTitleInput" placeholder="Duyuru Başlığı" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl" />
-        <textarea id="annBodyInput" rows="3" placeholder="Duyuru detayları..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl"></textarea>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Başlık *</label>
+          <input type="text" id="annTitleInput" placeholder="Örn: Speaking Club Buluşması / Sınav Duyurusu" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Tarih / Etkinlik Zamanı (İsteğe Bağlı)</label>
+          <input type="text" id="annDateInput" placeholder="Örn: 20 Aralık 2026, 14:00 • NEF Konferans Salonu" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Duyuru / Etkinlik Detayları *</label>
+          <textarea id="annBodyInput" rows="3" placeholder="İçerik, yer, saat ve iletişim/katılım bilgilerini yazın..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800"></textarea>
+        </div>
       </div>
       <div class="flex justify-end gap-2 mt-4">
-        <button onclick="closeModal('announcementModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100">İptal</button>
-        <button onclick="addAnnouncement()" class="px-4 py-2 rounded-xl text-xs font-bold navy-gradient text-white">Yayınla</button>
+        <button onclick="closeModal('announcementModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">İptal</button>
+        <button onclick="addAnnouncement()" id="annSubmitBtn" class="px-4 py-2 rounded-xl text-xs font-bold navy-gradient text-white">Onaya Gönder</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: İŞ İLANI EKLE -->
+  <!-- MODAL: İŞ / ÖZEL DERS İLANI EKLE VEYA ÖNER -->
   <div id="jobModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
-      <h3 class="text-base font-extrabold text-slate-900">💼 Yeni Özel Ders / İş İlanı</h3>
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+      <h3 id="jobModalTitle" class="text-base font-extrabold text-slate-900">💼 Özel Ders / İş İlanı Öner</h3>
+      <p id="jobModalSubtitle" class="text-[11px] text-slate-500 mt-1">
+        Gönderdiğiniz ilan tüm detaylarıyla Yönetici Onay Merkezine düşer; onaylandıktan sonra panoda yayınlanır.
+      </p>
       <div class="space-y-3 mt-4">
-        <input type="text" id="jobTitleInput" placeholder="İlan Başlığı (Örn: Ortaokul İngilizce Özel Ders)" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl" />
-        <input type="text" id="jobLocationInput" placeholder="Konum / Kurum (Örn: Altıeylül / Online)" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl" />
-        <textarea id="jobDescInput" rows="2" placeholder="Detaylar ve iletişim bilgisi..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl"></textarea>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">İlan Başlığı *</label>
+          <input type="text" id="jobTitleInput" placeholder="Örn: Ortaokul İngilizce Özel Ders / Dil Kursu Öğretmeni" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Konum / Kurum *</label>
+          <input type="text" id="jobLocationInput" placeholder="Örn: Altıeylül / Karesi / Online" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">İlan Detayları ve İletişim Bilgisi *</label>
+          <textarea id="jobDescInput" rows="3" placeholder="Seviye, haftalık ders saati, aranan şartlar ve iletişim bilgisini yazın..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800"></textarea>
+        </div>
       </div>
       <div class="flex justify-end gap-2 mt-4">
-        <button onclick="closeModal('jobModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100">İptal</button>
-        <button onclick="addJob()" class="px-4 py-2 rounded-xl text-xs font-bold navy-gradient text-white">İlanı Yayınla</button>
+        <button onclick="closeModal('jobModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">İptal</button>
+        <button onclick="addJob()" id="jobSubmitBtn" class="px-4 py-2 rounded-xl text-xs font-bold navy-gradient text-white">Onaya Gönder</button>
       </div>
     </div>
   </div>
@@ -857,6 +884,8 @@
     let pendingConfirmCallback = null;
     let cloudApiUrl = localStorage.getItem('nef_elt_v3_cloud_url') || DEFAULT_CLOUD_API_URL;
     let lastChatSeenAt = Number(localStorage.getItem('nef_elt_v3_chat_seen_at')) || 0;
+    let lastAnnouncementsSeenAt = Number(localStorage.getItem('nef_elt_v3_announcements_seen_at')) || 0;
+    let lastJobsSeenAt = Number(localStorage.getItem('nef_elt_v3_jobs_seen_at')) || 0;
 
     const todayKey = new Date().toDateString();
 
@@ -932,10 +961,10 @@
       }
     ];
     let announcementsData = JSON.parse(localStorage.getItem('nef_elt_v3_announcements')) || [
-      { id: 1, title: 'NEF ELT Akademik Portal Yayında!', body: 'Öğrenci girişi yaparak onaylı ders notu paylaşabilir, 14 günlük anlık sohbet alanında soru sorabilir ve 50 soruluk YDS Kelime Arenası ile XP kazanabilirsiniz.', date: 'Aralık 2026' }
+      { id: 1, title: 'NEF ELT Akademik Portal Yayında!', body: 'Öğrenci girişi yaparak onaylı ders notu paylaşabilir, 14 günlük anlık sohbet alanında soru sorabilir ve 50 soruluk YDS Kelime Arenası ile XP kazanabilirsiniz.', date: 'Aralık 2026', author: 'NEF ELT Koordinasyon', status: 'approved', publishedAt: Date.now() - 3600000 }
     ];
     let jobsData = JSON.parse(localStorage.getItem('nef_elt_v3_jobs')) || [
-      { id: 1, title: 'İlkokul & Ortaokul İngilizce Özel Ders', location: 'Altıeylül / Balıkesir', desc: 'Haftada 2 gün birebir konuşma ve okul destek dersi verecek 3. veya 4. sınıf ELT öğrencisi aranmaktadır.' }
+      { id: 1, title: 'İlkokul & Ortaokul İngilizce Özel Ders', location: 'Altıeylül / Balıkesir', desc: 'Haftada 2 gün birebir konuşma ve okul destek dersi verecek 3. veya 4. sınıf ELT öğrencisi aranmaktadır.', author: 'NEF ELT Koordinasyon', status: 'approved', publishedAt: Date.now() - 3600000 }
     ];
 
     function pruneExpiredChatMessages() {
@@ -982,6 +1011,26 @@
       return latest;
     }
 
+    function getLatestApprovedAnnouncementTimestamp() {
+      let latest = 0;
+      announcementsData.forEach(a => {
+        if (a.status === 'pending') return;
+        const ts = Number(a.publishedAt || a.createdAt || (Number(a.id) > 1000000000000 ? a.id : 0));
+        if (ts > latest) latest = ts;
+      });
+      return latest;
+    }
+
+    function getLatestApprovedJobTimestamp() {
+      let latest = 0;
+      jobsData.forEach(j => {
+        if (j.status === 'pending') return;
+        const ts = Number(j.publishedAt || j.createdAt || (Number(j.id) > 1000000000000 ? j.id : 0));
+        if (ts > latest) latest = ts;
+      });
+      return latest;
+    }
+
     function updateChatUnreadBadge() {
       const dot = document.getElementById('chatUnreadDot');
       if (!dot) return;
@@ -997,6 +1046,48 @@
       } else {
         dot.classList.add('hidden');
       }
+    }
+
+    function updateAnnouncementsUnreadBadge() {
+      const dot = document.getElementById('announcementsUnreadDot');
+      if (!dot) return;
+      const latest = getLatestApprovedAnnouncementTimestamp();
+      const hasApproved = announcementsData.some(a => a.status !== 'pending');
+      if (activeTabName === 'announcements') {
+        if (latest > lastAnnouncementsSeenAt) {
+          lastAnnouncementsSeenAt = latest;
+          localStorage.setItem('nef_elt_v3_announcements_seen_at', String(lastAnnouncementsSeenAt));
+        }
+        dot.classList.add('hidden');
+      } else if (latest > lastAnnouncementsSeenAt && hasApproved) {
+        dot.classList.remove('hidden');
+      } else {
+        dot.classList.add('hidden');
+      }
+    }
+
+    function updateJobsUnreadBadge() {
+      const dot = document.getElementById('jobsUnreadDot');
+      if (!dot) return;
+      const latest = getLatestApprovedJobTimestamp();
+      const hasApproved = jobsData.some(j => j.status !== 'pending');
+      if (activeTabName === 'jobs') {
+        if (latest > lastJobsSeenAt) {
+          lastJobsSeenAt = latest;
+          localStorage.setItem('nef_elt_v3_jobs_seen_at', String(lastJobsSeenAt));
+        }
+        dot.classList.add('hidden');
+      } else if (latest > lastJobsSeenAt && hasApproved) {
+        dot.classList.remove('hidden');
+      } else {
+        dot.classList.add('hidden');
+      }
+    }
+
+    function updateAllUnreadBadges() {
+      updateChatUnreadBadge();
+      updateAnnouncementsUnreadBadge();
+      updateJobsUnreadBadge();
     }
 
     function formatRemainingDays(createdAt) {
@@ -1273,6 +1364,17 @@
       }
     }
 
+    function updateActionButtonsForRole() {
+      const annBtn = document.getElementById('addAnnouncementBtn');
+      const jobBtn = document.getElementById('addJobBtn');
+      if (annBtn) {
+        annBtn.textContent = isAdmin ? '+ Duyuru Yayınla' : '+ Duyuru / Etkinlik Öner';
+      }
+      if (jobBtn) {
+        jobBtn.textContent = isAdmin ? '+ İlan Ekle' : '+ İlan Öner';
+      }
+    }
+
     function switchTab(tabName) {
       activeTabName = tabName;
       document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
@@ -1292,15 +1394,29 @@
         localStorage.setItem('nef_elt_v3_chat_seen_at', String(lastChatSeenAt));
         renderChatMessages();
       }
-      updateChatUnreadBadge();
+      if (tabName === 'announcements') {
+        lastAnnouncementsSeenAt = Math.max(Date.now(), getLatestApprovedAnnouncementTimestamp());
+        localStorage.setItem('nef_elt_v3_announcements_seen_at', String(lastAnnouncementsSeenAt));
+        renderAnnouncements();
+      }
+      if (tabName === 'jobs') {
+        lastJobsSeenAt = Math.max(Date.now(), getLatestApprovedJobTimestamp());
+        localStorage.setItem('nef_elt_v3_jobs_seen_at', String(lastJobsSeenAt));
+        renderJobs();
+      }
+
+      updateAllUnreadBadges();
       if (tabName === 'leaderboard') renderLeaderboard();
       if (tabName === 'yds') updateStudyProgressUI();
     }
 
     function updatePendingNotesBadge() {
-      const pendingCount = notesData.filter(n => n.status === 'pending').length;
+      const pendingNotesCount = notesData.filter(n => n.status === 'pending').length;
+      const pendingAnnCount = announcementsData.filter(a => a.status === 'pending').length;
+      const pendingJobsCount = jobsData.filter(j => j.status === 'pending').length;
+      const totalPending = pendingNotesCount + pendingAnnCount + pendingJobsCount;
       const badge = document.getElementById('pendingNotesBadge');
-      if (badge) badge.textContent = pendingCount;
+      if (badge) badge.textContent = totalPending;
     }
 
     function openPendingNotesModal() {
@@ -1311,65 +1427,141 @@
     function renderPendingNotesModal() {
       const container = document.getElementById('pendingNotesListContainer');
       const pendingNotes = notesData.filter(n => n.status === 'pending');
+      const pendingAnns = announcementsData.filter(a => a.status === 'pending');
+      const pendingJobs = jobsData.filter(j => j.status === 'pending');
 
-      if (pendingNotes.length === 0) {
+      if (pendingNotes.length === 0 && pendingAnns.length === 0 && pendingJobs.length === 0) {
         container.innerHTML = `
           <div class="text-center py-8 bg-slate-50 rounded-xl border border-dashed border-slate-300">
-            <p class="text-xs font-bold text-slate-600">Şu anda onay bekleyen ders notu bulunmuyor.</p>
+            <p class="text-xs font-bold text-slate-600">Şu anda onay bekleyen ders notu, duyuru veya iş ilanı bulunmuyor.</p>
           </div>
         `;
         return;
       }
 
-      container.innerHTML = pendingNotes.map(note => {
-        const fac = facultyData.find(f => f.id === note.facultyId);
-        const potentialXp = (Number(note.pendingBaseXp) || 0) + (Number(note.pendingDiscussionXp) || 0);
-        const safeLink = (note.link || '').trim();
-        const hasValidHttpLink = /^https?:\/\//i.test(safeLink);
+      let html = '';
 
-        return `
-          <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/40 space-y-2.5">
+      if (pendingNotes.length > 0) {
+        html += `<div class="space-y-2.5"><h4 class="text-xs font-extrabold text-blue-950 uppercase tracking-wide">📄 Onay Bekleyen Ders Notları (${pendingNotes.length})</h4>`;
+        html += pendingNotes.map(note => {
+          const fac = facultyData.find(f => f.id === note.facultyId);
+          const potentialXp = (Number(note.pendingBaseXp) || 0) + (Number(note.pendingDiscussionXp) || 0);
+          const safeLink = (note.link || '').trim();
+          const hasValidHttpLink = /^https?:\/\//i.test(safeLink);
+
+          return `
+            <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/40 space-y-2.5">
+              <div class="flex items-start justify-between gap-2 flex-wrap">
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-900 text-[10px] font-bold">${note.grade || '-'}</span>
+                    <span class="text-xs font-extrabold text-slate-900">${note.course || '-'} — ${note.title || '-'}</span>
+                  </div>
+                  <div class="text-[11px] text-slate-600">
+                    Hoca: <strong>${fac ? fac.name : 'Belirtilmemiş'}</strong> • Gönderen: <strong>${note.author || 'Misafir Öğrenci'}</strong> • Onayda Verilecek XP: <strong>+${potentialXp} XP</strong>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="approvePendingNote(${note.id})" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-xs">
+                    ✅ Onayla & Yayınla
+                  </button>
+                  <button onclick="rejectPendingNote(${note.id})" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold shadow-xs">
+                    ✕ Reddet
+                  </button>
+                </div>
+              </div>
+
+              <div class="text-xs text-slate-700 bg-white border border-slate-200 rounded-lg px-3 py-2 space-y-1">
+                <div><strong>📚 Ders:</strong> ${note.course || '-'}</div>
+                <div><strong>📄 Not Başlığı:</strong> ${note.title || '-'}</div>
+                <div><strong>💡 Öğretim İpucu:</strong> ${note.teachingTip || '-'}</div>
+              </div>
+
+              ${note.discussionPrompt ? `
+                <p class="text-[11px] text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5">
+                  📌 <strong>Tartışma Sorusu:</strong> ${note.discussionPrompt}
+                </p>
+              ` : ''}
+
+              <div class="flex items-center justify-between gap-2 pt-0.5 flex-wrap">
+                ${hasValidHttpLink
+                  ? `<a href="${safeLink}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-900 hover:bg-blue-950 text-white text-[11px] font-bold">🔗 Not / Drive Bağlantısını Yeni Sekmede İncele</a>`
+                  : `<span class="text-[11px] text-slate-400 italic">Dosya / Drive bağlantısı eklenmemiş.</span>`
+                }
+              </div>
+            </div>
+          `;
+        }).join('');
+        html += `</div>`;
+      }
+
+      if (pendingAnns.length > 0) {
+        html += `<div class="space-y-2.5"><h4 class="text-xs font-extrabold text-amber-900 uppercase tracking-wide">📢 Onay Bekleyen Duyuru & Etkinlikler (${pendingAnns.length})</h4>`;
+        html += pendingAnns.map(a => `
+          <div class="p-4 rounded-xl border border-blue-200 bg-blue-50/40 space-y-2.5">
             <div class="flex items-start justify-between gap-2 flex-wrap">
               <div class="space-y-1">
                 <div class="flex items-center gap-2 flex-wrap">
-                  <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-900 text-[10px] font-bold">${note.grade || '-'}</span>
-                  <span class="text-xs font-extrabold text-slate-900">${note.course || '-'} — ${note.title || '-'}</span>
+                  <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold">${a.date || 'Yeni Duyuru'}</span>
+                  <span class="text-xs font-extrabold text-slate-900">${a.title || '-'}</span>
                 </div>
                 <div class="text-[11px] text-slate-600">
-                  Hoca: <strong>${fac ? fac.name : 'Belirtilmemiş'}</strong> • Gönderen: <strong>${note.author || 'Misafir Öğrenci'}</strong> • Onayda Verilecek XP: <strong>+${potentialXp} XP</strong>
+                  Öneren: <strong>${a.author || 'Misafir Öğrenci'}</strong>
                 </div>
               </div>
               <div class="flex items-center gap-1.5">
-                <button onclick="approvePendingNote(${note.id})" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-xs">
+                <button onclick="approvePendingAnnouncement(${a.id})" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-xs">
                   ✅ Onayla & Yayınla
                 </button>
-                <button onclick="rejectPendingNote(${note.id})" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold shadow-xs">
+                <button onclick="rejectPendingAnnouncement(${a.id})" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold shadow-xs">
                   ✕ Reddet
                 </button>
               </div>
             </div>
-
             <div class="text-xs text-slate-700 bg-white border border-slate-200 rounded-lg px-3 py-2 space-y-1">
-              <div><strong>📚 Ders:</strong> ${note.course || '-'}</div>
-              <div><strong>📄 Not Başlığı:</strong> ${note.title || '-'}</div>
-              <div><strong>💡 Öğretim İpucu:</strong> ${note.teachingTip || '-'}</div>
-            </div>
-
-            ${note.discussionPrompt ? `
-              <p class="text-[11px] text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5">
-                📌 <strong>Tartışma Sorusu:</strong> ${note.discussionPrompt}
-              </p>
-            ` : ''}
-
-            <div class="flex items-center justify-between gap-2 pt-0.5 flex-wrap">
-              ${hasValidHttpLink
-                ? `<a href="${safeLink}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-900 hover:bg-blue-950 text-white text-[11px] font-bold">🔗 Not / Drive Bağlantısını Yeni Sekmede İncele</a>`
-                : `<span class="text-[11px] text-slate-400 italic">Dosya / Drive bağlantısı eklenmemiş.</span>`
-              }
+              <div><strong>📢 Başlık:</strong> ${a.title || '-'}</div>
+              <div><strong>📅 Tarih / Zaman:</strong> ${a.date || '-'}</div>
+              <div><strong>📝 Detaylar:</strong> ${a.body || '-'}</div>
             </div>
           </div>
-        `;
-      }).join('');
+        `).join('');
+        html += `</div>`;
+      }
+
+      if (pendingJobs.length > 0) {
+        html += `<div class="space-y-2.5"><h4 class="text-xs font-extrabold text-emerald-900 uppercase tracking-wide">💼 Onay Bekleyen Özel Ders & İş İlanları (${pendingJobs.length})</h4>`;
+        html += pendingJobs.map(j => `
+          <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/40 space-y-2.5">
+            <div class="flex items-start justify-between gap-2 flex-wrap">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-900 text-[10px] font-bold">${j.location || 'Balıkesir'}</span>
+                  <span class="text-xs font-extrabold text-slate-900">${j.title || '-'}</span>
+                </div>
+                <div class="text-[11px] text-slate-600">
+                  Gönderen: <strong>${j.author || 'Misafir Öğrenci'}</strong>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="approvePendingJob(${j.id})" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-xs">
+                  ✅ Onayla & Yayınla
+                </button>
+                <button onclick="rejectPendingJob(${j.id})" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold shadow-xs">
+                  ✕ Reddet
+                </button>
+              </div>
+            </div>
+            <div class="text-xs text-slate-700 bg-white border border-slate-200 rounded-lg px-3 py-2 space-y-1">
+              <div><strong>💼 İlan Başlığı:</strong> ${j.title || '-'}</div>
+              <div><strong>📍 Konum / Kurum:</strong> ${j.location || '-'}</div>
+              <div><strong>📝 Detay & İletişim:</strong> ${j.desc || '-'}</div>
+            </div>
+          </div>
+        `).join('');
+        html += `</div>`;
+      }
+
+      container.innerHTML = html;
     }
 
     function approvePendingNote(noteId) {
@@ -1425,6 +1617,58 @@
         renderPendingNotesModal();
         renderFaculty();
         showToast('Not reddedildi ve arşivden kaldırıldı.');
+      });
+    }
+
+    function approvePendingAnnouncement(annId) {
+      const ann = announcementsData.find(a => a.id === annId);
+      if (!ann) return;
+      ann.status = 'approved';
+      ann.publishedAt = Date.now();
+
+      saveAllState();
+      updatePendingNotesBadge();
+      renderPendingNotesModal();
+      renderAnnouncements();
+      updateAnnouncementsUnreadBadge();
+      showToast(`✅ "${ann.title}" duyurusu onaylandı ve yayınlandı!`);
+    }
+
+    function rejectPendingAnnouncement(annId) {
+      askConfirmation('Bu duyuru/etkinlik önerisini reddedip kalıcı olarak kaldırmak istediğinize emin misiniz?', () => {
+        announcementsData = announcementsData.filter(a => a.id !== annId);
+        saveAllState();
+        updatePendingNotesBadge();
+        renderPendingNotesModal();
+        renderAnnouncements();
+        updateAnnouncementsUnreadBadge();
+        showToast('Duyuru önerisi reddedildi.');
+      });
+    }
+
+    function approvePendingJob(jobId) {
+      const job = jobsData.find(j => j.id === jobId);
+      if (!job) return;
+      job.status = 'approved';
+      job.publishedAt = Date.now();
+
+      saveAllState();
+      updatePendingNotesBadge();
+      renderPendingNotesModal();
+      renderJobs();
+      updateJobsUnreadBadge();
+      showToast(`✅ "${job.title}" ilanı onaylandı ve panoda yayınlandı!`);
+    }
+
+    function rejectPendingJob(jobId) {
+      askConfirmation('Bu iş/özel ders ilanı önerisini reddedip kalıcı olarak kaldırmak istediğinize emin misiniz?', () => {
+        jobsData = jobsData.filter(j => j.id !== jobId);
+        saveAllState();
+        updatePendingNotesBadge();
+        renderPendingNotesModal();
+        renderJobs();
+        updateJobsUnreadBadge();
+        showToast('İlan önerisi reddedildi.');
       });
     }
 
@@ -2456,32 +2700,96 @@
 
     function renderAnnouncements() {
       const list = document.getElementById('announcementsList');
-      list.innerHTML = announcementsData.map(a => `
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 flex items-start justify-between gap-3">
-          <div>
-            <span class="text-[10px] font-bold text-amber-600 uppercase">${a.date}</span>
-            <h4 class="font-bold text-sm text-slate-900 mt-0.5">${a.title}</h4>
-            <p class="text-xs text-slate-600 mt-1 leading-relaxed">${a.body}</p>
+      updatePendingNotesBadge();
+
+      const visibleAnns = announcementsData.filter(a => {
+        if (a.status === 'pending') {
+          const isOwner = userProfile.isRegistered && (a.author || '').toLowerCase() === userProfile.name.toLowerCase();
+          return isAdmin || isOwner;
+        }
+        return true;
+      });
+
+      if (visibleAnns.length === 0) {
+        list.innerHTML = `
+          <div class="text-center py-8 bg-white rounded-2xl border border-dashed border-slate-300">
+            <p class="text-xs font-bold text-slate-600">Henüz yayınlanmış duyuru veya etkinlik bulunmuyor.</p>
           </div>
-          ${isAdmin ? `<button onclick="confirmDeleteAnnouncement(${a.id})" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-700 text-[11px] font-bold shrink-0">Sil</button>` : ''}
-        </div>
-      `).join('');
+        `;
+        return;
+      }
+
+      list.innerHTML = visibleAnns.map(a => {
+        const isPending = a.status === 'pending';
+        return `
+          <div class="bg-white border ${isPending ? 'border-amber-300 bg-amber-50/30' : 'border-slate-200'} rounded-2xl p-4 flex items-start justify-between gap-3 flex-wrap">
+            <div class="flex-1 min-w-[220px]">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[10px] font-bold text-amber-600 uppercase">${a.date || 'Duyuru'}</span>
+                ${isPending ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-extrabold">⏳ Yönetici Onayı Bekliyor</span>' : ''}
+              </div>
+              <h4 class="font-bold text-sm text-slate-900 mt-0.5">${a.title}</h4>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">${a.body}</p>
+              ${a.author ? `<div class="text-[11px] text-slate-400 mt-1.5">Paylaşan: <strong>${a.author}</strong></div>` : ''}
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${isPending && isAdmin ? `
+                <button onclick="approvePendingAnnouncement(${a.id})" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">✅ Onayla</button>
+                <button onclick="rejectPendingAnnouncement(${a.id})" class="px-2.5 py-1 rounded-lg bg-red-600 text-white text-[11px] font-bold">✕ Reddet</button>
+              ` : ''}
+              ${isAdmin && !isPending ? `<button onclick="confirmDeleteAnnouncement(${a.id})" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-700 text-[11px] font-bold">Sil</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function renderJobs() {
       const list = document.getElementById('jobsList');
-      list.innerHTML = jobsData.map(j => `
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col justify-between gap-2">
-          <div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-900 text-[10px] font-bold">${j.location}</span>
-              ${isAdmin ? `<button onclick="confirmDeleteJob(${j.id})" class="px-2.5 py-1 rounded bg-red-100 text-red-700 text-[10px] font-bold">Sil</button>` : ''}
-            </div>
-            <h4 class="font-bold text-sm text-slate-900 mt-2">${j.title}</h4>
-            <p class="text-xs text-slate-600 mt-1">${j.desc}</p>
+      updatePendingNotesBadge();
+
+      const visibleJobs = jobsData.filter(j => {
+        if (j.status === 'pending') {
+          const isOwner = userProfile.isRegistered && (j.author || '').toLowerCase() === userProfile.name.toLowerCase();
+          return isAdmin || isOwner;
+        }
+        return true;
+      });
+
+      if (visibleJobs.length === 0) {
+        list.innerHTML = `
+          <div class="md:col-span-2 text-center py-8 bg-white rounded-2xl border border-dashed border-slate-300">
+            <p class="text-xs font-bold text-slate-600">Henüz yayınlanmış özel ders veya iş ilanı bulunmuyor.</p>
           </div>
-        </div>
-      `).join('');
+        `;
+        return;
+      }
+
+      list.innerHTML = visibleJobs.map(j => {
+        const isPending = j.status === 'pending';
+        return `
+          <div class="bg-white border ${isPending ? 'border-amber-300 bg-amber-50/30' : 'border-slate-200'} rounded-2xl p-4 flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-900 text-[10px] font-bold">${j.location}</span>
+                  ${isPending ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-extrabold">⏳ Onay Bekliyor</span>' : ''}
+                </div>
+                <div class="flex items-center gap-1.5">
+                  ${isPending && isAdmin ? `
+                    <button onclick="approvePendingJob(${j.id})" class="px-2.5 py-1 rounded bg-emerald-600 text-white text-[10px] font-bold">✅ Onayla</button>
+                    <button onclick="rejectPendingJob(${j.id})" class="px-2.5 py-1 rounded bg-red-600 text-white text-[10px] font-bold">✕ Reddet</button>
+                  ` : ''}
+                  ${isAdmin && !isPending ? `<button onclick="confirmDeleteJob(${j.id})" class="px-2.5 py-1 rounded bg-red-100 text-red-700 text-[10px] font-bold">Sil</button>` : ''}
+                </div>
+              </div>
+              <h4 class="font-bold text-sm text-slate-900 mt-2">${j.title}</h4>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">${j.desc}</p>
+              ${j.author ? `<div class="text-[11px] text-slate-400 mt-2">Paylaşan: <strong>${j.author}</strong></div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function openTutorialModal() {
@@ -2562,9 +2870,7 @@
       syncActiveUserStudyState();
       saveAllState();
       updateProfileUI();
-      renderFaculty();
-      renderStreakGrid();
-      renderLeaderboard();
+      renderAll();
       if (currentYdsMode === 'notebook') {
         renderWordNotebook();
       } else {
@@ -2580,9 +2886,7 @@
       dailyStudyStats = createEmptyDailyStats(todayKey);
       saveLocalOnly();
       updateProfileUI();
-      renderFaculty();
-      renderStreakGrid();
-      renderLeaderboard();
+      renderAll();
       if (currentYdsMode === 'notebook') {
         renderWordNotebook();
       } else {
@@ -2612,8 +2916,7 @@
         document.getElementById('addFacultyBtn').classList.remove('hidden');
         document.getElementById('addYdsBtn').classList.remove('hidden');
         document.getElementById('deleteYdsBtn').classList.remove('hidden');
-        document.getElementById('addAnnouncementBtn').classList.remove('hidden');
-        document.getElementById('addJobBtn').classList.remove('hidden');
+        updateActionButtonsForRole();
         closeModal('adminModal');
         renderAll();
         showToast('Yönetici yetkisi açıldı.');
@@ -2631,8 +2934,7 @@
       document.getElementById('addFacultyBtn').classList.add('hidden');
       document.getElementById('addYdsBtn').classList.add('hidden');
       document.getElementById('deleteYdsBtn').classList.add('hidden');
-      document.getElementById('addAnnouncementBtn').classList.add('hidden');
-      document.getElementById('addJobBtn').classList.add('hidden');
+      updateActionButtonsForRole();
       renderAll();
       showToast('Yönetici çıkışı yapıldı.');
     }
@@ -2706,7 +3008,7 @@
       document.getElementById('noteDiscussionInput').value = '';
       document.getElementById('noteLinkInput').value = '';
 
-      showToast('📋 Notunuz Yönetici Onay Penceresine gönderildi! Onaylandığında yayınlanacak ve XP\'niz işlenecektir.');
+      showToast('📋 Notunuz Yönetici Onay Merkezine gönderildi! Onaylandığında yayınlanacak ve XP\'niz işlenecektir.');
     }
 
     function confirmDeleteNote(id) {
@@ -2749,48 +3051,127 @@
       );
     }
 
-    function openAnnouncementModal() { document.getElementById('announcementModal').classList.remove('hidden'); }
+    function openAnnouncementModal() {
+      document.getElementById('annModalTitle').textContent = isAdmin ? '📢 Yeni Duyuru / Etkinlik Yayınla' : '📢 Duyuru / Etkinlik Öner';
+      document.getElementById('annModalSubtitle').textContent = isAdmin
+        ? 'Yönetici olarak girdiğiniz duyuru doğrudan yayınlanır ve tüm kullanıcılara bildirim noktası olarak görünür.'
+        : 'Gönderdiğiniz duyuru veya etkinlik önerisi önce Yönetici Onay Merkezine düşer; onaylandıktan sonra tüm öğrencilere yayınlanır.';
+      document.getElementById('annSubmitBtn').textContent = isAdmin ? 'Yayınla' : 'Onaya Gönder';
+      document.getElementById('announcementModal').classList.remove('hidden');
+    }
+
     function addAnnouncement() {
       const title = document.getElementById('annTitleInput').value.trim();
+      const customDate = document.getElementById('annDateInput').value.trim();
       const body = document.getElementById('annBodyInput').value.trim();
-      if (!title || !body) return;
-      announcementsData.unshift({ id: Date.now(), title, body, date: 'Yeni Duyuru' });
+      if (!title || !body) {
+        showToast('Lütfen duyuru başlığını ve detaylarını girin.');
+        return;
+      }
+
+      const now = Date.now();
+      const displayDate = customDate || new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+      const status = isAdmin ? 'approved' : 'pending';
+
+      announcementsData.unshift({
+        id: now,
+        title,
+        body,
+        date: displayDate,
+        author: userProfile.name,
+        status: status,
+        createdAt: now,
+        publishedAt: isAdmin ? now : 0
+      });
+
+      if (isAdmin) {
+        lastAnnouncementsSeenAt = now;
+        localStorage.setItem('nef_elt_v3_announcements_seen_at', String(lastAnnouncementsSeenAt));
+      }
+
       saveAllState();
       renderAnnouncements();
+      updateAnnouncementsUnreadBadge();
       closeModal('announcementModal');
       document.getElementById('annTitleInput').value = '';
+      document.getElementById('annDateInput').value = '';
       document.getElementById('annBodyInput').value = '';
-      showToast('Duyuru yayınlandı.');
+
+      if (isAdmin) {
+        showToast('📢 Duyuru doğrudan yayınlandı.');
+      } else {
+        showToast('📋 Duyuru öneriniz Yönetici Onay Merkezine gönderildi!');
+      }
     }
+
     function confirmDeleteAnnouncement(id) {
       askConfirmation('Bu duyuruyu silmek istediğinize emin misiniz?', () => {
         announcementsData = announcementsData.filter(a => a.id !== id);
         saveAllState();
         renderAnnouncements();
+        updateAnnouncementsUnreadBadge();
         showToast('Duyuru silindi.');
       });
     }
 
-    function openJobModal() { document.getElementById('jobModal').classList.remove('hidden'); }
+    function openJobModal() {
+      document.getElementById('jobModalTitle').textContent = isAdmin ? '💼 Yeni Özel Ders / İş İlanı Yayınla' : '💼 Özel Ders / İş İlanı Öner';
+      document.getElementById('jobModalSubtitle').textContent = isAdmin
+        ? 'Yönetici olarak eklediğiniz ilan doğrudan panoda yayınlanır ve kullanıcılara kırmızı bildirim noktasıyla görünür.'
+        : 'Gönderdiğiniz ilan tüm detaylarıyla Yönetici Onay Merkezine düşer; onaylandıktan sonra panoda yayınlanır.';
+      document.getElementById('jobSubmitBtn').textContent = isAdmin ? 'İlanı Yayınla' : 'Onaya Gönder';
+      document.getElementById('jobModal').classList.remove('hidden');
+    }
+
     function addJob() {
       const title = document.getElementById('jobTitleInput').value.trim();
       const location = document.getElementById('jobLocationInput').value.trim() || 'Balıkesir';
       const desc = document.getElementById('jobDescInput').value.trim();
-      if (!title || !desc) return;
-      jobsData.unshift({ id: Date.now(), title, location, desc });
+      if (!title || !desc) {
+        showToast('Lütfen ilan başlığını ve detay/iletişim bilgisini girin.');
+        return;
+      }
+
+      const now = Date.now();
+      const status = isAdmin ? 'approved' : 'pending';
+
+      jobsData.unshift({
+        id: now,
+        title,
+        location,
+        desc,
+        author: userProfile.name,
+        status: status,
+        createdAt: now,
+        publishedAt: isAdmin ? now : 0
+      });
+
+      if (isAdmin) {
+        lastJobsSeenAt = now;
+        localStorage.setItem('nef_elt_v3_jobs_seen_at', String(lastJobsSeenAt));
+      }
+
       saveAllState();
       renderJobs();
+      updateJobsUnreadBadge();
       closeModal('jobModal');
       document.getElementById('jobTitleInput').value = '';
       document.getElementById('jobLocationInput').value = '';
       document.getElementById('jobDescInput').value = '';
-      showToast('İlan yayınlandı.');
+
+      if (isAdmin) {
+        showToast('💼 İlan doğrudan yayınlandı.');
+      } else {
+        showToast('📋 İlan öneriniz Yönetici Onay Merkezine gönderildi!');
+      }
     }
+
     function confirmDeleteJob(id) {
       askConfirmation('Bu iş / özel ders ilanını silmek istediğinize emin misiniz?', () => {
         jobsData = jobsData.filter(j => j.id !== id);
         saveAllState();
         renderJobs();
+        updateJobsUnreadBadge();
         showToast('İlan silindi.');
       });
     }
@@ -2801,13 +3182,14 @@
 
     function renderAll() {
       updateProfileUI();
+      updateActionButtonsForRole();
       renderFaculty();
       renderChatMessages();
-      updateChatUnreadBadge();
       renderStreakGrid();
       renderLeaderboard();
       renderAnnouncements();
       renderJobs();
+      updateAllUnreadBadges();
       updateStudyProgressUI();
     }
 
