@@ -87,7 +87,7 @@
       <div class="bg-amber-50 border border-amber-300 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 flex-wrap">
           <span class="px-2 py-1 rounded-md bg-amber-600 text-white text-[10px] font-extrabold uppercase">Yönetici Yetkisi Açık</span>
-          <span class="text-xs text-slate-700">Not, duyuru ve ilan onaylarını, hocaları, YDS havuzunu ve sohbeti yönetebilirsiniz.</span>
+          <span class="text-xs text-slate-700">Not, duyuru ve ilan onaylarını, hocaları, YDS Kelime & Skills havuzunu ve sohbeti yönetebilirsiniz.</span>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <button onclick="openPendingNotesModal()" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-[11px] font-bold hover:opacity-95 flex items-center gap-1.5">
@@ -115,7 +115,7 @@
         <span id="chatUnreadDot" class="hidden w-2.5 h-2.5 rounded-full bg-red-600 ring-2 ring-white animate-pulse" title="Okunmamış yeni mesajlar var"></span>
       </button>
       <button onclick="switchTab('yds')" id="tab-yds" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-        🎯 YDS Kelime Arenası
+        🎯 YDS Kelime & Skills Arenası
       </button>
       <button onclick="switchTab('leaderboard')" id="tab-leaderboard" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
         🏆 Onur Tablosu & Rozetler
@@ -223,7 +223,7 @@
       </div>
     </section>
 
-    <!-- 3. SEKME: YDS KELİME ARENASI -->
+    <!-- 3. SEKME: YDS KELİME & SKILLS ARENASI -->
     <section id="section-yds" class="tab-section hidden space-y-5">
       <div class="bg-white border border-amber-200 rounded-2xl p-5 shadow-sm max-w-3xl mx-auto">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
@@ -241,9 +241,35 @@
         </button>
       </div>
 
+      <!-- Kelime / Skills Alan Geçişi ve Mod Çubuğu -->
       <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm max-w-3xl mx-auto space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
           <div class="flex items-center gap-1.5 flex-wrap">
+            <button onclick="setYdsTrack('vocab')" id="trackBtn-vocab" class="px-3.5 py-1.5 rounded-xl text-xs font-bold navy-gradient text-white shadow-xs transition">
+              📚 Kelime (Vocabulary)
+            </button>
+            <button onclick="setYdsTrack('skills')" id="trackBtn-skills" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              🧩 Skills (Okuma & Beceri)
+            </button>
+          </div>
+          <span id="skillsPackBadge" class="hidden px-2.5 py-1 rounded-full bg-purple-50 text-purple-900 border border-purple-200 text-[11px] font-bold">
+            Havuz: 25 Skills Soru
+          </span>
+        </div>
+
+        <!-- Skills Soru Türü Filtresi -->
+        <div id="skillsFilterBar" class="hidden flex items-center gap-1.5 flex-wrap">
+          <span class="text-[11px] font-bold text-slate-500 mr-1">Beceri Türü:</span>
+          <button onclick="filterSkillsType('all')" class="skills-type-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-white" data-stype="all">Tümü (Karışık)</button>
+          <button onclick="filterSkillsType('Irrelevant Sentence')" class="skills-type-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200" data-stype="Irrelevant Sentence">Irrelevant Sentence</button>
+          <button onclick="filterSkillsType('Dialogue')" class="skills-type-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200" data-stype="Dialogue">Dialogue</button>
+          <button onclick="filterSkillsType('Paragraph Completion')" class="skills-type-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200" data-stype="Paragraph Completion">Paragraph Completion</button>
+          <button onclick="filterSkillsType('Restatement')" class="skills-type-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200" data-stype="Restatement">Restatement</button>
+          <button onclick="filterSkillsType('Sentence Completion')" class="skills-type-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200" data-stype="Sentence Completion">Sentence Completion</button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div id="vocabModesRow" class="flex items-center gap-1.5 flex-wrap">
             <button onclick="setYdsMode('quiz')" id="modeBtn-quiz" class="px-3 py-1.5 rounded-xl text-xs font-bold navy-gradient text-white shadow-xs transition">
               🎯 Test Modu
             </button>
@@ -268,6 +294,9 @@
           <div class="flex items-center gap-2 flex-wrap">
             <span id="dailyYdsBadge" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold">
               📅 Günün YDS Sorusu
+            </span>
+            <span id="ydsSkillTypeBadge" class="hidden px-2.5 py-1 rounded-full bg-purple-100 text-purple-900 text-[11px] font-extrabold">
+              Irrelevant Sentence
             </span>
             <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-900 text-xs font-bold border border-blue-200" id="ydsQuestionCounter">
               Soru (1 / 50)
@@ -294,7 +323,7 @@
         </div>
 
         <div id="ydsQuizView">
-          <p id="ydsQuestionText" class="text-sm md:text-base font-semibold text-slate-800 leading-relaxed mb-5"></p>
+          <p id="ydsQuestionText" class="text-sm md:text-base font-semibold text-slate-800 leading-relaxed mb-5 whitespace-pre-line"></p>
           <div id="ydsOptionsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
           <div id="ydsExplanationBox" class="hidden mt-5 p-4 rounded-xl border text-xs leading-relaxed"></div>
         </div>
@@ -385,7 +414,7 @@
           <div class="bg-white border border-blue-200 rounded-xl p-3.5">
             <div class="text-xs font-extrabold text-blue-900">🎯 YDS Kelime Avcısı</div>
             <div class="text-[11px] text-emerald-700 font-bold mt-0.5">Şart: 10+ doğru YDS çözümü</div>
-            <p class="text-[11px] text-slate-500 mt-1">Akademik kelime arenasında istikrarlı başarı gösterir.</p>
+            <p class="text-[11px] text-slate-500 mt-1">Kelime ve Skills arenasında istikrarlı başarı gösterir.</p>
           </div>
           <div class="bg-white border border-blue-200 rounded-xl p-3.5">
             <div class="text-xs font-extrabold text-blue-900">🔥 İstikrarlı Öğretmen Adayı</div>
@@ -445,19 +474,19 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
         <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
           <div class="font-extrabold text-blue-950">1. 📚 Akademik Arşiv & Yönetici Onayı</div>
-          <p class="text-slate-600 leading-relaxed">Hocaların klasörlerinden sınıf bazlı ders notlarına ulaşabilirsin. Yeni yüklediğin notlar bilgi kirliliğini önlemek için önce <strong>Yönetici Onayına</strong> düşer; onaylandığında yayınlanır ve <strong>+60 XP</strong> kazandırır.</p>
+          <p class="text-slate-600 leading-relaxed">Hocaların klasörlerinden sınıf bazlı ders notlarına ulaşabilirsin. Yeni yüklediğin notlar önce <strong>Yönetici Onayına</strong> düşer; onaylandığında yayınlanır ve <strong>+60 XP</strong> kazandırır.</p>
         </div>
         <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-          <div class="font-extrabold text-blue-950">2. 👍 "Faydalı Bulundu" & Emoji Tepkileri</div>
-          <p class="text-slate-600 leading-relaxed">Ders planına katkı sağlayan bir notta <strong>"👍 Faydalı"</strong> butonuna bastığında not sahibine <strong>+15 XP</strong> kazandırırsın. Yorumların altındaki emojilerle uzun mesaj yazmadan hızlı tepki verebilirsin.</p>
+          <div class="font-extrabold text-blue-950">2. 🎯 YDS Kelime & Skills Arenası</div>
+          <p class="text-slate-600 leading-relaxed">50 soruluk Kelime havuzu ve Irrelevant Sentence, Dialogue, Paragraph, Restatement içeren Skills sorularını çözerek her doğru cevapta <strong>+50 XP</strong> kazan.</p>
         </div>
         <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
           <div class="font-extrabold text-blue-950">3. 💬 14 Günlük Sohbet & Bildirimler</div>
-          <p class="text-slate-600 leading-relaxed">Sohbet, Duyurular ve Özel Ders & İş Panosu sekmelerindeki kırmızı nokta yeni içerik olduğunu gösterir. Üyeler duyuru ve iş ilanı önerebilir; onaylanan içerikler tüm öğrencilere açılır.</p>
+          <p class="text-slate-600 leading-relaxed">Sohbet, Duyurular ve Özel Ders & İş Panosu sekmelerindeki kırmızı nokta yeni içerik olduğunu gösterir. Üyeler duyuru ve iş ilanı önerebilir.</p>
         </div>
         <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
           <div class="font-extrabold text-blue-950">4. 🏆 Bağlılık Ünvanları & Eylem Rozetleri</div>
-          <p class="text-slate-600 leading-relaxed">Toplam XP'n <strong>Bağlılık Ünvanını</strong> yükseltir; <em>Onaylı Not Mimarı</em> veya <em>Kelime Avcısı</em> gibi uzmanlık rozetleri ise yalnızca ilgili görevi gerçekten yaptığında açılır.</p>
+          <p class="text-slate-600 leading-relaxed">Toplam XP'n <strong>Bağlılık Ünvanını</strong> yükseltir; <em>Onaylı Not Mimarı</em> veya <em>Kelime Avcısı</em> gibi uzmanlık rozetleri ise ilgili görevlerle açılır.</p>
         </div>
       </div>
 
@@ -473,7 +502,7 @@
     </div>
   </div>
 
-  <!-- MODAL: YÖNETİCİ ONAY MERKEZİ (NOTLAR, DUYURULAR VE İLANLAR) -->
+  <!-- MODAL: YÖNETİCİ ONAY MERKEZİ -->
   <div id="pendingNotesModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-amber-300 max-h-[90vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between">
@@ -490,7 +519,7 @@
     </div>
   </div>
 
-  <!-- MODAL: ONAY PENCERESİ (SİLME) -->
+  <!-- MODAL: SİLME ONAYI -->
   <div id="confirmModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-red-200">
       <div class="flex items-center gap-2.5 text-red-700 mb-2">
@@ -501,39 +530,55 @@
         Bu öğeyi silmek istediğinize emin misiniz? Bu işlem geri alınamaz.
       </p>
       <div class="flex justify-end gap-2 mt-5">
-        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
-          Vazgeç
-        </button>
-        <button onclick="executeConfirmedAction()" class="px-4 py-2 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white shadow-xs transition">
-          Evet, Sil
-        </button>
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Vazgeç</button>
+        <button onclick="executeConfirmedAction()" class="px-4 py-2 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white shadow-xs transition">Evet, Sil</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: HAFTALIK TOPLU YDS HAVUZU YÜKLE -->
+  <!-- MODAL: HAFTALIK TOPLU YDS KELİME & SKILLS HAVUZU YÜKLE -->
   <div id="bulkYdsModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-4">
       <div>
-        <h3 class="text-base font-extrabold text-slate-900">📥 Haftalık YDS Kelime & Soru Havuzu Yönetimi</h3>
+        <h3 class="text-base font-extrabold text-slate-900">📥 Haftalık YDS Kelime & Skills Havuzu Yönetimi</h3>
         <p class="text-xs text-slate-500 mt-1">
-          İster yerleşik 50 soruluk akademik paketi tek tıkla buluta yükleyebilir, ister her hafta özgün hazırladığın JSON soru listesini yapıştırıp havuzu güncelleyebilirsin.
+          Yerleşik 50 Kelime paketini veya 3 farklı 25 soruluk Skills paketini tek tıkla buluta yükleyebilir, ya da yeni hazırladığın JSON soru listesini yapıştırabilirsin.
         </p>
       </div>
 
-      <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 flex flex-wrap items-center justify-between gap-2">
+      <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <div class="text-xs font-extrabold text-blue-950">📚 Yerleşik 50 Soruluk Akademik YDS Paketi</div>
-          <div class="text-[11px] text-blue-800">Buluttaki havuzu 50 soruluk özgün paketle günceller.</div>
+          <div class="text-xs font-extrabold text-blue-950">📚 Yerleşik 50 Soruluk Akademik Kelime Paketi</div>
+          <div class="text-[11px] text-blue-800">Kelime havuzunu 50 soruluk özgün paketle günceller.</div>
         </div>
         <button onclick="loadDefault50Questions()" class="px-3 py-1.5 rounded-lg navy-gradient text-white text-xs font-bold hover:opacity-95 shrink-0">
-          50 Soruyu Buluta Yükle
+          50 Kelimeyi Yükle
         </button>
+      </div>
+
+      <div class="p-3 rounded-xl bg-purple-50 border border-purple-200 space-y-2">
+        <div>
+          <div class="text-xs font-extrabold text-purple-950">🧩 Hazır Haftalık Skills Paketleri (Her Biri 25 Özgün Soru)</div>
+          <div class="text-[11px] text-purple-800">Hafta sonu tek tıkla sıradaki 25 soruluk Skills setine geçiş yapabilirsiniz:</div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="loadSkillsPack(0)" class="px-2.5 py-2 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold transition">Paket 1 (25 Soru)</button>
+          <button onclick="loadSkillsPack(1)" class="px-2.5 py-2 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold transition">Paket 2 (25 Soru)</button>
+          <button onclick="loadSkillsPack(2)" class="px-2.5 py-2 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold transition">Paket 3 (25 Soru)</button>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">JSON Nereye Yüklensin?</label>
+        <select id="bulkTargetTrackSelect" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white">
+          <option value="vocab">📚 Kelime (Vocabulary) Havuzu</option>
+          <option value="skills">🧩 Skills (Okuma & Beceri) Havuzu</option>
+        </select>
       </div>
 
       <div>
         <label class="block text-xs font-bold text-slate-700 mb-1">Yeni Haftalık Soru Paketi (JSON Formatı)</label>
-        <textarea id="bulkYdsJsonInput" rows="5" placeholder='[{"q":"Soru cümlesi _______ ...","options":["A","B","C","D"],"correct":0,"explanation":"Açıklama..."}]' class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800"></textarea>
+        <textarea id="bulkYdsJsonInput" rows="4" placeholder='[{"type":"Irrelevant Sentence","q":"...","options":["I","II","III","IV"],"correct":2,"explanation":"..."}]' class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800"></textarea>
       </div>
 
       <label class="flex items-start gap-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-950 cursor-pointer">
@@ -549,32 +594,42 @@
     </div>
   </div>
 
-  <!-- MODAL: YENİ YDS SORUSU EKLE -->
+  <!-- MODAL: YENİ YDS / SKILLS SORUSU EKLE -->
   <div id="ydsModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto">
-      <h3 class="text-base font-extrabold text-slate-900">🎯 Yeni Özgün YDS Kelime Sorusu Ekle</h3>
+      <h3 class="text-base font-extrabold text-slate-900">🎯 Yeni Özgün YDS / Skills Sorusu Ekle</h3>
       <p class="text-xs text-slate-500 mt-1">Telif güvenliği gereği yalnızca kendi yazdığınız özgün cümle ve soruları ekleyiniz.</p>
       <div class="space-y-3 mt-4">
+        <div id="singleSkillTypeWrapper" class="hidden">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Skills Soru Türü *</label>
+          <select id="ydsSkillTypeSelect" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl">
+            <option value="Irrelevant Sentence">Irrelevant Sentence</option>
+            <option value="Dialogue">Dialogue</option>
+            <option value="Paragraph Completion">Paragraph Completion</option>
+            <option value="Restatement">Restatement</option>
+            <option value="Sentence Completion">Sentence Completion</option>
+          </select>
+        </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">İngilizce Özgün Soru Cümlesi *</label>
-          <textarea id="ydsNewQuestionInput" rows="2" placeholder="Örn: Researchers must _______ their findings with reliable evidence." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800"></textarea>
+          <label class="block text-xs font-bold text-slate-700 mb-1">İngilizce Özgün Soru Metni *</label>
+          <textarea id="ydsNewQuestionInput" rows="3" placeholder="Soru cümlesi veya paragraf..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800"></textarea>
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">A Şıkkı *</label>
-            <input type="text" id="ydsOptA" placeholder="Örn: substantiate" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl" />
+            <input type="text" id="ydsOptA" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">B Şıkkı *</label>
-            <input type="text" id="ydsOptB" placeholder="Örn: deteriorate" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl" />
+            <input type="text" id="ydsOptB" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">C Şıkkı *</label>
-            <input type="text" id="ydsOptC" placeholder="Örn: fluctuate" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl" />
+            <input type="text" id="ydsOptC" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">D Şıkkı *</label>
-            <input type="text" id="ydsOptD" placeholder="Örn: relinquish" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl" />
+            <input type="text" id="ydsOptD" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl" />
           </div>
         </div>
         <div>
@@ -587,12 +642,12 @@
           </select>
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Türkçe Çözüm & Kelime Anlamları *</label>
-          <textarea id="ydsExplanationInput" rows="2" placeholder="Örn: Doğru cevap A) substantiate (kanıtlamak/desteklemek)." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl"></textarea>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Türkçe Çözüm & Açıklama *</label>
+          <textarea id="ydsExplanationInput" rows="2" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl"></textarea>
         </div>
         <label class="flex items-start gap-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-950 cursor-pointer">
           <input type="checkbox" id="singleYdsCopyrightCheck" class="mt-0.5 rounded border-amber-400" />
-          <span><strong>Telif & Özgünlük Onayı:</strong> Bu sorunun hiçbir basılı veya dijital kaynaktan kopyalanmadığını, tamamen özgün içerik olduğunu onaylıyorum.</span>
+          <span><strong>Telif & Özgünlük Onayı:</strong> Bu sorunun tamamen özgün içerik olduğunu onaylıyorum.</span>
         </label>
       </div>
       <div class="flex justify-end gap-2 mt-5">
@@ -929,11 +984,102 @@
       { id: 150, q: "Building learner autonomy is the _______ goal of modern student-centered language instruction.", options: ["ultimate", "trivial", "accidental", "redundant"], correct: 0, explanation: "<strong>ultimate (nihai / en son)</strong><br>Eş anlam: final, primary • Zıt anlam: initial, minor" }
     ];
 
+    const SKILLS_PACKS = [
+      // PAKET 1 (25 Özgün Soru)
+      [
+        { id: 201, type: "Irrelevant Sentence", q: "(I) Task-based learning engages students in authentic communication. (II) Learners complete meaningful activities such as planning a trip or solving a problem. (III) Coastal erosion has reshaped several Mediterranean beaches. (IV) Language forms are addressed naturally during and after the task. (V) As a result, fluency often improves alongside accuracy.", options: ["I", "II", "III", "IV"], correct: 2, explanation: "<strong>Irrelevant Sentence: III</strong><br>I, II, IV ve V. cümleler görev temelli dil öğretimini (TBL) anlatırken III. cümle kıyı erozyonuna geçerek anlam bütünlüğünü bozar." },
+        { id: 202, type: "Dialogue", q: "Mentor: How did your micro-teaching go with eighth graders today?\nIntern: _______\nMentor: That makes sense; a clear visual model usually helps them start with confidence.", options: ["They stayed quiet at first, so I modeled the first pair-work example on the board.", "The university library closes earlier during semester breaks.", "Most of the grammar rules were already covered in last week's quiz.", "We decided to skip the speaking warm-up and move straight to homework."], correct: 0, explanation: "<strong>Dialogue: A</strong><br>Mentörün görsel modellemenin özgüvene katkısına vurgu yapmasından, stajyerin tahtada örnek canlandırma yaptığını belirttiği anlaşılır." },
+        { id: 203, type: "Paragraph Completion", q: "Reading strategies become far more effective when learners monitor their own comprehension. Instead of reading every word passively, skilled readers predict content, infer meaning from context, and pause when a passage stops making sense. _______. Over time, these habits turn reading from a stressful decoding exercise into an active dialogue with the text.", options: ["Self-monitoring allows them to adjust their pace and re-read difficult sections.", "Dictionary use is strictly prohibited in modern language classrooms.", "Short poems rarely contain figurative language or cultural references.", "Listening tests require less concentration than written exams."], correct: 0, explanation: "<strong>Paragraph Completion: A</strong><br>Paragrafın devamında 'bu alışkanlıklar' (these habits) ifadesiyle gönderim yapıldığı için okumanın anlaşılmadığı yerde durup tekrar okumaya ve hız ayarlamaya değinen A şıkkı en uygundur." },
+        { id: 204, type: "Restatement", q: "Seldom has formative assessment been as valued in language classrooms as it is today.", options: ["Formative assessment is now appreciated more than it often used to be.", "Formative assessment has completely replaced final exams in most schools.", "Teachers rarely use formative assessment because students dislike feedback.", "Formative assessment is only effective at advanced proficiency levels."], correct: 0, explanation: "<strong>Restatement: A</strong><br>'Seldom has X been as valued... as today' yapısı, biçimlendirici değerlendirmenin bugün eskiden olduğundan daha çok değer gördüğünü ifade eder." },
+        { id: 205, type: "Sentence Completion", q: "_______, learners tend to retain new academic collocations far more reliably.", options: ["Unless they encounter words in meaningful contexts", "When they recycle target expressions across reading and speaking tasks", "Although vocabulary notebooks require daily maintenance", "Before they understand the basic sentence structure"], correct: 1, explanation: "<strong>Sentence Completion: B</strong><br>Hedef ifadelerin okuma ve konuşma görevlerinde tekrarlanması (recycling), kalıcı öğrenmeyi olumlu yönde destekler." },
+        { id: 206, type: "Irrelevant Sentence", q: "(I) Scaffolding provides temporary support as learners build new skills. (II) A teacher might break a complex writing task into smaller steps. (III) Sentence stress shifts meaning in spoken English. (IV) As learners gain competence, that support is gradually removed. (V) This process aligns closely with Vygotsky's zone of proximal development.", options: ["I", "II", "III", "IV"], correct: 2, explanation: "<strong>Irrelevant Sentence: III</strong><br>Metin 'scaffolding' (iskele kurma) kavramını açıklarken III. cümle konuşma dilindeki vurguya (stress) geçmektedir." },
+        { id: 207, type: "Dialogue", q: "Student A: I keep forgetting phrasal verbs right after memorizing long lists.\nStudent B: _______\nStudent A: I'll try writing two short sentences for each one instead.", options: ["Try learning them in short situational chunks rather than isolated lists.", "You should stop practicing speaking until your exam date gets closer.", "Phrasal verbs never appear in academic reading passages.", "Reading the same definition ten times is the only way to remember."], correct: 0, explanation: "<strong>Dialogue: A</strong><br>İzole kelime listeleri yerine durumsal kalıplar (situational chunks) halinde öğrenme önerisi doğrudan soruna çözüm sunar." },
+        { id: 208, type: "Paragraph Completion", q: "Peer feedback can reduce writing anxiety when structured carefully. When students review a classmate's draft using a clear checklist, they notice both strengths and gaps in organization. _______. Consequently, both the writer and the reader benefit from the exchange.", options: ["Clear criteria also help them reflect on their own drafts with fresh eyes.", "Peer review always eliminates spelling mistakes without teacher input.", "Group work is most productive when no guidelines are provided.", "Essays should never be revised after the first draft is written."], correct: 0, explanation: "<strong>Paragraph Completion: A</strong><br>Akran değerlendirmesi kontrol listesiyle yapıldığında hem okuyanın kendi taslağına yeni gözle bakmasını sağlar hem de iki tarafın da fayda görmesini açıklar." },
+        { id: 209, type: "Restatement", q: "No matter how advanced a translation tool becomes, human cultural sensitivity remains essential in intercultural communication.", options: ["Translation tools are now capable of replacing cultural awareness completely.", "Cultural awareness on the part of people is still vital even with advanced translation tools.", "Intercultural communication succeeds only when translation tools are avoided.", "Advanced translation tools make language learning unnecessary for travelers."], correct: 1, explanation: "<strong>Restatement: B</strong><br>'No matter how advanced...' ifadesi, gelişmiş araçlara rağmen insani kültürel duyarlılığın hâlâ gerekli olduğunu gösterir." },
+        { id: 210, type: "Sentence Completion", q: "While extensive reading builds vocabulary breadth gradually, _______.", options: ["intensive reading helps learners analyze complex syntax closely", "it prevents students from reading for pleasure", "grammar rules should never be discussed in class", "short texts are always more difficult than novels"], correct: 0, explanation: "<strong>Sentence Completion: A</strong><br>'While' zıtlık/tamamlayıcılık bağlacı, yaygın okumanın (extensive reading) kelime genişliğine katkısına karşılık yoğun okumanın (intensive reading) yapı analizine katkısını vurgular." },
+        { id: 211, type: "Irrelevant Sentence", q: "(I) Motivation in language learning is rarely fixed over an entire semester. (II) Clear goals and achievable tasks can renew student interest. (III) Solar panels convert sunlight into electrical energy. (IV) Teacher enthusiasm also shapes how willingly students participate. (V) Recognising small milestones helps sustain effort.", options: ["I", "II", "III", "IV"], correct: 2, explanation: "<strong>Irrelevant Sentence: III</strong><br>Dil öğreniminde motivasyon üzerine kurulu paragrafta güneş panellerinden söz eden III. cümle alakasızdır." },
+        { id: 212, type: "Dialogue", q: "Colleague: Why did you change the sequence of your listening activity?\nTeacher: _______\nColleague: Giving them a purpose before audio playback makes a real difference.", options: ["I added a brief prediction question first so learners had a reason to listen.", "The classroom projector stopped working five minutes before the bell.", "Students already knew the exact answers from the workbook key.", "Listening tasks do not require any pre-stage preparation."], correct: 0, explanation: "<strong>Dialogue: A</strong><br>Meslektaşın 'dinleme öncesi amaç vermenin fark yarattığı' yorumuna karşılık tahmin sorusuyla dinleme amacı oluşturulduğu belirtilir." },
+        { id: 213, type: "Paragraph Completion", q: "Classroom discourse shapes how much opportunity learners get to negotiate meaning. If a teacher answers every question immediately and dominates every turn, students may wait passively. _______. Encouraging follow-up questions invites learners to clarify ideas in their own words.", options: ["Allowing brief wait time often prompts more thoughtful responses.", "Silent classrooms indicate complete mastery of target structures.", "Questions should always be answered with single-word labels.", "Turn-taking rules are unnecessary in beginner classes."], correct: 0, explanation: "<strong>Paragraph Completion: A</strong><br>Öğretmenin her boşluğu hemen doldurması yerine kısa bekleme süresi (wait time) tanıması daha düşünceli yanıtlar üretilmesini sağlar." },
+        { id: 214, type: "Restatement", q: "Had the instructions been clearer, fewer students would have misunderstood the rubric.", options: ["Students misunderstood the rubric because the instructions were not clear enough.", "The instructions were clear, yet most students ignored the rubric.", "Students understood the rubric easily despite vague instructions.", "The rubric was changed after students asked for clearer instructions."], correct: 0, explanation: "<strong>Restatement: A</strong><br>'Had the instructions been clearer, fewer would have misunderstood...' devrik koşul cümlesi, yönergelerin yeterince açık olmadığı için yanlış anlaşıldığını belirtir." },
+        { id: 215, type: "Sentence Completion", q: "Not only does collaborative note-taking save time during exam revision, _______.", options: ["but it also helps peers spot gaps in their understanding", "nor does it require any discussion among group members", "yet students prefer studying alone in every situation", "so individual notes become completely useless"], correct: 0, explanation: "<strong>Sentence Completion: A</strong><br>'Not only... but also...' yapısı, ortak not tutmanın zaman kazandırmasının yanı sıra anlama eksiklerini fark etmeye de yaradığını ifade eder." },
+        { id: 216, type: "Irrelevant Sentence", q: "(I) Pragmatics examines how context influences meaning in communication. (II) A request phrased as a question may sound more polite than an imperative. (III) Volcanic eruptions can release ash clouds into the atmosphere. (IV) Politeness norms can vary across cultures and social relationships. (V) Pragmatic awareness helps learners avoid unintended impoliteness.", options: ["I", "II", "III", "IV"], correct: 2, explanation: "<strong>Irrelevant Sentence: III</strong><br>Edimbilim (pragmatics) ve nezaket normlarını anlatan paragrafta volkanik patlamalardan bahseden III. cümle konu dışıdır." },
+        { id: 217, type: "Dialogue", q: "Advisor: How are you organizing your action research data this week?\nStudent: _______\nAdvisor: Grouping excerpts by theme early on will save you time when writing findings.", options: ["I am tagging recurring student comments under a few clear themes.", "I haven't decided on a research topic for the term yet.", "Action research never uses classroom observation notes.", "I plan to delete all early notes before drafting the report."], correct: 0, explanation: "<strong>Dialogue: A</strong><br>Danışmanın bulguları yazarken tematik gruplamanın zaman kazandıracağı yorumuna, yorumların temalar altında etiketlendiği yanıtıyla karşılık verilir." },
+        { id: 218, type: "Paragraph Completion", q: "Error correction works best when teachers match the technique to the goal of the activity. Interrupting a fluency role-play for every minor slip can break learners' momentum. _______. Delayed feedback after the activity often preserves confidence while still addressing key patterns.", options: ["Timing correction carefully helps balance fluency and accuracy.", "Every single pronunciation error must be corrected mid-sentence.", "Fluency activities should never include any form of feedback.", "Accuracy is irrelevant once learners reach secondary school."], correct: 0, explanation: "<strong>Paragraph Completion: A</strong><br>Akıcılık etkinliğini bölmemek ve geri bildirimi ertelemek, akıcılık ile doğruluk arasında denge kurmaya yöneliktir." },
+        { id: 219, type: "Restatement", q: "Autonomy in language learning does not mean learners study entirely without guidance.", options: ["Autonomous learners never need teachers or structured resources.", "Learner autonomy still allows meaningful guidance rather than total isolation.", "Guidance always prevents learners from becoming independent.", "Autonomous learning is only possible outside the school curriculum."], correct: 1, explanation: "<strong>Restatement: B</strong><br>Özerkliğin rehbersizlik anlamına gelmediği, destek ve rehberlikle birlikte yürüyebileceği B şıkkında doğru yansıtılmıştır." },
+        { id: 220, type: "Sentence Completion", q: "Provided that digital materials are aligned with clear learning objectives, _______.", options: ["they can enrich student engagement without distracting from the lesson", "they automatically guarantee high exam scores without practice", "teachers no longer need to plan lesson stages", "printed textbooks become harmful in all classrooms"], correct: 0, explanation: "<strong>Sentence Completion: A</strong><br>Öğrenme hedefleriyle uyumlu dijital materyallerin dersi dağıtmadan katılımı artırabileceği koşul cümlesini tamamlar." },
+        { id: 221, type: "Irrelevant Sentence", q: "(I) Corpus linguistics uses large collections of real texts to study language patterns. (II) Teachers can check how frequently words appear in academic writing. (III) Deep-sea trenches remain among the least explored habitats on Earth. (IV) Real examples show natural word combinations that dictionaries may condense. (V) Such data can inform practical vocabulary instruction.", options: ["I", "II", "III", "IV"], correct: 2, explanation: "<strong>Irrelevant Sentence: III</strong><br>Derlem dilbilimi (corpus linguistics) ve kelime kullanım sıklığıyla ilgili paragrafta deniz çukurlarına geçilmesi anlam bütünlüğünü bozar." },
+        { id: 222, type: "Dialogue", q: "Peer: Do you think this reading text is too dense for our first-year class?\nPeer: _______\nPeer: Good idea; a short glossary and a guiding question can bridge that gap.", options: ["The topic is relevant, but we can scaffold unfamiliar terms beforehand.", "First-year students should never read authentic texts.", "The text is too short to fill a forty-minute lesson.", "Vocabulary difficulty has no effect on reading comprehension."], correct: 0, explanation: "<strong>Dialogue: A</strong><br>Konunun uygun olduğu ancak bilinmeyen terimler için önceden destek (scaffolding) verilebileceği yanıtı, sonraki 'kısa sözlük ve yönlendirici soru' cümlesiyle birebir örtüşür." },
+        { id: 223, type: "Paragraph Completion", q: "Clear lesson objectives help both teachers and students see where a class is heading. When learners know what they should be able to do by the end of a session, tasks feel more purposeful. _______. They also make it easier to check whether the lesson achieved its aim.", options: ["Shared goals create a clearer sense of direction during the lesson.", "Lesson objectives should remain secret until the end of the term.", "Objectives are only useful for school administrators.", "Unstructured lessons always lead to deeper retention."], correct: 0, explanation: "<strong>Paragraph Completion: A</strong><br>Ortak hedeflerin ders sırasında yön duygusu verdiği ve amaca ulaşılıp ulaşılmadığının kontrolünü kolaylaştırdığı vurgulanır." },
+        { id: 224, type: "Restatement", q: "Few learners enjoy public speaking until they have practiced in low-stakes settings.", options: ["Most learners feel comfortable speaking publicly from their very first attempt.", "Practicing in low-pressure situations often helps learners feel more at ease speaking in public.", "Low-stakes practice makes public speaking unnecessary in language classes.", "Learners who dislike public speaking cannot improve with practice."], correct: 1, explanation: "<strong>Restatement: B</strong><br>Düşük riskli/baskısız ortamlarda pratik yapmanın topluluk önünde konuşmayı kolaylaştırdığı anlamı B şıkkındadır." },
+        { id: 225, type: "Sentence Completion", q: "Whereas mechanical drills focus on isolated form manipulation, _______.", options: ["communicative tasks connect language use to real exchange of meaning", "rote repetition requires no cognitive attention at all", "grammar exercises should never include context", "speaking fluency develops purely by accident"], correct: 0, explanation: "<strong>Sentence Completion: A</strong><br>'Whereas' karşılaştırması, mekanik alıştırmaların biçim odaklılığına karşılık iletişimsel görevlerin anlam alışverişiyle bağlantısını kurar." }
+      ],
+
+      // PAKET 2 (25 Özgün Soru)
+      [
+        { id: 226, type: "Irrelevant Sentence", q: "(I) Graphic organisers help learners visualise relationships between ideas before writing. (II) Venn diagrams and mind maps make brainstorming more structured. (III) Photosynthesis enables green plants to produce glucose using light energy. (IV) Visual outlines can also reduce cognitive overload during drafting. (V) Many teachers find them especially helpful for multi-paragraph essays.", options: ["I", "II", "III", "IV"], correct: 2, explanation: "<strong>Irrelevant Sentence: III</strong><br>Yazma öncesi grafik düzenleyicileri anlatan paragrafta fotosentezden bahseden III. cümle alakasızdır." },
+        { id: 227, type: "Dialogue", q: "Teacher: Why did you pair less confident speakers with supportive partners?\nIntern: _______\nTeacher: Pairing thoughtfully often lowers hesitation while keeping everyone involved.", options: ["I wanted them to rehearse ideas in a friendly setting before whole-class sharing.", "I ran out of time to assign individual topics.", "Pair work is only meant for advanced learners.", "Students never learn from working with classmates."], correct: 0, explanation: "<strong>Dialogue: A</strong><br>Sınıf geneline paylaşmadan önce dostane bir ortamda prova yapmalarını sağlamak, çekingenliği azaltma amacıyla tutarlı bir gerekçedir." },
+        { id: 228, type: "Paragraph Completion", q: "Note-taking is not just about copying down every word a speaker says. Effective note-takers listen for main claims, supporting examples, and signal words that show transitions. _______. Reviewing these notes soon after class reinforces memory far more than waiting until exam week.", options: ["Focusing on key ideas prevents students from getting lost in details.", "Taking notes slows down comprehension in every lecture.", "Signal words are only used in formal legal documents.", "Notes should never be reviewed after the first day."], correct: 0, explanation: "<strong>Paragraph Completion: A</strong><br>Her kelimeyi yazmak yerine ana iddialara ve geçiş ifadelerine odaklanmanın detaylarda kaybolmayı önlediği vurgulanır." },
+        { id: 229, type: "Restatement", q: "It is essential that pre-service teachers reflect on both their lesson plans and classroom realities.", options: ["Pre-service teachers must evaluate both their planning and actual classroom practice.", "Lesson planning matters more than observing real classroom situations.", "Pre-service teachers rarely benefit from reflecting on their teaching.", "Classroom realities always match initial lesson plans without adjustment."], correct: 0, explanation: "<strong>Restatement: A</strong><br>Hem ders planlarını hem de sınıf içi gerçekleri değerlendirmenin gerekliliği A şıkkında net şekilde ifade edilmiştir." },
+        { id: 230, type: "Sentence Completion", q: "Once students become familiar with skimming and scanning, _______.", options: ["they can locate specific information and grasp main ideas more efficiently", "they no longer need to read academic texts carefully", "vocabulary knowledge stops playing any role in reading", "every text becomes equally easy regardless of topic"], correct: 0, explanation: "<strong>Sentence Completion: A</strong><br>Göz gezdirme (skimming) ve tarama (scanning) stratejilerinde ustalaşmak, ana fikri ve spesifik bilgiyi daha verimli bulmayı sağlar." },
+        { id: 231, type: "Irrelevant Sentence", q: "(I) Summarising a short article in one's own words tests genuine comprehension. (II) It requires learners to separate core arguments from minor examples. (III) Rivers carry sediment from highlands toward basins and seas. (IV) Paraphrasing also helps students avoid unintentional plagiarism. (V) Guided practice makes summarising less daunting.", options: ["I", "II", "III", "IV"], correct: 2, explanation: "<strong>Irrelevant Sentence: III</strong><br>Özetleme ve yeniden ifade etme (paraphrasing) becerisine odaklanan paragrafta nehirlerin tortu taşıması alakasızdır." },
+        { id: 232, type: "Dialogue", q: "Student: How can I improve my intonation when asking questions in English?\nTutor: _______\nStudent: Listening for rising or falling pitch at the end of questions will help a lot.", options: ["Notice whether the speaker's pitch rises or falls at the end of different question types.", "Intonation is fixed and never changes across question types.", "You should read every question in a flat monotone.", "Pronunciation practice is unrelated to intonation."], correct: 0, explanation: "<strong>Dialogue: A</strong><br>Soru türlerinin sonunda tonlamanın yükselip alçalmasını fark etmek, öğrencinin kendi cevabıyla doğrudan bağlantılıdır." },
+        { id: 233, type: "Paragraph Completion", q: "Clear rubrics make assessment criteria transparent before students start a project. When learners see how content, organisation, and language accuracy are weighed, expectations become less mysterious. _______. This clarity also supports fairer and more consistent grading.", options: ["Transparent criteria guide students while they plan and revise their work.", "Rubrics should only be shown after grades are finalised.", "Students rarely read criteria before submitting assignments.", "Grading criteria should change randomly for each student."], correct: 0, explanation: "<strong>Paragraph Completion: A</strong><br>Önceden paylaşılan şeffaf ölçütlerin öğrencilere planlama ve düzeltme aşamasında rehberlik etmesi metnin akışını tamamlar." },
+        { id: 234, type: "Restatement", q: "Without regular exposure to natural spoken English, learners may struggle with connected speech.", options: ["Regular exposure to natural speech helps learners cope with connected speech features.", "Connected speech never occurs in everyday spoken English.", "Learners understand connected speech easily without any listening practice.", "Natural spoken English slows down vocabulary acquisition."], correct: 0, explanation: "<strong>Restatement: A</strong><br>Doğal konuşmaya düzenli maruz kalmadığında ulama/bağlantılı konuşmada zorlanılacağı, tam tersi açıdan olumlu bir ifade olarak A şıkkındadır." },
+        { id: 235, type: "Sentence Completion", q: "Because learners have different strengths and pacing, _______.", options: ["offering varied task options can help more students engage meaningfully", "every student must complete identical tasks at the exact same speed", "differentiation is impossible in secondary classrooms", "assessment should ignore student progress"], correct: 0, explanation: "<strong>Sentence Completion: A</strong><br>Farklı düzey ve hızlara sahip öğrenciler için çeşitli görev seçenekleri sunmak anlamlı katılımı artırır." },
+        { id: 236, type: "Irrelevant Sentence", q: "(I) Vocabulary journals work best when learners record words with context rather than translations alone. (II) Adding a sample sentence shows how a word behaves grammatically. (III) Lunar eclipses occur when Earth passes between the Sun and the Moon. (IV) Revisiting entries weekly strengthens long-term recall. (V) Keeping entries brief makes the habit sustainable.", options: ["I", "II", "III", "IV"], correct: 2, explanation: "<strong>Irrelevant Sentence: III</strong><br>Kelime defteri tutma alışkanlığını anlatan paragrafta ay tutulmasına geçilmesi konu dışıdır." },
+        { id: 237, type: "Dialogue", q: "Intern: My timing was off during the vocabulary presentation today.\nMentor: _______\nIntern: Checking the clock at each stage will help me pace the activity better.", options: ["Try setting brief time targets for each stage and practicing your transitions once beforehand.", "Timing never matters in a language classroom.", "You should skip explanation whenever a lesson runs long.", "Vocabulary activities always take at least forty minutes."], correct: 0, explanation: "<strong>Dialogue: A</strong><br>Her aşama için süre hedefi koymak ve geçişleri önceden prova etmek, zamanlama sorununa pratik bir çözümdür." },
+        { id: 238, type: "Paragraph Completion", q: "Warm-up activities set the tone at the beginning of a lesson. A short, accessible prompt activates prior knowledge and shifts students' attention toward English. _______. When chosen well, warm-ups connect smoothly to the main lesson focus.", options: ["A brief warm-up helps learners transition into the target language.", "Long grammar lectures are the best way to start every class.", "Warm-ups waste valuable time and should be avoided.", "Students do not need to activate background knowledge before reading."], correct: 0, explanation: "<strong>Paragraph Completion: A</strong><br>Isınma etkinliklerinin hedef dile geçişi kolaylaştırması ve ana konuya bağlanması metnin mantığını destekler." },
+        { id: 239, type: "Restatement", q: "Rarely do students retain grammatical structures merely by memorizing rules in isolation.", options: ["Memorising rules on their own is usually not enough for lasting grammar retention.", "Students always master grammar faster through rote rule memorisation alone.", "Grammar rules should never be explained to learners.", "Isolated rule memorisation guarantees fluent speaking."], correct: 0, explanation: "<strong>Restatement: A</strong><br>'Rarely do students retain... merely by memorizing rules' ifadesi, tek başına kural ezberlemenin kalıcılık için genellikle yetersiz olduğunu gösterir." },
+        { id: 240, type: "Sentence Completion", q: "As long as feedback remains specific and actionable, _______.", options: ["students can use it to make targeted improvements in their next draft", "it confuses learners about what to do next", "revisions become unnecessary in writing courses", "errors disappear permanently after one comment"], correct: 0, explanation: "<strong>Sentence Completion: A</strong><br>Somut ve uygulanabilir geri bildirim, öğrencilerin sonraki taslakta hedefli iyileştirmeler yapmasını sağlar." },
+        { id: 241, type: "Irrelevant Sentence", q: "(I) Peer teaching encourages learners to explain concepts clearly to one another. (II) Teaching a point often reveals which parts a student truly understands. (III) Plate tectonics explains the movement of Earth's lithospheric plates. (IV) Explaining ideas in simpler terms reinforces mastery. (V) Structured pair roles keep the exchange focused.", options: ["I", "II", "III", "IV"], correct: 2, explanation: "<strong>Irrelevant Sentence: III</strong><br>Akran öğretiminin (peer teaching) faydalarını anlatan paragrafta levha tektoniği yer almaktadır." },
+        { id: 242, type: "Dialogue", q: "Student A: I understood the main idea of the article, but I missed the supporting details.\nStudent B: _______\nStudent A: Scanning for keywords and examples before reading closely sounds practical.", options: ["Try scanning for specific clues or examples linked to each main point.", "You should ignore supporting details completely in academic reading.", "Articles never include supporting details after the first sentence.", "Reading aloud slowly is the only way to find details."], correct: 0, explanation: "<strong>Dialogue: A</strong><br>Ana fikre bağlı ipuçları veya örnekler için tarama yapmak, destekleyici detayları yakalamaya yönelik doğru stratejidir." },
+        { id: 243, type: "Paragraph Completion", q: "Reflective journals help student teachers connect theory from university courses with classroom practice. Writing about what went well—and what felt challenging—encourages honest self-evaluation. _______. Over a practicum term, these reflections reveal patterns in teaching growth.", options: ["Regular reflection turns everyday experiences into structured learning.", "Reflection journals have no value during teaching practice.", "Teachers should only record successes and ignore challenges.", "Reflective writing requires no thought about classroom events."], correct: 0, explanation: "<strong>Paragraph Completion: A</strong><br>Düzenli yansıtmanın günlük deneyimleri yapılandırılmış öğrenmeye dönüştürmesi, sonraki cümledeki 'büyüme örüntüleri' ile uyumludur." },
+        { id: 244, type: "Restatement", q: "Only after reviewing the sample essays did the class understand what strong cohesion looks like.", options: ["The class only grasped strong cohesion after examining the sample essays.", "The class already understood cohesion before seeing any sample essays.", "Sample essays made cohesion harder for the class to recognise.", "Cohesion was not discussed when reviewing the sample essays."], correct: 0, explanation: "<strong>Restatement: A</strong><br>'Only after...' yapısı, örnek metinler incelendikten sonra tutarlılığın/bağlaşıklığın anlaşıldığını ifade eder." },
+        { id: 245, type: "Sentence Completion", q: "Although authentic materials can be motivating, _______.", options: ["unadapted texts may overwhelm lower-level learners without proper support", "they are always easier than graded classroom texts", "students never need guidance when reading authentic texts", "they eliminate the need for any vocabulary work"], correct: 0, explanation: "<strong>Sentence Completion: A</strong><br>Özgün materyallerin motive edici olmasına karşın destek verilmeden alt düzey öğrencileri zorlayabileceğini ifade eder." },
+        { id: 246, type: "Irrelevant Sentence", q: "(I) Questioning techniques can prompt deeper critical thinking in seminar discussions. (II) Open-ended questions invite learners to justify their viewpoints. (III) Evaporation occurs when liquid water turns into vapour at the surface. (IV) Follow-up prompts encourage students to build on one another's ideas. (V) Balanced questioning helps move beyond simple recall.", options: ["I", "II", "III", "IV"], correct: 2, explanation: "<strong>Irrelevant Sentence: III</strong><br>Seminer tartışmalarında soru sorma tekniklerini ele alan paragrafta buharlaşma tanımı konu dışıdır." },
+        { id: 247, type: "Dialogue", q: "Colleague: How do you check comprehension without just asking 'Do you understand?'?\nTeacher: _______\nColleague: Asking them to paraphrase or give an example gives much clearer evidence.", options: ["I ask them to give a quick example or restate the task in their own words.", "I never check comprehension during a lesson.", "Asking 'Do you understand?' always guarantees honest answers.", "Comprehension checks are only needed at the end of the year."], correct: 0, explanation: "<strong>Dialogue: A</strong><br>'Do you understand?' yerine örnek istemek veya görevi kendi sözleriyle özetletmek, anlama kontrolü için en güvenilir yöntemdir." },
+        { id: 248, type: "Paragraph Completion", q: "Collaborative group projects require clear roles so that participation is shared fairly. When responsibilities are vague, one member may do most of the work while others drift. _______. Clear roles also help teams coordinate deadlines smoothly.", options: ["Defining roles early promotes shared accountability across the group.", "Group projects work best when nobody knows their tasks.", "Individual grading prevents any teamwork from happening.", "Deadlines are unnecessary in collaborative tasks."], correct: 0, explanation: "<strong>Paragraph Completion: A</strong><br>Roller netleştirildiğinde ortak sorumluluk bilincinin artması ve teslim tarihlerinin daha rahat yönetilmesi vurgulanır." },
+        { id: 249, type: "Restatement", q: "The more frequently learners use target vocabulary in context, the easier it becomes to retrieve.", options: ["Using target words in context more often makes recalling them easier.", "Frequent use of target vocabulary makes retrieval slower over time.", "Retrieving vocabulary is unrelated to how often it is used in context.", "Learners retrieve words easily without ever using them in context."], correct: 0, explanation: "<strong>Restatement: A</strong><br>'The more..., the easier...' orantısı, bağlamda daha sık kullanımın hatırlamayı kolaylaştırdığını gösterir." },
+        { id: 250, type: "Sentence Completion", q: "In order to build lasting reading confidence, _______.", options: ["learners benefit from texts that match their level and interests", "students should only read passages far above their current level", "reading should be limited to weekly test items", "comprehension questions must always be tricky"], correct: 0, explanation: "<strong>Sentence Completion: A</strong><br>Seviyeye ve ilgi alanına uygun metinlerle çalışmak, okuma özgüvenini kalıcı biçimde geliştirir." }
+      ],
+
+      // PAKET 3 (25 Özgün Soru)
+      [
+        { id: 251, type: "Irrelevant Sentence", q: "(I) Pre-reading activities prepare learners for unfamiliar topics and key terms. (II) Discussing a title or visual can activate relevant background knowledge. (III) Coral reefs support diverse marine ecosystems in warm waters. (IV) Previewing headings helps learners anticipate how information is organised. (V) Together, these steps make main ideas easier to follow.", options: ["I", "II", "III", "IV"], correct: 2, explanation: "<strong>Irrelevant Sentence: III</strong><br>Okuma öncesi hazırlık aşamalarını anlatan paragrafta mercan resiflerine geçilmesi anlam bütünlüğünü bozar." },
+        { id: 252, type: "Dialogue", q: "Student: Should I write a long introduction before outlining my essay?\nInstructor: _______\nStudent: Making a brief outline first will keep my paragraphs focused.", options: ["Start with a quick outline so your main points and support stay organised.", "Always write the conclusion before choosing a thesis.", "Outlines are only useful for short text messages.", "Essay structure does not matter if vocabulary is advanced."], correct: 0, explanation: "<strong>Dialogue: A</strong><br>Kompozisyon yazımına kısa bir taslakla (outline) başlamak, ana fikir ve desteklerin düzenli kalmasını sağlar." },
+        { id: 253, type: "Paragraph Completion", q: "Active listening involves more than hearing sounds; it requires paying attention to tone and intent. Speakers often signal contrast, emphasis, or conclusion through stress and discourse markers. _______. Noticing these cues helps learners follow shifts in speaker stance.", options: ["Paying attention to discourse cues clarifies how ideas connect.", "Listeners rarely need to notice shifts in speaker tone.", "Discourse markers only appear in written essays.", "Listening comprehension is completely passive."], correct: 0, explanation: "<strong>Paragraph Completion: A</strong><br>Söylem ipuçlarına (discourse cues) dikkat etmek, konuşmacının fikirleri nasıl bağladığını ve tutum değişimlerini netleştirir." },
+        { id: 254, type: "Restatement", q: "Few classroom routines are as helpful as ending a lesson with a brief recap.", options: ["Ending a class with a short review is among the most useful classroom routines.", "Ending a lesson with a recap is less helpful than skipping the final minutes.", "Classroom routines rarely include reviewing what was learned.", "A recap is only necessary when a lesson goes poorly."], correct: 0, explanation: "<strong>Restatement: A</strong><br>Ders sonundaki kısa özetin en faydalı sınıf rutinlerinden biri olduğu A şıkkında doğru aktarılmıştır." },
+        { id: 255, type: "Sentence Completion", q: "Unless learners check how words fit into collocations, _______.", options: ["they may produce grammatically awkward phrasing even with accurate words", "they will automatically master idiomatic usage", "every synonym will sound natural in every sentence", "collocation dictionaries become obsolete"], correct: 0, explanation: "<strong>Sentence Completion: A</strong><br>Eşdizimlilik (collocation) kontrol edilmediğinde kelimeler doğru olsa bile kulağa yapay gelen ifadeler ortaya çıkabilir." },
+        { id: 256, type: "Irrelevant Sentence", q: "(I) Peer observation allows trainee teachers to see alternative classroom routines in action. (II) Watching a colleague manage transitions can spark practical ideas. (III) Wind turbines generate electricity from moving air currents. (IV) Post-observation discussions work best when focused and constructive. (V) Observing others also encourages reflection on one's own habits.", options: ["I", "II", "III", "IV"], correct: 2, explanation: "<strong>Irrelevant Sentence: III</strong><br>Akran gözlemi ve mesleki gelişimi konu alan paragrafta rüzgâr türbinlerinden söz edilmesi alakasızdır." },
+        { id: 257, type: "Dialogue", q: "Peer: How did you help students who finished the reading task early?\nTeacher: _______\nPeer: Having an extension question ready keeps early finishers engaged smoothly.", options: ["I gave them a short follow-up question to justify their answer with evidence.", "I told them to sit silently until everyone else stopped writing.", "Early finishers never need additional prompts.", "Reading tasks should never have follow-up questions."], correct: 0, explanation: "<strong>Dialogue: A</strong><br>Erken bitiren öğrencilere yanıtlarını kanıtla gerekçelendirecek ek soru vermek, sınıf yönetimini akıcı tutar." },
+        { id: 258, type: "Paragraph Completion", q: "Vocabulary retention improves when learners revisit new words across spaced intervals. Cramming dozens of terms the night before a test often leads to rapid forgetting. _______. Spaced review gives the brain repeated chances to strengthen memory traces.", options: ["Spaced practice is far more durable than last-minute cramming.", "Last-minute cramming is the most effective long-term study method.", "Words only need to be seen once to be remembered permanently.", "Reviewing vocabulary harms reading speed."], correct: 0, explanation: "<strong>Paragraph Completion: A</strong><br>Aralıklı tekrarın (spaced practice) son dakika ezberinden çok daha kalıcı olduğu açıkça ifade edilir." },
+        { id: 259, type: "Restatement", q: "Not until learners revise their first drafts do many structural gaps become obvious.", options: ["Many structural gaps only become clear when learners revise their initial drafts.", "First drafts rarely have structural gaps that need revision.", "Learners spot all structural gaps before writing a single sentence.", "Revising drafts usually creates more structural problems."], correct: 0, explanation: "<strong>Restatement: A</strong><br>'Not until...' yapısı, yapısal eksikliklerin ancak taslak gözden geçirilirken fark edildiğini gösterir." },
+        { id: 260, type: "Sentence Completion", q: "Whenever a task requires learners to compare viewpoints, _______.", options: ["they are encouraged to weigh evidence and articulate reasons", "critical thinking is discouraged in the classroom", "only one opinion is allowed to be mentioned", "discussion becomes unnecessary"], correct: 0, explanation: "<strong>Sentence Completion: A</strong><br>Görüşlerin karşılaştırıldığı görevler, kanıt tartmayı ve gerekçe sunmayı teşvik eder." },
+        { id: 261, type: "Irrelevant Sentence", q: "(I) Clear transition words signal whether a writer is adding, contrasting, or concluding. (II) Phrases such as 'however' and 'consequently' guide the reader's logic. (III) Photosynthesis converts light energy into chemical energy in plants. (IV) Overusing connectors without clear logic can still confuse readers. (V) Effective cohesion depends on meaning as much as linking words.", options: ["I", "II", "III", "IV"], correct: 2, explanation: "<strong>Irrelevant Sentence: III</strong><br>Bağlaçlar ve metin tutarlılığı hakkındaki paragrafta fotosentezden bahsedilmesi konu dışıdır." },
+        { id: 262, type: "Dialogue", q: "Student: I hesitate to speak in English because I worry about making grammar mistakes.\nAdvisor: _______\nStudent: Focusing on getting my message across first feels much less stressful.", options: ["Focus on communicating your meaning first, and treat mistakes as learning clues.", "Never speak unless every sentence is completely error-free.", "Grammar mistakes are permanent once made in class.", "Speaking practice is unnecessary if you know grammar rules."], correct: 0, explanation: "<strong>Dialogue: A</strong><br>Önce anlamı iletmeye odaklanmak ve hataları öğrenme ipucu görmek, konuşma kaygısını azaltan sağlıklı bir yaklaşımdır." },
+        { id: 263, type: "Paragraph Completion", q: "Diagnostic tasks at the start of a unit help teachers gauge prior knowledge. By seeing what students already know—and what misconceptions exist—teachers can plan more relevant lessons. _______. This avoids spending time on material learners have already mastered.", options: ["Early diagnostic checks help tailor instruction to actual needs.", "Diagnostic tasks should only be given at the end of a course.", "Misconceptions never affect how new topics are learned.", "Every unit must start with a graded final exam."], correct: 0, explanation: "<strong>Paragraph Completion: A</strong><br>Başlangıçtaki tanılayıcı kontrollerin öğretimi gerçek ihtiyaçlara göre uyarlamaya yardımcı olduğu vurgulanır." },
+        { id: 264, type: "Restatement", q: "Hardly had the group finished piloting the activity when they spotted ways to refine it.", options: ["Almost immediately after piloting the activity, the group saw how to improve it.", "The group did not notice any possible improvements after the pilot.", "The activity was refined long before any pilot took place.", "Piloting the activity prevented the group from evaluating it."], correct: 0, explanation: "<strong>Restatement: A</strong><br>'Hardly had... when...' yapısı, pilot uygulamadan hemen sonra iyileştirme alanlarının fark edildiğini gösterir." },
+        { id: 265, type: "Sentence Completion", q: "While digital tools make sharing materials fast, _______.", options: ["pedagogical purpose still determines whether a resource helps learning", "sharing files automatically guarantees that students read them", "lesson goals are no longer necessary", "face-to-face interaction loses all value"], correct: 0, explanation: "<strong>Sentence Completion: A</strong><br>Dijital araçların paylaşımı hızlandırmasına karşın öğrenmeye katkıyı pedagojik amacın belirlediği vurgulanır." },
+        { id: 266, type: "Irrelevant Sentence", q: "(I) Paraphrasing requires expressing an idea accurately without copying wording word for word. (II) Changing only one or two words often leaves the original structure intact. (III) Glaciers move slowly down mountain valleys over long periods. (IV) Good paraphrases preserve the exact meaning of the source statement. (V) Practice helps learners build flexible phrasing habits.", options: ["I", "II", "III", "IV"], correct: 2, explanation: "<strong>Irrelevant Sentence: III</strong><br>Yeniden ifade etme (paraphrasing) becerisine odaklanan paragrafta buzulların hareketi konu dışıdır." },
+        { id: 267, type: "Dialogue", q: "Intern: Students didn't respond to my first open question in the discussion.\nMentor: _______\nIntern: Asking them to jot down one quick note first could give them time to formulate an idea.", options: ["Give them thirty seconds to jot down a quick thought before calling for answers.", "Stop asking open questions in future lessons.", "Open questions always fail with every class.", "Students should answer without thinking first."], correct: 0, explanation: "<strong>Dialogue: A</strong><br>Yanıt istemeden önce 30 saniye kısa not alma süresi vermek, düşünceleri toparlamaya yardımcı olur." },
+        { id: 268, type: "Paragraph Completion", q: "Summarizing paragraphs helps learners check whether they have grasped the central point. Rather than repeating every detail, a strong summary captures the main claim in compact form. _______. It also makes later review much quicker before exams.", options: ["Concise summaries distill complex information into manageable takeaways.", "Summaries should be longer than the original text.", "Main ideas are less important than minor examples in a summary.", "Summarizing prevents learners from understanding texts."], correct: 0, explanation: "<strong>Paragraph Completion: A</strong><br>Özlü özetlerin karmaşık bilgileri yönetilebilir çıkarımlara dönüştürmesi, sonraki cümledeki hızlı tekrarla uyumludur." },
+        { id: 269, type: "Restatement", q: "Success in language learning depends less on innate talent than on sustained engagement.", options: ["Sustained engagement matters more for language learning success than innate talent alone.", "Innate talent is the sole factor behind language learning success.", "Sustained engagement cannot compensate for lack of innate talent.", "Language learning success requires very little ongoing effort."], correct: 0, explanation: "<strong>Restatement: A</strong><br>Doğuştan yetenekten ziyade sürekli katılımın/uğraşın başarıda daha belirleyici olduğu A şıkkında ifade edilmiştir." },
+        { id: 270, type: "Sentence Completion", q: "Even when a reading passage includes unfamiliar terms, _______.", options: ["context clues can often help learners infer approximate meaning", "students must stop reading and look up every single word", "the entire passage becomes impossible to understand", "main ideas disappear completely"], correct: 0, explanation: "<strong>Sentence Completion: A</strong><br>Bilinmeyen kelimeler olsa bile bağlam ipuçları (context clues) yaklaşık anlamı çıkarmaya yardımcı olur." },
+        { id: 271, type: "Irrelevant Sentence", q: "(I) Giving clear task instructions prevents confusion during group activities. (II) Breaking steps into a brief numbered sequence helps learners stay on track. (III) Tectonic plates shift gradually along fault lines. (IV) Demonstrating a quick example can clarify expectations even further. (V) Clear instructions save time during the activity itself.", options: ["I", "II", "III", "IV"], correct: 2, explanation: "<strong>Irrelevant Sentence: III</strong><br>Grup etkinliklerinde net yönerge vermeyi anlatan paragrafta fay hatları alakasızdır." },
+        { id: 272, type: "Dialogue", q: "Peer: How can we make vocabulary review more interactive before the quiz?\nPeer: _______\nPeer: That gets everyone actively recalling meanings instead of passively reading notes.", options: ["We can quiz each other with clue sentences and synonyms in pairs.", "We should just read the word list silently once.", "Quizzes do not require any review beforehand.", "Students already know every word without reviewing."], correct: 0, explanation: "<strong>Dialogue: A</strong><br>İpucu cümleleri ve eş anlamlılarla ikili soru-cevap yapmak, aktif hatırlamayı artıran etkileşimli bir yöntemdir." },
+        { id: 273, type: "Paragraph Completion", q: "Clear feedback bridges the gap between a learner's current performance and target standards. When comments explain both what worked and how to improve, students know what steps to take next. _______. Over time, this builds self-regulation in independent study.", options: ["Actionable feedback turns evaluation into a step forward.", "Vague grades alone tell students how to improve.", "Feedback should never highlight what learners did well.", "Students cannot use feedback to guide revision."], correct: 0, explanation: "<strong>Paragraph Completion: A</strong><br>Uygulanabilir geri bildirimin değerlendirmeyi ileriye dönük bir adıma dönüştürmesi paragrafı anlamlı biçimde tamamlar." },
+        { id: 274, type: "Restatement", q: "Few skills benefit as much from regular practice as academic writing.", options: ["Academic writing is among the skills that gain most from consistent practice.", "Academic writing rarely improves even with regular practice.", "Regular practice is less helpful for writing than for other skills.", "Academic writing does not require ongoing practice."], correct: 0, explanation: "<strong>Restatement: A</strong><br>Düzenli pratikten en çok fayda gören becerilerden birinin akademik yazma olduğu A şıkkında verilmiştir." },
+        { id: 275, type: "Sentence Completion", q: "Provided that learners review their mistakes constructively, _______.", options: ["errors can become valuable stepping stones toward accuracy", "mistakes should be treated as permanent failures", "practice becomes unnecessary after a test", "accuracy never improves over time"], correct: 0, explanation: "<strong>Sentence Completion: A</strong><br>Hataların yapıcı biçimde gözden geçirilmesi, doğruluğa giden değerli bir basamağa dönüşmesini sağlar." }
+      ]
+    ];
+
     let isAdmin = false;
     let currentGradeFilter = 'all';
     let currentChatCategory = 'all';
     let activeTabName = 'archive';
     let ydsAnswered = false;
+    let currentYdsTrack = 'vocab';
+    let currentSkillsTypeFilter = 'all';
     let currentYdsMode = 'quiz';
     let pendingConfirmCallback = null;
     let cloudApiUrl = localStorage.getItem('nef_elt_v3_cloud_url') || DEFAULT_CLOUD_API_URL;
@@ -1000,6 +1146,10 @@
     let facultyData = JSON.parse(localStorage.getItem('nef_elt_v3_faculty')) || [...DEFAULT_FACULTY];
     let storedYds = JSON.parse(localStorage.getItem('nef_elt_v3_yds'));
     let ydsQuestionsData = (Array.isArray(storedYds) && storedYds.length >= 10) ? storedYds : [...DEFAULT_YDS_QUESTIONS];
+
+    let storedSkills = JSON.parse(localStorage.getItem('nef_elt_v3_skills'));
+    let ydsSkillsData = (Array.isArray(storedSkills) && storedSkills.length >= 5) ? storedSkills : [...SKILLS_PACKS[0]];
+
     let leaderboardData = JSON.parse(localStorage.getItem('nef_elt_v3_leaderboard')) || [];
     let notesData = JSON.parse(localStorage.getItem('nef_elt_v3_notes')) || [];
     let chatMessagesData = JSON.parse(localStorage.getItem('nef_elt_v3_chat')) || [
@@ -1015,7 +1165,7 @@
       }
     ];
     let announcementsData = JSON.parse(localStorage.getItem('nef_elt_v3_announcements')) || [
-      { id: 1, title: 'NEF ELT Akademik Portal Yayında!', body: 'Öğrenci girişi yaparak onaylı ders notu paylaşabilir, 14 günlük anlık sohbet alanında soru sorabilir ve 50 soruluk YDS Kelime Arenası ile XP kazanabilirsiniz.', date: 'Aralık 2026', posterUrl: '', author: 'NEF ELT Koordinasyon', status: 'approved', publishedAt: Date.now() - 3600000 }
+      { id: 1, title: 'NEF ELT Akademik Portal Yayında!', body: 'Öğrenci girişi yaparak onaylı ders notu paylaşabilir, 14 günlük anlık sohbet alanında soru sorabilir ve YDS Kelime & Skills Arenası ile XP kazanabilirsiniz.', date: 'Aralık 2026', posterUrl: '', author: 'NEF ELT Koordinasyon', status: 'approved', publishedAt: Date.now() - 3600000 }
     ];
     let jobsData = JSON.parse(localStorage.getItem('nef_elt_v3_jobs')) || [
       { id: 1, title: 'İlkokul & Ortaokul İngilizce Özel Ders', location: 'Altıeylül / Balıkesir', desc: 'Haftada 2 gün birebir konuşma ve okul destek dersi verecek 3. veya 4. sınıf ELT öğrencisi aranmaktadır.', link: '', author: 'NEF ELT Koordinasyon', status: 'approved', publishedAt: Date.now() - 3600000 }
@@ -1160,6 +1310,17 @@
 
     let dailyTargetIdx = getDailyQuestionIndex(ydsQuestionsData.length);
     let currentYdsIdx = dailyTargetIdx;
+    let currentSkillsIdx = 0;
+
+    function getFilteredSkillsList() {
+      if (!Array.isArray(ydsSkillsData)) return [];
+      if (currentSkillsTypeFilter === 'all') return ydsSkillsData;
+      return ydsSkillsData.filter(item => item.type === currentSkillsTypeFilter);
+    }
+
+    function getActiveQuestionPool() {
+      return currentYdsTrack === 'skills' ? getFilteredSkillsList() : ydsQuestionsData;
+    }
 
     function showToast(msg) {
       const t = document.getElementById('toast');
@@ -1249,6 +1410,9 @@
           if (Array.isArray(data.ydsQuestions) && data.ydsQuestions.length >= 10) {
             ydsQuestionsData = data.ydsQuestions;
           }
+          if (Array.isArray(data.ydsSkills) && data.ydsSkills.length >= 5) {
+            ydsSkillsData = data.ydsSkills;
+          }
           if (Array.isArray(data.leaderboard)) leaderboardData = data.leaderboard;
           if (Array.isArray(data.notes)) notesData = data.notes;
           if (Array.isArray(data.chatMessages)) {
@@ -1260,6 +1424,7 @@
 
           dailyTargetIdx = getDailyQuestionIndex(ydsQuestionsData.length);
           currentYdsIdx = dailyTargetIdx;
+          currentSkillsIdx = 0;
 
           if (userProfile.isRegistered) {
             const remoteMe = leaderboardData.find(u => u.name.toLowerCase() === userProfile.name.toLowerCase());
@@ -1298,7 +1463,7 @@
 
           saveLocalOnly();
           renderAll();
-          if (currentYdsMode === 'notebook') {
+          if (currentYdsMode === 'notebook' && currentYdsTrack === 'vocab') {
             renderWordNotebook();
           } else {
             renderYdsQuestion();
@@ -1322,6 +1487,7 @@
           body: JSON.stringify({
             faculty: facultyData,
             ydsQuestions: ydsQuestionsData,
+            ydsSkills: ydsSkillsData,
             leaderboard: leaderboardData,
             notes: notesData,
             chatMessages: chatMessagesData,
@@ -1338,6 +1504,7 @@
       localStorage.setItem('nef_elt_v3_user', JSON.stringify(userProfile));
       localStorage.setItem('nef_elt_v3_faculty', JSON.stringify(facultyData));
       localStorage.setItem('nef_elt_v3_yds', JSON.stringify(ydsQuestionsData));
+      localStorage.setItem('nef_elt_v3_skills', JSON.stringify(ydsSkillsData));
       localStorage.setItem('nef_elt_v3_leaderboard', JSON.stringify(leaderboardData));
       localStorage.setItem('nef_elt_v3_notes', JSON.stringify(notesData));
       localStorage.setItem('nef_elt_v3_chat', JSON.stringify(chatMessagesData));
@@ -2317,6 +2484,7 @@
     function updateStudyProgressUI() {
       const stats = userProfile.isRegistered ? dailyStudyStats : createEmptyDailyStats(todayKey);
       const nb = userProfile.isRegistered ? wordNotebook : [];
+      const activePool = getActiveQuestionPool();
 
       const accuracy = stats.solved > 0
         ? Math.round((stats.correct / stats.solved) * 100)
@@ -2324,9 +2492,63 @@
       document.getElementById('dailyStudyStatsText').textContent =
         `Bugün: ${stats.solved} Çözülen • %${accuracy} Doğruluk`;
 
-      const goalPct = Math.min(100, Math.round((stats.solved / Math.max(1, ydsQuestionsData.length)) * 100));
+      const goalPct = Math.min(100, Math.round((stats.solved / Math.max(1, activePool.length)) * 100));
       document.getElementById('dailyStudyProgressBar').style.width = `${goalPct}%`;
       document.getElementById('notebookCountBadge').textContent = nb.length;
+
+      const packBadge = document.getElementById('skillsPackBadge');
+      if (packBadge) {
+        packBadge.textContent = `Havuz: ${ydsSkillsData.length} Skills Soru`;
+      }
+    }
+
+    function setYdsTrack(track) {
+      currentYdsTrack = track;
+      const vocabBtn = document.getElementById('trackBtn-vocab');
+      const skillsBtn = document.getElementById('trackBtn-skills');
+      const skillsFilterBar = document.getElementById('skillsFilterBar');
+      const skillsPackBadge = document.getElementById('skillsPackBadge');
+      const vocabModesRow = document.getElementById('vocabModesRow');
+
+      if (track === 'skills') {
+        skillsBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold navy-gradient text-white shadow-xs transition';
+        vocabBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        skillsFilterBar.classList.remove('hidden');
+        skillsPackBadge.classList.remove('hidden');
+        vocabModesRow.classList.add('hidden');
+        if (currentYdsMode === 'notebook') {
+          currentYdsMode = 'quiz';
+        }
+        document.getElementById('ydsNotebookView').classList.add('hidden');
+        document.getElementById('ydsPracticeCard').classList.remove('hidden');
+        document.getElementById('ydsQuizView').classList.remove('hidden');
+        document.getElementById('ydsFlashcardView').classList.add('hidden');
+        document.getElementById('ydsXpLabel').classList.remove('hidden');
+        currentSkillsIdx = 0;
+      } else {
+        vocabBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold navy-gradient text-white shadow-xs transition';
+        skillsBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        skillsFilterBar.classList.add('hidden');
+        skillsPackBadge.classList.add('hidden');
+        vocabModesRow.classList.remove('hidden');
+        setYdsMode(currentYdsMode);
+        return;
+      }
+
+      renderYdsQuestion();
+    }
+
+    function filterSkillsType(sType) {
+      currentSkillsTypeFilter = sType;
+      document.querySelectorAll('.skills-type-btn').forEach(btn => {
+        if (btn.dataset.stype === sType) {
+          btn.className = 'skills-type-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-white';
+        } else {
+          btn.className = 'skills-type-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+        }
+      });
+      currentSkillsIdx = 0;
+      renderYdsQuestion();
     }
 
     function setYdsMode(mode) {
@@ -2369,6 +2591,13 @@
     function updateBookmarkButtonState(item) {
       const btn = document.getElementById('bookmarkWordBtn');
       if (!btn || !item) return;
+
+      if (currentYdsTrack === 'skills') {
+        btn.classList.add('hidden');
+        return;
+      }
+      btn.classList.remove('hidden');
+
       const targetWord = item.options[item.correct];
       const exists = userProfile.isRegistered && wordNotebook.some(w => w.word.toLowerCase() === targetWord.toLowerCase());
       if (exists) {
@@ -2381,6 +2610,7 @@
     }
 
     function toggleBookmarkCurrentWord() {
+      if (currentYdsTrack === 'skills') return;
       if (!userProfile.isRegistered) {
         showToast('Kelime defterine kaydetmek ve buluta eşitlemek için Öğrenci Girişi yapmalısın.');
         openProfileModal();
@@ -2464,32 +2694,57 @@
       ydsAnswered = false;
       updateStudyProgressUI();
 
-      if (ydsQuestionsData.length === 0) {
-        document.getElementById('ydsQuestionText').textContent = 'Henüz YDS sorusu eklenmemiş.';
+      const isSkills = currentYdsTrack === 'skills';
+      const pool = getActiveQuestionPool();
+      const dailyBadge = document.getElementById('dailyYdsBadge');
+      const skillBadge = document.getElementById('ydsSkillTypeBadge');
+
+      if (!pool || pool.length === 0) {
+        dailyBadge.classList.add('hidden');
+        skillBadge.classList.add('hidden');
+        document.getElementById('ydsQuestionText').textContent = isSkills
+          ? 'Seçili beceri türünde henüz soru bulunmuyor. "Karışık" butonuna basabilir veya yönetici panelinden yeni soru/paket yükleyebilirsin.'
+          : 'Henüz YDS kelimesi eklenmemiş.';
+        document.getElementById('ydsQuestionCounter').textContent = 'Soru (0 / 0)';
         document.getElementById('ydsOptionsContainer').innerHTML = '';
+        document.getElementById('ydsExplanationBox').classList.add('hidden');
         return;
       }
-      if (currentYdsIdx >= ydsQuestionsData.length) currentYdsIdx = 0;
 
-      const item = ydsQuestionsData[currentYdsIdx];
+      if (isSkills) {
+        if (currentSkillsIdx >= pool.length) currentSkillsIdx = 0;
+      } else {
+        if (currentYdsIdx >= pool.length) currentYdsIdx = 0;
+      }
+
+      const activeIdx = isSkills ? currentSkillsIdx : currentYdsIdx;
+      const item = pool[activeIdx];
       updateBookmarkButtonState(item);
 
-      const dailyBadge = document.getElementById('dailyYdsBadge');
-      if (currentYdsIdx === dailyTargetIdx) {
+      if (!isSkills && activeIdx === dailyTargetIdx) {
         dailyBadge.classList.remove('hidden');
       } else {
         dailyBadge.classList.add('hidden');
       }
 
-      document.getElementById('ydsQuestionCounter').textContent = `Soru (${currentYdsIdx + 1} / ${ydsQuestionsData.length})`;
-      document.getElementById('ydsQuestionText').textContent = `"${item.q}"`;
+      if (isSkills) {
+        skillBadge.textContent = item.type || 'Skills';
+        skillBadge.classList.remove('hidden');
+      } else {
+        skillBadge.classList.add('hidden');
+      }
 
-      const targetWord = item.options[item.correct];
-      document.getElementById('flashcardTargetWord').textContent = targetWord;
-      document.getElementById('flashcardContextSentence').textContent = `"${item.q.replace('_______', targetWord)}"`;
-      const backBox = document.getElementById('flashcardBackBox');
-      backBox.classList.add('hidden');
-      backBox.innerHTML = item.explanation;
+      document.getElementById('ydsQuestionCounter').textContent = `Soru (${activeIdx + 1} / ${pool.length})`;
+      document.getElementById('ydsQuestionText').textContent = isSkills ? item.q : `"${item.q}"`;
+
+      if (!isSkills) {
+        const targetWord = item.options[item.correct];
+        document.getElementById('flashcardTargetWord').textContent = targetWord;
+        document.getElementById('flashcardContextSentence').textContent = `"${item.q.replace('_______', targetWord)}"`;
+        const backBox = document.getElementById('flashcardBackBox');
+        backBox.classList.add('hidden');
+        backBox.innerHTML = item.explanation;
+      }
 
       const expBox = document.getElementById('ydsExplanationBox');
       expBox.classList.add('hidden');
@@ -2501,8 +2756,8 @@
 
       item.options.forEach((opt, idx) => {
         const btn = document.createElement('button');
-        btn.className = 'yds-opt-btn w-full text-left px-4 py-3 rounded-xl border border-slate-200 hover:border-blue-800 hover:bg-blue-50/40 text-xs md:text-sm font-semibold text-slate-800 transition flex items-center gap-2.5';
-        btn.innerHTML = `<span class="font-extrabold text-blue-900">${letters[idx]})</span> <span>${opt}</span>`;
+        btn.className = 'yds-opt-btn w-full text-left px-4 py-3 rounded-xl border border-slate-200 hover:border-blue-800 hover:bg-blue-50/40 text-xs md:text-sm font-semibold text-slate-800 transition flex items-start gap-2.5';
+        btn.innerHTML = `<span class="font-extrabold text-blue-900 shrink-0">${letters[idx]})</span> <span>${escapeHtml(opt)}</span>`;
         btn.onclick = () => checkYdsAnswer(idx, btn);
         optsContainer.appendChild(btn);
       });
@@ -2512,7 +2767,12 @@
       if (ydsAnswered) return;
       ydsAnswered = true;
 
-      const item = ydsQuestionsData[currentYdsIdx];
+      const isSkills = currentYdsTrack === 'skills';
+      const pool = getActiveQuestionPool();
+      const activeIdx = isSkills ? currentSkillsIdx : currentYdsIdx;
+      const item = pool[activeIdx];
+      if (!item) return;
+
       const allBtns = document.querySelectorAll('.yds-opt-btn');
       const expBox = document.getElementById('ydsExplanationBox');
 
@@ -2541,7 +2801,7 @@
         clickedBtn.classList.remove('border-slate-200');
         clickedBtn.classList.add('border-red-400', 'bg-red-50', 'text-red-900');
         expBox.className = 'mt-5 p-4 rounded-xl border border-amber-200 bg-amber-50/80 text-slate-800 text-xs leading-relaxed';
-        expBox.innerHTML = `<div class="font-extrabold text-red-700 mb-1">❌ Yanlış Cevap — Soru Çözümü (İstersen ⭐ Defterime Ekle ile kaydedebilirsin):</div>${item.explanation}`;
+        expBox.innerHTML = `<div class="font-extrabold text-red-700 mb-1">❌ Yanlış Cevap — Soru Çözümü${!isSkills ? ' (İstersen ⭐ Defterime Ekle ile kaydedebilirsin)' : ''}:</div>${item.explanation}`;
       }
 
       if (userProfile.isRegistered) {
@@ -2553,24 +2813,41 @@
     }
 
     function nextYdsQuestion() {
-      if (ydsQuestionsData.length === 0) return;
-      currentYdsIdx = (currentYdsIdx + 1) % ydsQuestionsData.length;
+      const isSkills = currentYdsTrack === 'skills';
+      const pool = getActiveQuestionPool();
+      if (!pool || pool.length === 0) return;
+
+      if (isSkills) {
+        currentSkillsIdx = (currentSkillsIdx + 1) % pool.length;
+      } else {
+        currentYdsIdx = (currentYdsIdx + 1) % pool.length;
+      }
       renderYdsQuestion();
     }
 
     function randomYdsQuestion() {
-      if (ydsQuestionsData.length <= 1) return;
-      let nextIdx = currentYdsIdx;
-      while (nextIdx === currentYdsIdx) {
-        nextIdx = Math.floor(Math.random() * ydsQuestionsData.length);
+      const isSkills = currentYdsTrack === 'skills';
+      const pool = getActiveQuestionPool();
+      if (!pool || pool.length <= 1) return;
+
+      const currentIdx = isSkills ? currentSkillsIdx : currentYdsIdx;
+      let nextIdx = currentIdx;
+      while (nextIdx === currentIdx) {
+        nextIdx = Math.floor(Math.random() * pool.length);
       }
-      currentYdsIdx = nextIdx;
+
+      if (isSkills) {
+        currentSkillsIdx = nextIdx;
+      } else {
+        currentYdsIdx = nextIdx;
+      }
       renderYdsQuestion();
     }
 
     function openBulkYdsModal() {
       document.getElementById('bulkYdsJsonInput').value = '';
       document.getElementById('bulkYdsCopyrightCheck').checked = false;
+      document.getElementById('bulkTargetTrackSelect').value = currentYdsTrack === 'skills' ? 'skills' : 'vocab';
       document.getElementById('bulkYdsModal').classList.remove('hidden');
     }
 
@@ -2579,9 +2856,31 @@
       dailyTargetIdx = getDailyQuestionIndex(ydsQuestionsData.length);
       currentYdsIdx = 0;
       saveAllState();
-      renderYdsQuestion();
+      if (currentYdsTrack === 'vocab') renderYdsQuestion();
       closeModal('bulkYdsModal');
-      showToast('📚 50 soruluk özgün YDS paketi buluta yüklendi!');
+      showToast('📚 50 soruluk özgün kelime paketi buluta yüklendi!');
+    }
+
+    function loadSkillsPack(packIndex) {
+      const chosen = SKILLS_PACKS[packIndex] || SKILLS_PACKS[0];
+      ydsSkillsData = chosen.map((qItem, idx) => ({
+        ...qItem,
+        id: Date.now() + idx
+      }));
+      currentSkillsTypeFilter = 'all';
+      currentSkillsIdx = 0;
+      document.querySelectorAll('.skills-type-btn').forEach(btn => {
+        if (btn.dataset.stype === 'all') {
+          btn.className = 'skills-type-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-white';
+        } else {
+          btn.className = 'skills-type-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+        }
+      });
+      saveAllState();
+      updateStudyProgressUI();
+      if (currentYdsTrack === 'skills') renderYdsQuestion();
+      closeModal('bulkYdsModal');
+      showToast(`🧩 Skills Paket ${packIndex + 1} (25 özgün soru) buluta yüklendi!`);
     }
 
     function importBulkYds(mode) {
@@ -2591,6 +2890,7 @@
         return;
       }
 
+      const targetTrack = document.getElementById('bulkTargetTrackSelect').value;
       const raw = document.getElementById('bulkYdsJsonInput').value.trim();
       if (!raw) {
         showToast('Lütfen JSON formatında soru listesini yapıştırın.');
@@ -2604,6 +2904,7 @@
         }
         const normalized = parsed.map((item, idx) => ({
           id: item.id || Date.now() + idx,
+          type: item.type || 'Irrelevant Sentence',
           q: item.q,
           options: item.options,
           correct: Number(item.correct) || 0,
@@ -2615,24 +2916,40 @@
           return;
         }
 
-        if (mode === 'replace') {
-          ydsQuestionsData = normalized;
+        if (targetTrack === 'skills') {
+          if (mode === 'replace') {
+            ydsSkillsData = normalized;
+          } else {
+            ydsSkillsData = [...ydsSkillsData, ...normalized];
+          }
+          currentSkillsIdx = 0;
         } else {
-          ydsQuestionsData = [...ydsQuestionsData, ...normalized];
+          if (mode === 'replace') {
+            ydsQuestionsData = normalized;
+          } else {
+            ydsQuestionsData = [...ydsQuestionsData, ...normalized];
+          }
+          dailyTargetIdx = getDailyQuestionIndex(ydsQuestionsData.length);
+          currentYdsIdx = 0;
         }
 
-        dailyTargetIdx = getDailyQuestionIndex(ydsQuestionsData.length);
-        currentYdsIdx = 0;
         saveAllState();
+        updateStudyProgressUI();
         renderYdsQuestion();
         closeModal('bulkYdsModal');
-        showToast(`✅ ${normalized.length} özgün soru başarıyla ${mode === 'replace' ? 'güncellendi' : 'eklendi'}!`);
+        showToast(`✅ ${normalized.length} özgün soru (${targetTrack === 'skills' ? 'Skills' : 'Kelime'}) başarıyla ${mode === 'replace' ? 'güncellendi' : 'eklendi'}!`);
       } catch (e) {
         showToast('JSON formatı okunamadı. Lütfen sözdizimini kontrol edin.');
       }
     }
 
     function openYdsModal() {
+      const skillWrapper = document.getElementById('singleSkillTypeWrapper');
+      if (currentYdsTrack === 'skills') {
+        skillWrapper.classList.remove('hidden');
+      } else {
+        skillWrapper.classList.add('hidden');
+      }
       document.getElementById('ydsNewQuestionInput').value = '';
       document.getElementById('ydsOptA').value = '';
       document.getElementById('ydsOptB').value = '';
@@ -2650,6 +2967,8 @@
         return;
       }
 
+      const isSkills = currentYdsTrack === 'skills';
+      const sType = document.getElementById('ydsSkillTypeSelect').value;
       const q = document.getElementById('ydsNewQuestionInput').value.trim();
       const optA = document.getElementById('ydsOptA').value.trim();
       const optB = document.getElementById('ydsOptB').value.trim();
@@ -2663,33 +2982,53 @@
         return;
       }
 
-      ydsQuestionsData.push({
+      const newObj = {
         id: Date.now(),
+        type: sType,
         q,
         options: [optA, optB, optC, optD],
         correct,
         explanation
-      });
+      };
 
-      currentYdsIdx = ydsQuestionsData.length - 1;
+      if (isSkills) {
+        ydsSkillsData.push(newObj);
+        currentSkillsTypeFilter = 'all';
+        currentSkillsIdx = ydsSkillsData.length - 1;
+      } else {
+        ydsQuestionsData.push(newObj);
+        currentYdsIdx = ydsQuestionsData.length - 1;
+      }
+
       saveAllState();
+      updateStudyProgressUI();
       renderYdsQuestion();
       closeModal('ydsModal');
-      showToast('Yeni özgün YDS sorusu havuza ve buluta eklendi!');
+      showToast(`Yeni özgün ${isSkills ? 'Skills' : 'Kelime'} sorusu havuza ve buluta eklendi!`);
     }
 
     function confirmDeleteCurrentYdsQuestion() {
-      if (ydsQuestionsData.length <= 1) {
+      const isSkills = currentYdsTrack === 'skills';
+      const pool = getActiveQuestionPool();
+      if (!pool || pool.length <= 1) {
         showToast('Sistemde en az 1 soru kalmalıdır.');
         return;
       }
-      askConfirmation('Ekrandaki bu YDS sorusunu havuzdan kalıcı olarak silmek istediğinize emin misiniz?', () => {
-        ydsQuestionsData.splice(currentYdsIdx, 1);
-        dailyTargetIdx = getDailyQuestionIndex(ydsQuestionsData.length);
-        currentYdsIdx = 0;
+
+      askConfirmation('Ekrandaki bu soruyu havuzdan kalıcı olarak silmek istediğinize emin misiniz?', () => {
+        if (isSkills) {
+          const activeItem = pool[currentSkillsIdx];
+          ydsSkillsData = ydsSkillsData.filter(item => item.id !== activeItem.id);
+          currentSkillsIdx = 0;
+        } else {
+          ydsQuestionsData.splice(currentYdsIdx, 1);
+          dailyTargetIdx = getDailyQuestionIndex(ydsQuestionsData.length);
+          currentYdsIdx = 0;
+        }
         saveAllState();
+        updateStudyProgressUI();
         renderYdsQuestion();
-        showToast('YDS sorusu silindi.');
+        showToast('Soru silindi.');
       });
     }
 
@@ -2941,7 +3280,7 @@
       saveAllState();
       updateProfileUI();
       renderAll();
-      if (currentYdsMode === 'notebook') {
+      if (currentYdsMode === 'notebook' && currentYdsTrack === 'vocab') {
         renderWordNotebook();
       } else {
         renderYdsQuestion();
@@ -2957,7 +3296,7 @@
       saveLocalOnly();
       updateProfileUI();
       renderAll();
-      if (currentYdsMode === 'notebook') {
+      if (currentYdsMode === 'notebook' && currentYdsTrack === 'vocab') {
         renderWordNotebook();
       } else {
         renderYdsQuestion();
