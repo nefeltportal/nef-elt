@@ -967,11 +967,12 @@
 
     function formatDisplayFacultyName(name) {
       return String(name || '')
-        .replace(/\bDoç\.\s*Dr\./g, 'Assoc. Prof. Dr.')
-        .replace(/\bDr\.\s*Öğr\.\s*Üyesi/g, 'Asst. Prof. Dr.')
-        .replace(/\bÖğr\.\s*Gör\.\s*Dr\./g, 'Lecturer Dr.')
-        .replace(/\bÖğr\.\s*Gör\./g, 'Lecturer')
-        .replace(/\bArş\.\s*Gör\./g, 'Res. Asst.');
+        .replace(/(^|\s)Doç\.\s*Dr\./gi, '$1Assoc. Prof. Dr.')
+        .replace(/(^|\s)Dr\.\s*Öğr\.\s*Üyesi/gi, '$1Asst. Prof. Dr.')
+        .replace(/(^|\s)Öğr\.\s*Gör\.\s*Dr\./gi, '$1Lecturer Dr.')
+        .replace(/(^|\s)Öğr\.\s*Gör\./gi, '$1Lecturer')
+        .replace(/(^|\s)Arş\.\s*Gör\.\s*Dr\./gi, '$1Res. Asst. Dr.')
+        .replace(/(^|\s)Arş\.\s*Gör\./gi, '$1Res. Asst.');
     }
 
     function formatDisplayDate(d) {
@@ -986,15 +987,15 @@
     }
 
     const DEFAULT_FACULTY = [
-      { id: 'mb', name: 'Prof. Dr. Mehmet Baştürk', initials: 'MB' },
-      { id: 'si', name: 'Prof. Dr. Sevim İnal', initials: 'Sİ' },
-      { id: 'dt', name: 'Assoc. Prof. Dr. Dilek Tüfekçi Can', initials: 'DT' },
-      { id: 'dk', name: 'Assoc. Prof. Dr. Derya Kırıcı', initials: 'DK' },
-      { id: 'aa', name: 'Asst. Prof. Dr. Ahmet Acar', initials: 'AA' },
-      { id: 'ck', name: 'Asst. Prof. Dr. Ceylan Yangın Ersanlı', initials: 'CY' },
-      { id: 'fa', name: 'Asst. Prof. Dr. Fatma Kimsesiz', initials: 'FK' },
-      { id: 'sc', name: 'Lecturer Dr. Seda Çelik', initials: 'SÇ' },
-      { id: 'ay', name: 'Res. Asst. Ayşe Yılmaz', initials: 'AY' }
+      { id: 'tb', name: 'Asst. Prof. Dr. TUTKU BAŞÖZ', initials: 'TB' },
+      { id: 'sg', name: 'Asst. Prof. Dr. SERHAT GÜZEL', initials: 'SG' },
+      { id: 'ms', name: 'Asst. Prof. Dr. MEHMET SARAÇ', initials: 'MS' },
+      { id: 'hk', name: 'Asst. Prof. Dr. HALİL KÜÇÜKLER', initials: 'HK' },
+      { id: 'vs', name: 'Lecturer VAHİT SAPAR', initials: 'VS' },
+      { id: 'od', name: 'Res. Asst. ÖZLEM DEMİR', initials: 'ÖD' },
+      { id: 'mb', name: 'Prof. Dr. MEHMET BAŞTÜRK', initials: 'MB' },
+      { id: 'si', name: 'Prof. Dr. SEVİM İNAL', initials: 'Sİ' },
+      { id: 'dc', name: 'Assoc. Prof. Dr. DİLEK TÜFEKÇİ CAN', initials: 'DC' }
     ];
 
     const DEFAULT_YDS_QUESTIONS = [
