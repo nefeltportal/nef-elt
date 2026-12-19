@@ -76,7 +76,7 @@
         <div class="flex flex-col gap-1.5 flex-1 min-w-[240px]">
           <div id="userActiveBadgesRow" class="flex items-center gap-1.5 flex-wrap"></div>
           <div id="guestHintBox" class="text-xs text-slate-500 bg-white px-3 py-1.5 rounded-xl border border-slate-200">
-            Sign in via <strong>Student Sign In</strong> (top right) to appear on the Leaderboard and vote on notes.
+            Sign in via <strong>Student Sign In</strong> (top right) to appear on the Leaderboard, save progress, and post in Chat, Notes, and Submissions.
           </div>
         </div>
       </div>
@@ -1195,6 +1195,40 @@
       return { notebook, dailyStudyStats: stats };
     }
 
+    function loadGuestDailyStats() {
+      try {
+        const raw = JSON.parse(localStorage.getItem('nef_elt_v3_guest_daily_stats'));
+        if (raw && raw.date === todayKey) {
+          return {
+            date: todayKey,
+            solved: Number(raw.solved) || 0,
+            correct: Number(raw.correct) || 0
+          };
+        }
+      } catch (e) {}
+      return createEmptyDailyStats(todayKey);
+    }
+
+    function saveGuestDailyStats(stats) {
+      const safe = (stats && stats.date === todayKey)
+        ? {
+            date: todayKey,
+            solved: Number(stats.solved) || 0,
+            correct: Number(stats.correct) || 0
+          }
+        : createEmptyDailyStats(todayKey);
+      localStorage.setItem('nef_elt_v3_guest_daily_stats', JSON.stringify(safe));
+    }
+
+    function requireStudentSignIn(message) {
+      if (!userProfile.isRegistered) {
+        showToast(message || 'Please sign in via Student Sign In (top right) first.');
+        openProfileModal();
+        return false;
+      }
+      return true;
+    }
+
     let userProfile = JSON.parse(localStorage.getItem('nef_elt_v3_user')) || createGuestProfile();
     if (!userProfile.isRegistered) {
       userProfile = createGuestProfile();
@@ -1208,7 +1242,7 @@
 
     let recentVoteLog = JSON.parse(localStorage.getItem('nef_elt_v3_vote_log')) || [];
     let wordNotebook = userProfile.isRegistered ? [...userProfile.notebook] : [];
-    let dailyStudyStats = userProfile.isRegistered ? { ...userProfile.dailyStudyStats } : createEmptyDailyStats(todayKey);
+    let dailyStudyStats = userProfile.isRegistered ? { ...userProfile.dailyStudyStats } : loadGuestDailyStats();
 
     let facultyData = JSON.parse(localStorage.getItem('nef_elt_v3_faculty')) || [...DEFAULT_FACULTY];
     let storedYds = JSON.parse(localStorage.getItem('nef_elt_v3_yds'));
@@ -1452,7 +1486,7 @@
     function syncActiveUserStudyState() {
       if (!userProfile.isRegistered) {
         wordNotebook = [];
-        dailyStudyStats = createEmptyDailyStats(todayKey);
+        dailyStudyStats = loadGuestDailyStats();
         return;
       }
       const norm = normalizeUserStudyData(userProfile);
@@ -1647,7 +1681,7 @@
         document.getElementById('logoutStudentBtn').classList.remove('hidden');
       } else {
         document.getElementById('profileActionText').textContent = 'Student Sign In';
-        document.getElementById('guestHintBox').innerHTML = `Sign in via <strong>Student Sign In</strong> (top right) to appear on the Leaderboard and save your progress to the cloud.`;
+        document.getElementById('guestHintBox').innerHTML = `Sign in via <strong>Student Sign In</strong> (top right) to appear on the Leaderboard, save progress, and post in Chat, Notes, and Submissions.`;
         document.getElementById('logoutStudentBtn').classList.add('hidden');
       }
     }
@@ -2161,6 +2195,7 @@
     }
 
     function postChatMessage() {
+      if (!requireStudentSignIn('Please sign in via Student Sign In (top right) to post in Chat & Q&A.')) return;
       const cat = document.getElementById('chatCategorySelect').value;
       const topic = document.getElementById('chatTopicTitleInput').value.trim();
       const text = document.getElementById('chatMessageInput').value.trim();
@@ -2199,6 +2234,7 @@
     }
 
     function postChatReply(msgId) {
+      if (!requireStudentSignIn('Please sign in via Student Sign In (top right) to reply in Chat & Q&A.')) return;
       const input = document.getElementById(`chat-reply-input-${msgId}`);
       if (!input) return;
       const text = input.value.trim();
@@ -2377,6 +2413,7 @@
     }
 
     function addNoteComment(noteId) {
+      if (!requireStudentSignIn('Please sign in via Student Sign In (top right) to comment on course notes.')) return;
       const input = document.getElementById(`comment-input-${noteId}`);
       if (!input) return;
       const text = input.value.trim();
@@ -2549,7 +2586,13 @@
     }
 
     function updateStudyProgressUI() {
-      const stats = userProfile.isRegistered ? dailyStudyStats : createEmptyDailyStats(todayKey);
+      if (dailyStudyStats.date !== todayKey) {
+        dailyStudyStats = createEmptyDailyStats(todayKey);
+        if (!userProfile.isRegistered) {
+          saveGuestDailyStats(dailyStudyStats);
+        }
+      }
+      const stats = dailyStudyStats;
       const nb = userProfile.isRegistered ? wordNotebook : [];
       const activePool = getActiveQuestionPool();
 
@@ -2874,6 +2917,7 @@
       if (userProfile.isRegistered) {
         saveAllState();
       } else {
+        saveGuestDailyStats(dailyStudyStats);
         saveLocalOnly();
       }
       updateStudyProgressUI();
@@ -3155,7 +3199,7 @@
         if (target && userProfile.isRegistered && target.name.toLowerCase() === userProfile.name.toLowerCase()) {
           userProfile = createGuestProfile();
           wordNotebook = [];
-          dailyStudyStats = createEmptyDailyStats(todayKey);
+          dailyStudyStats = loadGuestDailyStats();
           updateProfileUI();
         }
         saveAllState();
@@ -3359,7 +3403,7 @@
     function logoutStudent() {
       userProfile = createGuestProfile();
       wordNotebook = [];
-      dailyStudyStats = createEmptyDailyStats(todayKey);
+      dailyStudyStats = loadGuestDailyStats();
       saveLocalOnly();
       updateProfileUI();
       renderAll();
@@ -3416,6 +3460,7 @@
     }
 
     function openNoteModal() {
+      if (!requireStudentSignIn('Please sign in via Student Sign In (top right) to submit a course note.')) return;
       const sel = document.getElementById('noteFacultySelect');
       sel.innerHTML = facultyData.map(f => `<option value="${f.id}">${escapeHtml(formatDisplayFacultyName(f.name))}</option>`).join('');
 
@@ -3433,6 +3478,7 @@
     }
 
     function addNewNote() {
+      if (!requireStudentSignIn('Please sign in via Student Sign In (top right) to submit a course note.')) return;
       const facultyId = document.getElementById('noteFacultySelect').value;
       const grade = document.getElementById('noteGradeSelect').value;
       const course = document.getElementById('noteCourseInput').value.trim();
@@ -3528,6 +3574,7 @@
     }
 
     function openAnnouncementModal() {
+      if (!isAdmin && !requireStudentSignIn('Please sign in via Student Sign In (top right) to suggest an announcement or event.')) return;
       document.getElementById('annModalTitle').textContent = isAdmin ? '📢 Post New Announcement / Event' : '📢 Suggest Announcement / Event';
       document.getElementById('annModalSubtitle').textContent = isAdmin
         ? 'As Admin, this announcement goes live immediately with a notification dot for all users.'
@@ -3537,6 +3584,7 @@
     }
 
     function addAnnouncement() {
+      if (!isAdmin && !requireStudentSignIn('Please sign in via Student Sign In (top right) to suggest an announcement or event.')) return;
       const title = document.getElementById('annTitleInput').value.trim();
       const customDate = document.getElementById('annDateInput').value.trim();
       const posterUrl = document.getElementById('annPosterInput').value.trim();
@@ -3594,6 +3642,7 @@
     }
 
     function openJobModal() {
+      if (!isAdmin && !requireStudentSignIn('Please sign in via Student Sign In (top right) to suggest a tutoring or job listing.')) return;
       document.getElementById('jobModalTitle').textContent = isAdmin ? '💼 Post New Tutoring / Job Listing' : '💼 Suggest Tutoring / Job Listing';
       document.getElementById('jobModalSubtitle').textContent = isAdmin
         ? 'As Admin, this listing goes live immediately with a red notification dot for all users.'
@@ -3603,6 +3652,7 @@
     }
 
     function addJob() {
+      if (!isAdmin && !requireStudentSignIn('Please sign in via Student Sign In (top right) to suggest a tutoring or job listing.')) return;
       const title = document.getElementById('jobTitleInput').value.trim();
       const location = document.getElementById('jobLocationInput').value.trim() || 'Balıkesir';
       const link = document.getElementById('jobLinkInput').value.trim();
