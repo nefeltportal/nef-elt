@@ -267,6 +267,9 @@ function sanitizeLeaderboardForPublic(lb, includeNotebookForUserId = null) {
     };
     if (isSelf) {
       copy.notebook = Array.isArray(u.notebook) ? u.notebook : [];
+      copy.savedNoteIds = Array.isArray(u.savedNoteIds) ? u.savedNoteIds : [];
+      copy.wrongQuestions = Array.isArray(u.wrongQuestions) ? u.wrongQuestions : [];
+      copy.skillStats = u.skillStats && typeof u.skillStats === "object" ? u.skillStats : {};
       copy.dailyStudyStats = u.dailyStudyStats || null;
     }
     return copy;
@@ -329,7 +332,8 @@ function mergeStudentOwnLeaderboard(existing, incoming, studentUser, voteAwards)
       id: prev?.id || myIncoming.id || Date.now(),
       userId: studentUser.id,
       name: studentUser.name,
-      grade: myIncoming.grade || prev?.grade || studentUser.grade,
+      // Keep academic year authoritative from /api/auth/update-grade & admin override
+      grade: prev?.grade || studentUser.grade,
       xp: Math.max(Number(prev?.xp) || 0, Number(myIncoming.xp) || 0),
       // notesCount is authoritative from server/admin approval
       notesCount: Number(prev?.notesCount) || 0,
@@ -342,8 +346,24 @@ function mergeStudentOwnLeaderboard(existing, incoming, studentUser, voteAwards)
       checkedInDays: mergedDays,
       streak: mergedDays.length,
       lastCheckInDate: myIncoming.lastCheckInDate || prev?.lastCheckInDate || "",
-      // Authoritatively accept the authenticated student's OWN notebook so deletions permanently persist!
+      // Authoritatively accept the authenticated student's OWN notebook/savedNotes/mistakes so deletions permanently persist!
       notebook: Array.isArray(myIncoming.notebook) ? myIncoming.notebook : Array.isArray(prev?.notebook) ? prev.notebook : [],
+      savedNoteIds: Array.isArray(myIncoming.savedNoteIds)
+        ? myIncoming.savedNoteIds.slice(0, 200)
+        : Array.isArray(prev?.savedNoteIds)
+        ? prev.savedNoteIds
+        : [],
+      wrongQuestions: Array.isArray(myIncoming.wrongQuestions)
+        ? myIncoming.wrongQuestions.slice(0, 100)
+        : Array.isArray(prev?.wrongQuestions)
+        ? prev.wrongQuestions
+        : [],
+      skillStats:
+        myIncoming.skillStats && typeof myIncoming.skillStats === "object"
+          ? myIncoming.skillStats
+          : prev?.skillStats && typeof prev.skillStats === "object"
+          ? prev.skillStats
+          : {},
       dailyStudyStats: myIncoming.dailyStudyStats || prev?.dailyStudyStats || null,
     };
 

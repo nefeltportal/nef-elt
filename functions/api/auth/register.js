@@ -50,7 +50,7 @@ export async function onRequestPost({ request, env }) {
       .run();
 
     const userId = insertRes.meta?.last_row_id;
-    const user = { id: userId, email, name, grade };
+    const user = { id: userId, email, name, grade, gradeChangesUsed: 0, remainingGradeChanges: 5 };
 
     // Initialize a fresh linked leaderboard row without hijacking any legacy unlinked account
     const row = await env.DB.prepare("SELECT data_json FROM portal_state WHERE key = 'leaderboard'").first();
@@ -79,6 +79,9 @@ export async function onRequestPost({ request, env }) {
         checkedInDays: [],
         lastCheckInDate: "",
         notebook: [],
+        savedNoteIds: [],
+        wrongQuestions: [],
+        skillStats: {},
         dailyStudyStats: { date: new Date(now).toDateString(), solved: 0, correct: 0 },
       });
       await env.DB.prepare(

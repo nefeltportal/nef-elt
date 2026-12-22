@@ -6,11 +6,25 @@ export async function onRequestGet({ request, env }) {
     return jsonResponse({ ok: false }, 401);
   }
   try {
-    const row = await env.DB.prepare("SELECT id, email, name, grade FROM users WHERE id = ?")
+    const row = await env.DB.prepare("SELECT id, email, name, grade, grade_changes_used FROM users WHERE id = ?")
       .bind(auth.user.id)
       .first();
     if (!row) return jsonResponse({ ok: false }, 401);
-    return jsonResponse({ ok: true, user: row }, 200);
+    const used = Number(row.grade_changes_used) || 0;
+    return jsonResponse(
+      {
+        ok: true,
+        user: {
+          id: row.id,
+          email: row.email,
+          name: row.name,
+          grade: row.grade,
+          gradeChangesUsed: used,
+          remainingGradeChanges: Math.max(0, 5 - used),
+        },
+      },
+      200
+    );
   } catch {
     return jsonResponse({ ok: false }, 500);
   }

@@ -1,0 +1,24 @@
+{
+  "name": "NEF ELT Academic Portal",
+  "short_name": "NEF ELT",
+  "description": "Balıkesir University Necatibey Faculty of Education — ELT Academic Sharing & Gamification Portal",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0D1F3C",
+  "theme_color": "#0D1F3C",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

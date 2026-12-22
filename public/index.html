@@ -7,6 +7,11 @@
   <meta name="description" content="Balıkesir University Necatibey Faculty of Education — NEF ELT Academic Sharing & Gamification Portal. Course archive, weekly YDS Vocab & Skills practice, peer Q&A, leaderboard, announcements, and career board." />
   <meta name="theme-color" content="#0D1F3C" />
   <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <script>(function(){try{if(localStorage.getItem("nef_elt_theme")==="dark")document.documentElement.classList.add("dark");}catch(e){}})();</script>
 
   <!-- Open Graph / WhatsApp & Social Preview -->
   <meta property="og:title" content="NEF ELT | Academic Portal" />
@@ -58,6 +63,55 @@
     .drawer-panel.drawer-open { transform: translateX(0); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Collegiate Dark Mode */
+    html.dark body { background-color: #0B1220; color: #E2E8F0; }
+    html.dark header { background-color: rgba(13, 22, 38, 0.95) !important; border-color: #1E2D45 !important; }
+    html.dark footer { background-color: #0D1626 !important; border-color: #1E2D45 !important; }
+    html.dark aside#navDrawer { background-color: #0F1A2C !important; border-color: #1E2D45 !important; }
+    html.dark .bg-white { background-color: #111C2E !important; }
+    html.dark .bg-white\/95 { background-color: rgba(17, 28, 46, 0.95) !important; }
+    html.dark .bg-slate-50, html.dark .bg-slate-50\/80 { background-color: #162238 !important; }
+    html.dark .bg-slate-100 { background-color: #1B2942 !important; }
+    html.dark .bg-slate-200 { background-color: #24344D !important; }
+    html.dark .bg-blue-50, html.dark .bg-blue-50\/80, html.dark .bg-blue-50\/40 { background-color: #142644 !important; }
+    html.dark .bg-emerald-50, html.dark .bg-emerald-50\/80 { background-color: #0E2922 !important; }
+    html.dark .bg-amber-50, html.dark .bg-amber-50\/70, html.dark .bg-amber-50\/80, html.dark .bg-amber-50\/40, html.dark .bg-amber-50\/30 { background-color: #2B2112 !important; }
+    html.dark .bg-red-50 { background-color: #2F151A !important; }
+    html.dark .bg-indigo-50 { background-color: #182544 !important; }
+    html.dark .bg-rose-50 { background-color: #2D1821 !important; }
+    html.dark .bg-purple-50 { background-color: #1F263B !important; }
+    html.dark .bg-teal-50 { background-color: #102A2B !important; }
+    html.dark .bg-sky-50 { background-color: #11263B !important; }
+    html.dark .border-slate-200, html.dark .border-slate-200\/80, html.dark .border-slate-200\/70, html.dark .border-slate-100 { border-color: #24344D !important; }
+    html.dark .border-slate-300 { border-color: #334766 !important; }
+    html.dark .border-blue-200, html.dark .border-blue-100 { border-color: #25467A !important; }
+    html.dark .border-amber-200, html.dark .border-amber-300 { border-color: #704E17 !important; }
+    html.dark .border-emerald-200, html.dark .border-emerald-100 { border-color: #1D5E4C !important; }
+    html.dark .border-red-200 { border-color: #7A2B36 !important; }
+    html.dark .text-slate-900, html.dark .text-slate-800 { color: #F1F5F9 !important; }
+    html.dark .text-slate-700, html.dark .text-slate-600 { color: #CBD5E1 !important; }
+    html.dark .text-slate-500, html.dark .text-slate-400 { color: #94A3B8 !important; }
+    html.dark .text-blue-950, html.dark .text-blue-900, html.dark .text-blue-800 { color: #93C5FD !important; }
+    html.dark .text-emerald-950, html.dark .text-emerald-900, html.dark .text-emerald-800, html.dark .text-emerald-700 { color: #6EE7B7 !important; }
+    html.dark .text-amber-950, html.dark .text-amber-900, html.dark .text-amber-800, html.dark .text-amber-700 { color: #FCD34D !important; }
+    html.dark .text-red-700, html.dark .text-red-600 { color: #FCA5A5 !important; }
+    html.dark .text-indigo-800 { color: #A5B4FC !important; }
+    html.dark .text-rose-800 { color: #FDA4AF !important; }
+    html.dark .text-purple-950, html.dark .text-purple-900, html.dark .text-purple-800 { color: #CBD5E1 !important; }
+    html.dark input, html.dark select, html.dark textarea {
+      background-color: #162238 !important;
+      color: #F1F5F9 !important;
+      border-color: #334766 !important;
+    }
+    html.dark input::placeholder, html.dark textarea::placeholder { color: #64748B !important; }
+    html.dark .hover\:bg-slate-50:hover, html.dark .hover\:bg-slate-100:hover, html.dark .hover\:bg-slate-200:hover { background-color: #20314D !important; }
+    html.dark .hero-gradient .bg-white { background-color: #F8FAFC !important; color: #0F172A !important; }
+    html.dark .hero-gradient .text-blue-950 { color: #0F2347 !important; }
+    html.dark #navDrawer .border-t { border-color: #1E2D45 !important; }
+    html.dark #navDrawer .bg-slate-50 { background-color: #0B1220 !important; }
+    html.dark .navy-gradient, html.dark .gold-badge, html.dark .bg-emerald-600, html.dark .bg-emerald-700, html.dark .bg-amber-600, html.dark .bg-indigo-700, html.dark .bg-red-600, html.dark .bg-red-700, html.dark .bg-blue-900, html.dark .bg-slate-800 { color: #FFFFFF !important; }
+    html.dark #adminBanner .bg-white { background-color: #FFFFFF !important; color: #92400E !important; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -117,6 +171,12 @@
         <button type="button" onclick="closeNavDrawer(); openContactModal();" class="w-full px-3.5 py-2 rounded-xl text-xs font-semibold text-left text-slate-600 hover:bg-slate-100 flex items-center gap-2.5 transition">
           <span>✉️</span> <span>Contact & Support</span>
         </button>
+        <button type="button" onclick="toggleTheme()" class="w-full px-3.5 py-2 rounded-xl text-xs font-semibold text-left text-slate-600 hover:bg-slate-100 flex items-center gap-2.5 transition">
+          <span id="drawerThemeIcon">🌙</span> <span id="drawerThemeText">Dark Mode</span>
+        </button>
+        <button type="button" id="installAppBtn" onclick="triggerPwaInstall()" class="hidden w-full px-3.5 py-2 rounded-xl text-xs font-bold text-left bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 flex items-center gap-2.5 transition">
+          <span>📲</span> <span>Install App (Add to Home)</span>
+        </button>
         <button type="button" onclick="closeNavDrawer(); openProfileModal();" class="w-full px-3.5 py-2 rounded-xl text-xs font-semibold text-left text-slate-600 hover:bg-slate-100 flex items-center gap-2.5 transition">
           <span>👤</span> <span>Student Account</span>
         </button>
@@ -165,6 +225,9 @@
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button type="button" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Toggle dark mode" title="Toggle Dark / Light Mode" class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 flex items-center justify-center text-sm transition shrink-0">
+          <span id="themeToggleIcon">🌙</span>
+        </button>
         <button onclick="openTutorialModal()" class="hidden md:inline-flex px-3 py-1.5 rounded-lg text-xs font-bold border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-900 items-center gap-1.5 transition">
           <span>📖</span> <span>How It Works</span>
         </button>
@@ -191,6 +254,9 @@
           </button>
           <button onclick="openAdminUsersModal()" class="px-2.5 py-1 rounded-lg bg-indigo-700 text-white text-[11px] font-bold hover:opacity-95">
             👥 Users & Passwords
+          </button>
+          <button onclick="openEventPhotosModal()" class="px-2.5 py-1 rounded-lg bg-sky-700 text-white text-[11px] font-bold hover:opacity-95">
+            📸 Event Photos
           </button>
           <button onclick="openResetLeaderboardModal()" class="px-2.5 py-1 rounded-lg bg-red-700 text-white text-[11px] font-bold hover:opacity-95">
             🔄 Reset Leaderboard
@@ -312,6 +378,20 @@
             Sign in via <strong>Student Sign In</strong> (top right) to appear on the Leaderboard, save progress, and unlock notes, chat, and submissions.
           </div>
         </div>
+      </div>
+
+      <!-- Department Event Highlights Photo Strip -->
+      <div id="homeEventGallerySection" class="hidden space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">📸 Department Moments & Events</h3>
+            <p class="text-xs text-slate-500">Highlights from NEF ELT seminars, workshops, and community gatherings.</p>
+          </div>
+          <button type="button" id="homeManagePhotosBtn" onclick="openEventPhotosModal()" class="hidden px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold transition">
+            + Upload / Manage Photos
+          </button>
+        </div>
+        <div id="homeEventGalleryStrip" class="flex gap-3.5 overflow-x-auto pb-2 no-scrollbar"></div>
       </div>
 
       <!-- Portal Modules Grid (6 Clean Entry Cards) -->
@@ -473,6 +553,33 @@
         <span class="text-[11px] font-extrabold text-amber-700">Max 240 XP per Note</span>
       </div>
 
+      <!-- Smart Course & Note Search + Saved Notes Filter -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-xs space-y-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="relative flex-1 min-w-[220px]">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔎</span>
+            <input type="search" id="archiveSearchInput" oninput="handleArchiveSearch()" placeholder="Search courses or notes... (e.g., Linguistics, IDN2103, Reading)" class="w-full pl-8 pr-8 py-2 text-xs border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-800 transition" />
+            <button type="button" id="archiveSearchClearBtn" onclick="clearArchiveSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs font-bold">✕</button>
+          </div>
+          <button type="button" id="savedNotesFilterBtn" onclick="toggleSavedNotesView()" class="px-3.5 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold flex items-center gap-1.5 transition shrink-0">
+            <span>⭐</span> <span>Saved Notes (<span id="savedNotesCountBadge">0</span>)</span>
+          </button>
+        </div>
+        <div id="archiveSearchResults" class="hidden space-y-2 pt-1 border-t border-slate-100"></div>
+      </div>
+
+      <!-- Saved Notes Panel -->
+      <div id="savedNotesPanel" class="hidden bg-white border border-amber-200 rounded-2xl p-5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">⭐ My Saved Notes</h3>
+            <p class="text-xs text-slate-500">Quick access to notes you bookmarked for exams and study sessions.</p>
+          </div>
+          <button type="button" onclick="toggleSavedNotesView(false)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">← Back to Courses</button>
+        </div>
+        <div id="savedNotesListContainer" class="space-y-3"></div>
+      </div>
+
       <!-- Year Grid / Selected Year Course Plan Container -->
       <div id="archiveContainer" class="space-y-4"></div>
     </section>
@@ -576,6 +683,7 @@
           <button onclick="filterSkillsType('Restatement')" class="skills-type-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200" data-stype="Restatement">Restatement</button>
           <button onclick="filterSkillsType('Sentence Completion')" class="skills-type-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200" data-stype="Sentence Completion">Sentence Completion</button>
         </div>
+        <div id="skillAccuracySummary" class="hidden flex flex-wrap items-center gap-1.5 pt-1 text-[11px]"></div>
 
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div id="vocabModesRow" class="flex items-center gap-1.5 flex-wrap">
@@ -587,6 +695,9 @@
             </button>
             <button onclick="setYdsMode('notebook')" id="modeBtn-notebook" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
               📓 My Word Notebook (<span id="notebookCountBadge">0</span>)
+            </button>
+            <button onclick="setYdsMode('mistakes')" id="modeBtn-mistakes" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              🔁 Mistakes (<span id="mistakesCountBadge">0</span>)
             </button>
           </div>
           <div class="text-xs text-slate-600 font-semibold" id="dailyStudyStatsText">
@@ -668,6 +779,21 @@
           </button>
         </div>
         <div id="notebookListContainer" class="space-y-3"></div>
+      </div>
+
+      <div id="ydsMistakesView" class="hidden bg-white border border-red-200 rounded-2xl p-6 shadow-sm max-w-3xl mx-auto space-y-4">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">🔁 Review & Retry Mistakes</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Questions you missed are saved here. Pick the correct option to master and clear them!</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="clearAllMistakes()" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold border border-red-200">Clear All</button>
+            <button onclick="setYdsMode('quiz')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">← Back to Quiz</button>
+          </div>
+        </div>
+        <div id="mistakesWeakTopicBanner" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 font-semibold"></div>
+        <div id="mistakesListContainer" class="space-y-3"></div>
       </div>
     </section>
 
@@ -1154,6 +1280,23 @@
           <div class="text-emerald-800" id="signedInMemberEmail">email@example.com</div>
           <div class="text-emerald-700 font-semibold" id="signedInMemberGrade">Year 1</div>
         </div>
+        <div class="p-3.5 rounded-xl bg-blue-50/80 border border-blue-200 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="text-xs font-extrabold text-blue-950">🎓 Academic Year</div>
+            <span id="gradeChangesRemainingText" class="px-2 py-0.5 rounded-full bg-white border border-blue-200 text-[10px] font-bold text-blue-900">Remaining: 5 / 5</span>
+          </div>
+          <p class="text-[11px] text-slate-600 leading-snug">Moving up a year? Update it here (up to 5 total changes to prevent misuse). If you run out, email <strong>nefelt.portal@gmail.com</strong>.</p>
+          <div class="flex items-center gap-2">
+            <select id="changeGradeSelect" class="flex-1 px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800">
+              <option value="Year 1">Year 1</option>
+              <option value="Year 2">Year 2</option>
+              <option value="Year 3">Year 3</option>
+              <option value="Year 4">Year 4</option>
+            </select>
+            <button type="button" onclick="submitUpdateGrade()" class="px-3.5 py-2 rounded-xl text-xs font-bold navy-gradient text-white hover:opacity-95 transition shrink-0">Update Year</button>
+          </div>
+          <p id="changeGradeMsg" class="hidden p-2 rounded-lg text-[11px] font-semibold"></p>
+        </div>
         <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
           <div>
             <div class="text-xs font-extrabold text-slate-800">🔑 Change Password</div>
@@ -1356,6 +1499,66 @@
         </button>
       </div>
       <p class="text-[10px] text-slate-400 text-center">Both buttons open a pre-filled draft to <strong>nefelt.portal@gmail.com</strong>.</p>
+    </div>
+  </div>
+
+  <!-- MODAL: ADMIN EVENT PHOTOS MANAGER -->
+  <div id="eventPhotosModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-sky-200 max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">📸 Event Photos & Highlights (Admin)</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Upload up to 12 photos from department events. Selected files are automatically compressed in your browser so everything stays fast and 100% free!</p>
+        </div>
+        <button type="button" onclick="closeModal('eventPhotosModal')" class="text-xs font-bold text-slate-400 hover:text-slate-700 px-2 py-1">✕</button>
+      </div>
+
+      <div class="p-4 rounded-xl bg-sky-50 border border-sky-200 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="eventPhotoCaptionInput" class="block text-xs font-bold text-slate-700 mb-1">Caption / Event Title *</label>
+            <input type="text" id="eventPhotoCaptionInput" maxlength="140" placeholder="e.g., Spring ELT Seminar 2026" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+          </div>
+          <div>
+            <label for="eventPhotoDateInput" class="block text-xs font-bold text-slate-700 mb-1">Date (Optional)</label>
+            <input type="text" id="eventPhotoDateInput" maxlength="40" placeholder="e.g., Dec 2026" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+          </div>
+        </div>
+        <div>
+          <label for="eventPhotoFileInput" class="block text-xs font-bold text-slate-700 mb-1">Choose Photo File (JPG, PNG, WebP) *</label>
+          <input type="file" id="eventPhotoFileInput" accept="image/jpeg,image/png,image/webp" onchange="previewEventPhotoFile()" class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-900 file:text-white hover:file:opacity-90" />
+        </div>
+        <div id="eventPhotoPreviewWrap" class="hidden flex items-center gap-3 p-2 rounded-xl bg-white border border-slate-200">
+          <img id="eventPhotoPreviewImg" src="" alt="Preview" class="w-24 h-16 rounded-lg object-cover border border-slate-200" />
+          <div id="eventPhotoPreviewInfo" class="text-[11px] text-slate-600"></div>
+        </div>
+        <div class="flex justify-end">
+          <button type="button" id="uploadEventPhotoBtn" onclick="uploadEventPhoto()" class="px-4 py-2 rounded-xl navy-gradient text-white text-xs font-bold shadow-xs hover:opacity-95 transition">
+            Upload to Home Page
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <div class="text-xs font-extrabold text-slate-700">Published Event Photos (<span id="adminPhotosCount">0</span> / 12)</div>
+        <div id="adminEventPhotosList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PHOTO LIGHTBOX PREVIEW -->
+  <div id="photoLightboxModal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-xs z-50 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('photoLightboxModal')">
+    <div class="max-w-3xl w-full bg-slate-900 rounded-2xl overflow-hidden shadow-2xl border border-white/10">
+      <div class="relative bg-black flex items-center justify-center min-h-[240px] max-h-[72vh]">
+        <img id="lightboxImg" src="" alt="Event photo" class="max-w-full max-h-[72vh] object-contain" />
+        <button type="button" onclick="stepLightbox(-1)" aria-label="Previous photo" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/60 hover:bg-black/80 text-white font-bold text-lg flex items-center justify-center transition">‹</button>
+        <button type="button" onclick="stepLightbox(1)" aria-label="Next photo" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/60 hover:bg-black/80 text-white font-bold text-lg flex items-center justify-center transition">›</button>
+        <button type="button" onclick="closeModal('photoLightboxModal')" aria-label="Close" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/60 hover:bg-black/80 text-white font-bold text-sm flex items-center justify-center transition">✕</button>
+      </div>
+      <div class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 text-white">
+        <div id="lightboxCaption" class="text-sm font-bold"></div>
+        <div id="lightboxDate" class="text-xs text-amber-300 font-semibold"></div>
+      </div>
     </div>
   </div>
 
@@ -1833,6 +2036,11 @@
     let weeklyMeta = { weekNumber: 0, daysUntilNextMonday: 7, monthKey: '', dayKey: '', todayDay: new Date().getDate(), daysInMonth: 30, vocabPackTitle: '', skillsPackTitle: '', vocabPackCount: 0, skillsPackCount: 0 };
     let totalVocabCount = 50;
     let totalSkillsCount = 50;
+    let eventPhotosData = [];
+    let pendingEventPhotoDataUrl = '';
+    let activeLightboxIdx = 0;
+    let savedNotesViewActive = false;
+    let deferredInstallPrompt = null;
     function isMemberOrAdmin() { return isAdmin || (Boolean(userProfile && userProfile.isRegistered) && Boolean(studentToken)); }
     function getAuthHeaders(extra = {}) { const h = { ...extra }; if (isAdmin && adminToken) h['Authorization'] = 'Bearer ' + adminToken; if (studentToken) h['X-Student-Token'] = studentToken; return h; }
     function getTurkeyTodayInfo() { const tr = new Date(Date.now() + 3 * 3600000); const y = tr.getUTCFullYear(); const m = tr.getUTCMonth() + 1; const d = tr.getUTCDate(); const monthKey = y + '-' + String(m).padStart(2, '0'); const dayKey = monthKey + '-' + String(d).padStart(2, '0'); const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate(); return { year: y, month: m, day: d, monthKey, dayKey, daysInMonth }; }
@@ -2284,6 +2492,15 @@
               if (Array.isArray(remoteMe.notebook)) {
                 userProfile.notebook = remoteMe.notebook;
               }
+              if (Array.isArray(remoteMe.savedNoteIds)) {
+                userProfile.savedNoteIds = remoteMe.savedNoteIds;
+              }
+              if (Array.isArray(remoteMe.wrongQuestions)) {
+                userProfile.wrongQuestions = remoteMe.wrongQuestions;
+              }
+              if (remoteMe.skillStats && typeof remoteMe.skillStats === 'object') {
+                userProfile.skillStats = remoteMe.skillStats;
+              }
               if (remoteMe.dailyStudyStats && remoteMe.dailyStudyStats.date === todayKey) {
                 userProfile.dailyStudyStats = remoteMe.dailyStudyStats;
               }
@@ -2395,6 +2612,9 @@
           streak: Array.isArray(userProfile.checkedInDays) ? userProfile.checkedInDays.length : (userProfile.streak || 0),
           lastCheckInDate: userProfile.lastCheckInDate || '',
           notebook: userProfile.notebook,
+          savedNoteIds: Array.isArray(userProfile.savedNoteIds) ? userProfile.savedNoteIds : [],
+          wrongQuestions: Array.isArray(userProfile.wrongQuestions) ? userProfile.wrongQuestions : [],
+          skillStats: userProfile.skillStats && typeof userProfile.skillStats === 'object' ? userProfile.skillStats : {},
           dailyStudyStats: userProfile.dailyStudyStats
         };
 
@@ -3032,6 +3252,13 @@
                 </button>
                 <button onclick="toggleNoteComments(${note.id})" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition">
                   💬 Discussion (${comments.length})
+                </button>
+                <button onclick="toggleSaveNote(${note.id})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${
+                  Array.isArray(userProfile.savedNoteIds) && userProfile.savedNoteIds.some(id => String(id) === String(note.id))
+                    ? 'bg-amber-400/25 border-amber-500 text-amber-900'
+                    : 'bg-slate-50 hover:bg-amber-50 border-slate-200 text-slate-700'
+                }" title="Save note to Favorites">
+                  ${Array.isArray(userProfile.savedNoteIds) && userProfile.savedNoteIds.some(id => String(id) === String(note.id)) ? '★ Saved' : '☆ Save'}
                 </button>
               ` : ''}
               ${note.link ? `<a href="${escapeHtml(note.link)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-blue-900 text-white text-[11px] font-bold">Open Note</a>` : ''}
@@ -3960,8 +4187,9 @@
         return;
       }
       currentYdsMode = mode;
-      ['quiz', 'flashcard', 'notebook'].forEach(m => {
+      ['quiz', 'flashcard', 'notebook', 'mistakes'].forEach(m => {
         const btn = document.getElementById(`modeBtn-${m}`);
+        if (!btn) return;
         if (m === mode) {
           btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold navy-gradient text-white shadow-xs transition';
         } else {
@@ -3973,14 +4201,22 @@
       const quizView = document.getElementById('ydsQuizView');
       const flashView = document.getElementById('ydsFlashcardView');
       const notebookView = document.getElementById('ydsNotebookView');
+      const mistakesView = document.getElementById('ydsMistakesView');
       const xpLabel = document.getElementById('ydsXpLabel');
 
       if (mode === 'notebook') {
         practiceCard.classList.add('hidden');
+        if (mistakesView) mistakesView.classList.add('hidden');
         notebookView.classList.remove('hidden');
         renderWordNotebook();
+      } else if (mode === 'mistakes') {
+        practiceCard.classList.add('hidden');
+        notebookView.classList.add('hidden');
+        if (mistakesView) mistakesView.classList.remove('hidden');
+        renderMistakesView();
       } else {
         notebookView.classList.add('hidden');
+        if (mistakesView) mistakesView.classList.add('hidden');
         practiceCard.classList.remove('hidden');
         if (mode === 'quiz') {
           quizView.classList.remove('hidden');
@@ -4205,6 +4441,7 @@
         if (isMemberOrAdmin()) {
           userProfile.xp += 50;
           userProfile.totalYdsCorrect = (Number(userProfile.totalYdsCorrect) || 0) + 1;
+          recordPracticeOutcome(currentYdsTrack, item, true);
           updateProfileUI();
           expBox.innerHTML = `<div class="font-extrabold text-emerald-700 mb-1">✅ Correct Answer! (+50 XP)</div>${item.explanation}`;
           showToast('Correct answer! You earned +50 XP.');
@@ -4216,8 +4453,11 @@
       } else {
         clickedBtn.classList.remove('border-slate-200');
         clickedBtn.classList.add('border-red-400', 'bg-red-50', 'text-red-900');
+        if (isMemberOrAdmin()) {
+          recordPracticeOutcome(currentYdsTrack, item, false);
+        }
         expBox.className = 'mt-5 p-4 rounded-xl border border-amber-200 bg-amber-50/80 text-slate-800 text-xs leading-relaxed';
-        expBox.innerHTML = `<div class="font-extrabold text-red-700 mb-1">❌ Incorrect — Explanation${!isSkills ? ' (Tip: click ⭐ Save Word to review later)' : ''}:</div>${item.explanation}`;
+        expBox.innerHTML = `<div class="font-extrabold text-red-700 mb-1">❌ Incorrect — Saved to Mistakes Review${!isSkills ? ' (Tip: click ⭐ Save Word too)' : ''}:</div>${item.explanation}`;
       }
 
       if (userProfile.isRegistered) {
@@ -4719,6 +4959,15 @@
         document.getElementById('signedInMemberName').textContent = userProfile.name;
         document.getElementById('signedInMemberEmail').textContent = userProfile.email || '';
         document.getElementById('signedInMemberGrade').textContent = formatGradeLabel(userProfile.grade);
+        const cgSel = document.getElementById('changeGradeSelect');
+        if (cgSel) cgSel.value = formatGradeLabel(userProfile.grade);
+        const cgRem = document.getElementById('gradeChangesRemainingText');
+        const rem = typeof userProfile.remainingGradeChanges === 'number'
+          ? userProfile.remainingGradeChanges
+          : Math.max(0, 5 - (Number(userProfile.gradeChangesUsed) || 0));
+        if (cgRem) cgRem.textContent = `Remaining: ${rem} / 5`;
+        const cgMsg = document.getElementById('changeGradeMsg');
+        if (cgMsg) { cgMsg.classList.add('hidden'); cgMsg.textContent = ''; }
         document.getElementById('changeCurrentPassword').value = '';
         document.getElementById('changeNewPassword').value = '';
         document.getElementById('changeConfirmPassword').value = '';
@@ -4742,6 +4991,11 @@
         name: user.name,
         grade: user.grade,
         email: user.email,
+        gradeChangesUsed: Number(user.gradeChangesUsed) || 0,
+        remainingGradeChanges: typeof user.remainingGradeChanges === 'number' ? user.remainingGradeChanges : Math.max(0, 5 - (Number(user.gradeChangesUsed) || 0)),
+        savedNoteIds: [],
+        wrongQuestions: [],
+        skillStats: {},
         isRegistered: true,
         streakMonth: getTurkeyTodayInfo().monthKey,
         checkedInDays: []
@@ -4884,6 +5138,8 @@
           userProfile.name = data.user.name;
           userProfile.email = data.user.email;
           userProfile.grade = data.user.grade;
+          userProfile.gradeChangesUsed = Number(data.user.gradeChangesUsed) || 0;
+          userProfile.remainingGradeChanges = typeof data.user.remainingGradeChanges === 'number' ? data.user.remainingGradeChanges : Math.max(0, 5 - userProfile.gradeChangesUsed);
           userProfile.isRegistered = true;
           saveLocalOnly();
           syncFromCloud({ silent: true });
@@ -4982,14 +5238,22 @@
           return;
         }
         container.innerHTML = data.users.map(u => `
-          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
             <div>
-              <div class="font-bold text-slate-900">${escapeHtml(u.name)} <span class="font-normal text-slate-500">(${escapeHtml(formatGradeLabel(u.grade))})</span></div>
+              <div class="font-bold text-slate-900">${escapeHtml(u.name)} <span class="font-normal text-slate-500">(${escapeHtml(formatGradeLabel(u.grade))} • ${Number(u.gradeChangesUsed) || 0}/5 changes used)</span></div>
               <div class="text-[11px] text-slate-600">${escapeHtml(u.email)}</div>
             </div>
-            <button onclick="issueTempPassword(${u.id})" class="px-3 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-[11px] font-bold transition">
-              🔑 Issue Temp Password
-            </button>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <select id="adminUserGrade-${u.id}" class="px-2 py-1 text-[11px] rounded-lg border border-slate-300 bg-white">
+                ${['Year 1','Year 2','Year 3','Year 4'].map(g => `<option value="${g}" ${formatGradeLabel(u.grade) === g ? 'selected' : ''}>${g}</option>`).join('')}
+              </select>
+              <button onclick="adminUpdateUserGrade(${u.id})" class="px-2.5 py-1.5 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-[11px] font-bold transition" title="Update year & reset 5-change limit">
+                Save Year & Reset 5/5
+              </button>
+              <button onclick="issueTempPassword(${u.id})" class="px-2.5 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-[11px] font-bold transition">
+                🔑 Temp Password
+              </button>
+            </div>
           </div>
         `).join('');
       } catch {
@@ -5495,6 +5759,563 @@
       window.location.href = url;
     }
 
+    /* === 1. DARK / LIGHT MODE === */
+    function syncThemeButtons() {
+      const dark = document.documentElement.classList.contains('dark');
+      const icon = document.getElementById('themeToggleIcon');
+      const dIcon = document.getElementById('drawerThemeIcon');
+      const dText = document.getElementById('drawerThemeText');
+      if (icon) icon.textContent = dark ? '☀️' : '🌙';
+      if (dIcon) dIcon.textContent = dark ? '☀️' : '🌙';
+      if (dText) dText.textContent = dark ? 'Light Mode' : 'Dark Mode';
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      try { localStorage.setItem('nef_elt_theme', isDark ? 'dark' : 'light'); } catch {}
+      syncThemeButtons();
+    }
+
+    /* === 2. PWA SERVICE WORKER & INSTALL PROMPT === */
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('installAppBtn');
+      if (btn) btn.classList.remove('hidden');
+    });
+
+    async function triggerPwaInstall() {
+      if (!deferredInstallPrompt) {
+        showToast('On iOS/Safari, tap Share → Add to Home Screen.');
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice.catch(() => {});
+      deferredInstallPrompt = null;
+      const btn = document.getElementById('installAppBtn');
+      if (btn) btn.classList.add('hidden');
+      closeNavDrawer();
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+
+    /* === 3. SMART ARCHIVE SEARCH & SAVED NOTES === */
+    function updateSavedNotesBadge() {
+      const badge = document.getElementById('savedNotesCountBadge');
+      const ids = Array.isArray(userProfile.savedNoteIds) ? userProfile.savedNoteIds : [];
+      if (badge) badge.textContent = String(isMemberOrAdmin() ? ids.length : 0);
+    }
+
+    function toggleSaveNote(noteId) {
+      if (!requireStudentSignIn('Sign in or create a free account to save favorite notes!')) return;
+      if (!Array.isArray(userProfile.savedNoteIds)) userProfile.savedNoteIds = [];
+      const exists = userProfile.savedNoteIds.some(id => String(id) === String(noteId));
+      if (exists) {
+        userProfile.savedNoteIds = userProfile.savedNoteIds.filter(id => String(id) !== String(noteId));
+        showToast('Removed from Saved Notes.');
+      } else {
+        userProfile.savedNoteIds.push(noteId);
+        showToast('⭐ Saved to My Saved Notes!');
+      }
+      saveAllState();
+      updateSavedNotesBadge();
+      renderArchive();
+      if (savedNotesViewActive) renderSavedNotesPanel();
+    }
+
+    function toggleSavedNotesView(forceState) {
+      if (!requireStudentSignIn('Sign in or create a free account to view your Saved Notes!')) return;
+      savedNotesViewActive = typeof forceState === 'boolean' ? forceState : !savedNotesViewActive;
+      const panel = document.getElementById('savedNotesPanel');
+      const arch = document.getElementById('archiveContainer');
+      const btn = document.getElementById('savedNotesFilterBtn');
+      if (panel) panel.classList.toggle('hidden', !savedNotesViewActive);
+      if (arch) arch.classList.toggle('hidden', savedNotesViewActive);
+      if (btn) {
+        btn.className = savedNotesViewActive
+          ? 'px-3.5 py-2 rounded-xl border border-amber-500 bg-amber-500 text-white text-xs font-bold flex items-center gap-1.5 transition shrink-0'
+          : 'px-3.5 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold flex items-center gap-1.5 transition shrink-0';
+      }
+      if (savedNotesViewActive) renderSavedNotesPanel();
+    }
+
+    function renderSavedNotesPanel() {
+      const container = document.getElementById('savedNotesListContainer');
+      if (!container) return;
+      const ids = Array.isArray(userProfile.savedNoteIds) ? userProfile.savedNoteIds.map(String) : [];
+      const saved = (notesData || []).filter(n => n && n.status !== 'pending' && ids.includes(String(n.id)));
+      if (saved.length === 0) {
+        container.innerHTML = '<div class="p-6 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-center text-xs text-slate-500">You have not saved any notes yet. Click <strong>☆ Save</strong> on any approved course note to keep it handy here!</div>';
+        return;
+      }
+      container.innerHTML = saved.map(note => renderNoteCardHtml(note)).join('');
+    }
+
+    function clearArchiveSearch() {
+      const inp = document.getElementById('archiveSearchInput');
+      if (inp) inp.value = '';
+      handleArchiveSearch();
+    }
+
+    function jumpToCourseFromSearch(year, courseCode) {
+      savedNotesViewActive = false;
+      const panel = document.getElementById('savedNotesPanel');
+      const arch = document.getElementById('archiveContainer');
+      if (panel) panel.classList.add('hidden');
+      if (arch) arch.classList.remove('hidden');
+      selectedArchiveYear = year;
+      if (courseCode) expandedCourseCodes.add(courseCode);
+      clearArchiveSearch();
+      renderArchive();
+    }
+
+    function handleArchiveSearch() {
+      const inp = document.getElementById('archiveSearchInput');
+      const clearBtn = document.getElementById('archiveSearchClearBtn');
+      const resBox = document.getElementById('archiveSearchResults');
+      if (!inp || !resBox) return;
+
+      const q = inp.value.trim().toLowerCase();
+      if (clearBtn) clearBtn.classList.toggle('hidden', !q);
+      if (!q) {
+        resBox.classList.add('hidden');
+        resBox.innerHTML = '';
+        return;
+      }
+
+      const courseHits = (coursesData || []).filter(c =>
+        `${c.code} ${c.name} ${c.year}`.toLowerCase().includes(q)
+      ).slice(0, 8);
+
+      const noteHits = isMemberOrAdmin()
+        ? (notesData || []).filter(n =>
+            n && n.status !== 'pending' &&
+            `${n.title || ''} ${n.course || ''} ${n.teachingTip || ''} ${n.author || ''}`.toLowerCase().includes(q)
+          ).slice(0, 8)
+        : [];
+
+      const parts = [];
+      if (courseHits.length > 0) {
+        parts.push('<div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Matching Courses</div>');
+        parts.push(courseHits.map(c => `
+          <button type="button" onclick="jumpToCourseFromSearch('${escapeHtml(c.year)}', '${escapeHtml(c.code)}')" class="w-full text-left px-3 py-2 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200 text-xs flex items-center justify-between gap-2 transition">
+            <span><strong class="text-blue-900">${escapeHtml(c.code)}</strong> — ${escapeHtml(c.name)}</span>
+            <span class="text-[10px] font-bold text-slate-500 shrink-0">${escapeHtml(c.year)}</span>
+          </button>
+        `).join(''));
+      }
+      if (noteHits.length > 0) {
+        parts.push('<div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 pt-1">Matching Notes</div>');
+        parts.push(noteHits.map(n => `
+          <button type="button" onclick="jumpToCourseFromSearch('${escapeHtml(n.grade || 'Year 1')}', '${escapeHtml(n.courseCode || '')}')" class="w-full text-left px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs flex items-center justify-between gap-2 transition">
+            <span class="truncate"><strong>${escapeHtml(n.title || 'Untitled')}</strong> <span class="text-slate-500">(${escapeHtml(n.course || '')})</span></span>
+            <span class="text-[10px] font-bold text-emerald-800 shrink-0">${escapeHtml(formatDisplayAuthor(n.author))}</span>
+          </button>
+        `).join(''));
+      }
+      if (parts.length === 0) {
+        parts.push(`<div class="text-xs text-slate-500 py-2">No courses${isMemberOrAdmin() ? ' or notes' : ''} matched "${escapeHtml(inp.value.trim())}".</div>`);
+      }
+      resBox.innerHTML = parts.join('');
+      resBox.classList.remove('hidden');
+    }
+
+    /* === 4. YDS MISTAKES REVIEW & WEAK-TOPIC ANALYTICS === */
+    function recordPracticeOutcome(track, item, isCorrect) {
+      if (!userProfile.isRegistered || !item) return;
+      if (!Array.isArray(userProfile.wrongQuestions)) userProfile.wrongQuestions = [];
+      if (!userProfile.skillStats || typeof userProfile.skillStats !== 'object') userProfile.skillStats = {};
+
+      const key = `${track}:${item.id}`;
+      if (isCorrect) {
+        userProfile.wrongQuestions = userProfile.wrongQuestions.filter(w => `${w.track}:${w.id}` !== key);
+      } else {
+        const exists = userProfile.wrongQuestions.some(w => `${w.track}:${w.id}` === key);
+        if (!exists) {
+          userProfile.wrongQuestions.unshift({
+            track,
+            id: item.id,
+            type: item.type || (track === 'skills' ? 'Skills' : 'Vocabulary'),
+            q: item.q,
+            options: item.options,
+            correct: item.correct,
+            explanation: item.explanation || ''
+          });
+          userProfile.wrongQuestions = userProfile.wrongQuestions.slice(0, 100);
+        }
+      }
+
+      if (track === 'skills' && item.type) {
+        const prev = userProfile.skillStats[item.type] || { total: 0, correct: 0 };
+        userProfile.skillStats[item.type] = {
+          total: (Number(prev.total) || 0) + 1,
+          correct: (Number(prev.correct) || 0) + (isCorrect ? 1 : 0)
+        };
+      }
+      updateMistakesAndSkillUI();
+    }
+
+    function updateMistakesAndSkillUI() {
+      const mBadge = document.getElementById('mistakesCountBadge');
+      const wrongs = Array.isArray(userProfile.wrongQuestions) ? userProfile.wrongQuestions : [];
+      if (mBadge) mBadge.textContent = String(isMemberOrAdmin() ? wrongs.length : 0);
+
+      const summary = document.getElementById('skillAccuracySummary');
+      if (!summary) return;
+      const stats = userProfile.skillStats && typeof userProfile.skillStats === 'object' ? userProfile.skillStats : {};
+      const entries = Object.entries(stats).filter(([, v]) => v && Number(v.total) > 0);
+      if (!isMemberOrAdmin() || entries.length === 0) {
+        summary.classList.add('hidden');
+        return;
+      }
+      let weakest = null;
+      const pills = entries.map(([name, v]) => {
+        const pct = Math.round((Number(v.correct) / Number(v.total)) * 100);
+        if (!weakest || pct < weakest.pct) weakest = { name, pct };
+        const cls = pct >= 75
+          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+          : pct >= 50
+            ? 'bg-amber-50 text-amber-800 border-amber-200'
+            : 'bg-red-50 text-red-700 border-red-200';
+        return `<span class="px-2 py-0.5 rounded-full border font-bold ${cls}">${escapeHtml(name)}: ${pct}%</span>`;
+      });
+      summary.innerHTML = `<span class="font-bold text-slate-500 mr-1">Accuracy:</span>${pills.join('')}`;
+      summary.classList.remove('hidden');
+
+      const wBanner = document.getElementById('mistakesWeakTopicBanner');
+      if (wBanner) {
+        if (weakest && weakest.pct < 80) {
+          wBanner.innerHTML = `💡 Weakest Skill Topic: <strong>${escapeHtml(weakest.name)} (${weakest.pct}% accuracy)</strong> — focus on these questions below to boost your score!`;
+          wBanner.classList.remove('hidden');
+        } else {
+          wBanner.classList.add('hidden');
+        }
+      }
+    }
+
+    function renderMistakesView() {
+      const container = document.getElementById('mistakesListContainer');
+      if (!container) return;
+      updateMistakesAndSkillUI();
+      const wrongs = Array.isArray(userProfile.wrongQuestions) ? userProfile.wrongQuestions : [];
+      if (wrongs.length === 0) {
+        container.innerHTML = '<div class="p-8 rounded-xl bg-emerald-50 border border-dashed border-emerald-300 text-center text-xs font-bold text-emerald-800">🎉 Great job! You have zero unanswered mistakes right now.</div>';
+        return;
+      }
+      const letters = ['A', 'B', 'C', 'D'];
+      container.innerHTML = wrongs.map((w, idx) => `
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2.5" id="mistake-card-${idx}">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 text-[10px] font-bold">${escapeHtml(w.type || 'Practice')}</span>
+            <button type="button" onclick="removeMistakeItem('${escapeHtml(w.track)}', ${JSON.stringify(w.id)})" class="text-[10px] font-bold text-slate-400 hover:text-red-600">Remove</button>
+          </div>
+          <p class="text-xs sm:text-sm font-semibold text-slate-900 whitespace-pre-line leading-relaxed">${escapeHtml(w.q || '')}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            ${(Array.isArray(w.options) ? w.options : []).map((opt, oi) => `
+              <button type="button" onclick="retryMistakeAnswer(${idx}, ${oi})" class="text-left px-3 py-2 rounded-lg border border-slate-200 bg-white hover:border-blue-700 text-xs font-medium text-slate-800 transition">
+                <strong class="text-blue-900">${letters[oi]})</strong> ${escapeHtml(opt)}
+              </button>
+            `).join('')}
+          </div>
+          <div id="mistake-feedback-${idx}" class="hidden p-2.5 rounded-lg text-xs"></div>
+        </div>
+      `).join('');
+    }
+
+    function retryMistakeAnswer(idx, chosenIdx) {
+      const wrongs = Array.isArray(userProfile.wrongQuestions) ? userProfile.wrongQuestions : [];
+      const item = wrongs[idx];
+      if (!item) return;
+      const fb = document.getElementById(`mistake-feedback-${idx}`);
+      if (chosenIdx === item.correct) {
+        if (fb) {
+          fb.className = 'p-2.5 rounded-lg text-xs bg-emerald-50 border border-emerald-200 text-emerald-900';
+          fb.innerHTML = `<strong>✅ Mastered! Removed from Mistakes list.</strong><br>${item.explanation || ''}`;
+        }
+        setTimeout(() => {
+          userProfile.wrongQuestions = (userProfile.wrongQuestions || []).filter(w => !(w.track === item.track && String(w.id) === String(item.id)));
+          saveAllState();
+          renderMistakesView();
+        }, 1200);
+      } else {
+        if (fb) {
+          fb.className = 'p-2.5 rounded-lg text-xs bg-red-50 border border-red-200 text-red-900';
+          fb.innerHTML = `<strong>❌ Still incorrect — review this explanation:</strong><br>${item.explanation || ''}`;
+        }
+      }
+    }
+
+    function removeMistakeItem(track, id) {
+      userProfile.wrongQuestions = (userProfile.wrongQuestions || []).filter(w => !(w.track === track && String(w.id) === String(id)));
+      saveAllState();
+      renderMistakesView();
+    }
+
+    function clearAllMistakes() {
+      askConfirmation('Clear all saved mistakes from your review list?', () => {
+        userProfile.wrongQuestions = [];
+        saveAllState();
+        renderMistakesView();
+        showToast('Mistakes list cleared.');
+      });
+    }
+
+    /* === 5. ACADEMIC YEAR UPDATE (5-LIMIT + ADMIN RESET) === */
+    async function submitUpdateGrade() {
+      const sel = document.getElementById('changeGradeSelect');
+      const msgEl = document.getElementById('changeGradeMsg');
+      if (!sel || !msgEl) return;
+      const grade = sel.value;
+
+      const showMsg = (text, isErr) => {
+        msgEl.textContent = text;
+        msgEl.className = isErr
+          ? 'p-2 rounded-lg text-[11px] font-semibold bg-red-50 border border-red-200 text-red-700'
+          : 'p-2 rounded-lg text-[11px] font-semibold bg-emerald-50 border border-emerald-200 text-emerald-700';
+      };
+
+      try {
+        const res = await fetch('/api/auth/update-grade', {
+          method: 'POST',
+          headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ grade })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          showMsg(data.error || 'Could not update academic year.', true);
+          return;
+        }
+        studentToken = data.token;
+        localStorage.setItem('nef_elt_student_token', studentToken);
+        userProfile.grade = data.user.grade;
+        userProfile.gradeChangesUsed = data.gradeChangesUsed;
+        userProfile.remainingGradeChanges = data.remainingGradeChanges;
+        saveLocalOnly();
+        document.getElementById('signedInMemberGrade').textContent = formatGradeLabel(userProfile.grade);
+        document.getElementById('gradeChangesRemainingText').textContent = `Remaining: ${data.remainingGradeChanges} / 5`;
+        updateProfileUI();
+        syncFromCloud({ silent: true });
+        showMsg(`Academic year updated to ${data.user.grade}! (${data.remainingGradeChanges} changes left)`, false);
+        showToast(`Academic year updated to ${data.user.grade}.`);
+      } catch {
+        showMsg('Network error. Please try again.', true);
+      }
+    }
+
+    async function adminUpdateUserGrade(userId) {
+      if (!isAdmin) return;
+      const sel = document.getElementById(`adminUserGrade-${userId}`);
+      if (!sel) return;
+      const grade = sel.value;
+      try {
+        const res = await fetch('/api/admin/update-user-grade', {
+          method: 'POST',
+          headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ userId, grade, resetLimit: true })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          showToast(data.error || 'Could not update student year.');
+          return;
+        }
+        showToast(`Updated ${data.user.name} to ${data.user.grade} and reset changes to 5/5!`);
+        openAdminUsersModal();
+        syncFromCloud({ silent: true });
+      } catch {
+        showToast('Network error updating year.');
+      }
+    }
+
+    /* === 6. EVENT PHOTOS GALLERY & ADMIN UPLOAD (FREE CLIENT COMPRESSION) === */
+    async function loadEventPhotos() {
+      try {
+        const res = await fetch('/api/photos', { cache: 'no-store' });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok && Array.isArray(data.photos)) {
+          eventPhotosData = data.photos;
+          renderHomeEventGallery();
+          if (!document.getElementById('eventPhotosModal').classList.contains('hidden')) {
+            renderAdminEventPhotosList();
+          }
+        }
+      } catch {
+        // Non-fatal
+      }
+    }
+
+    function renderHomeEventGallery() {
+      const section = document.getElementById('homeEventGallerySection');
+      const strip = document.getElementById('homeEventGalleryStrip');
+      const manageBtn = document.getElementById('homeManagePhotosBtn');
+      if (!section || !strip) return;
+
+      if (manageBtn) manageBtn.classList.toggle('hidden', !isAdmin);
+
+      if (eventPhotosData.length === 0 && !isAdmin) {
+        section.classList.add('hidden');
+        return;
+      }
+      section.classList.remove('hidden');
+
+      if (eventPhotosData.length === 0) {
+        strip.innerHTML = `<div class="w-full p-5 rounded-2xl bg-white border border-dashed border-sky-300 text-center text-xs text-slate-500">No event photos uploaded yet. Click <strong>+ Upload / Manage Photos</strong> to share moments from department events!</div>`;
+        return;
+      }
+
+      strip.innerHTML = eventPhotosData.map((p, idx) => `
+        <button type="button" onclick="openPhotoLightbox(${idx})" class="portal-card shrink-0 w-64 sm:w-72 h-44 rounded-2xl overflow-hidden relative border border-slate-200 shadow-xs text-left group">
+          <img src="${escapeHtml(p.image_data)}" alt="${escapeHtml(p.caption)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy" />
+          <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/85 via-slate-950/45 to-transparent p-3 pt-8 text-white">
+            ${p.event_date ? `<div class="text-[10px] font-bold text-amber-300">${escapeHtml(p.event_date)}</div>` : ''}
+            <div class="text-xs font-extrabold leading-snug line-clamp-2">${escapeHtml(p.caption)}</div>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function openPhotoLightbox(idx) {
+      if (!eventPhotosData.length) return;
+      activeLightboxIdx = ((idx % eventPhotosData.length) + eventPhotosData.length) % eventPhotosData.length;
+      const p = eventPhotosData[activeLightboxIdx];
+      document.getElementById('lightboxImg').src = p.image_data;
+      document.getElementById('lightboxCaption').textContent = p.caption || '';
+      document.getElementById('lightboxDate').textContent = p.event_date || '';
+      document.getElementById('photoLightboxModal').classList.remove('hidden');
+    }
+
+    function stepLightbox(delta) {
+      if (!eventPhotosData.length) return;
+      openPhotoLightbox(activeLightboxIdx + delta);
+    }
+
+    function openEventPhotosModal() {
+      if (!isAdmin) return;
+      pendingEventPhotoDataUrl = '';
+      document.getElementById('eventPhotoCaptionInput').value = '';
+      document.getElementById('eventPhotoDateInput').value = '';
+      document.getElementById('eventPhotoFileInput').value = '';
+      document.getElementById('eventPhotoPreviewWrap').classList.add('hidden');
+      renderAdminEventPhotosList();
+      document.getElementById('eventPhotosModal').classList.remove('hidden');
+    }
+
+    function previewEventPhotoFile() {
+      const inp = document.getElementById('eventPhotoFileInput');
+      const file = inp?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 960;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          let dataUrl = canvas.toDataURL('image/webp', 0.78);
+          if (!dataUrl.startsWith('data:image/webp')) {
+            dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          }
+          pendingEventPhotoDataUrl = dataUrl;
+          document.getElementById('eventPhotoPreviewImg').src = dataUrl;
+          const kb = Math.round((dataUrl.length * 0.75) / 1024);
+          document.getElementById('eventPhotoPreviewInfo').innerHTML = `<strong>Ready to upload!</strong><br>Compressed: ${w}×${h}px (~${kb} KB)`;
+          document.getElementById('eventPhotoPreviewWrap').classList.remove('hidden');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function uploadEventPhoto() {
+      if (!isAdmin) return;
+      const caption = document.getElementById('eventPhotoCaptionInput').value.trim();
+      const eventDate = document.getElementById('eventPhotoDateInput').value.trim();
+      if (!caption) {
+        showToast('Please enter a caption / event title.');
+        return;
+      }
+      if (!pendingEventPhotoDataUrl) {
+        showToast('Please select a photo file first.');
+        return;
+      }
+      const btn = document.getElementById('uploadEventPhotoBtn');
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch('/api/photos', {
+          method: 'POST',
+          headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ caption, event_date: eventDate, image_data: pendingEventPhotoDataUrl })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          showToast(data.error || 'Could not upload photo.');
+          return;
+        }
+        pendingEventPhotoDataUrl = '';
+        document.getElementById('eventPhotoCaptionInput').value = '';
+        document.getElementById('eventPhotoDateInput').value = '';
+        document.getElementById('eventPhotoFileInput').value = '';
+        document.getElementById('eventPhotoPreviewWrap').classList.add('hidden');
+        await loadEventPhotos();
+        showToast('📸 Event photo published on Home Page!');
+      } catch {
+        showToast('Network error uploading photo.');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function renderAdminEventPhotosList() {
+      const list = document.getElementById('adminEventPhotosList');
+      const cnt = document.getElementById('adminPhotosCount');
+      if (cnt) cnt.textContent = String(eventPhotosData.length);
+      if (!list) return;
+      if (eventPhotosData.length === 0) {
+        list.innerHTML = '<div class="sm:col-span-2 p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-center text-xs text-slate-500">No photos uploaded yet.</div>';
+        return;
+      }
+      list.innerHTML = eventPhotosData.map(p => `
+        <div class="rounded-xl border border-slate-200 overflow-hidden bg-slate-50">
+          <img src="${escapeHtml(p.image_data)}" alt="${escapeHtml(p.caption)}" class="w-full h-32 object-cover" />
+          <div class="p-2.5 flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(p.caption)}</div>
+              ${p.event_date ? `<div class="text-[10px] text-slate-500">${escapeHtml(p.event_date)}</div>` : ''}
+            </div>
+            <button type="button" onclick="deleteEventPhoto(${p.id})" class="px-2 py-1 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 text-[10px] font-bold shrink-0">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function deleteEventPhoto(id) {
+      if (!isAdmin) return;
+      try {
+        const res = await fetch(`/api/photos?id=${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+          headers: getAuthHeaders()
+        });
+        if (!res.ok) {
+          showToast('Could not delete photo.');
+          return;
+        }
+        await loadEventPhotos();
+        showToast('Photo removed.');
+      } catch {
+        showToast('Network error deleting photo.');
+      }
+    }
+
     function closeModal(id) {
       document.getElementById(id).classList.add('hidden');
     }
@@ -5511,6 +6332,9 @@
       updateAllUnreadBadges();
       updateStudyProgressUI();
       updateHomeDashboard();
+      updateSavedNotesBadge();
+      updateMistakesAndSkillUI();
+      renderHomeEventGallery();
     }
 
     renderAll();
@@ -5519,6 +6343,8 @@
     syncFromCloud();
     restoreAdminSession();
     restoreStudentSession();
+    syncThemeButtons();
+    loadEventPhotos();
     setInterval(() => {
       if (document.visibilityState === 'visible') {
         syncFromCloud({ silent: true });

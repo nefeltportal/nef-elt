@@ -19,7 +19,7 @@ export async function onRequestPost({ request, env }) {
 
   try {
     const user = await env.DB.prepare(
-      "SELECT id, email, name, grade, password_hash, password_salt FROM users WHERE email = ?"
+      "SELECT id, email, name, grade, grade_changes_used, password_hash, password_salt FROM users WHERE email = ?"
     )
       .bind(email)
       .first();
@@ -33,7 +33,15 @@ export async function onRequestPost({ request, env }) {
       return jsonResponse({ ok: false, error: "Incorrect email or password." }, 401);
     }
 
-    const safeUser = { id: user.id, email: user.email, name: user.name, grade: user.grade };
+    const used = Number(user.grade_changes_used) || 0;
+    const safeUser = {
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      grade: user.grade,
+      gradeChangesUsed: used,
+      remainingGradeChanges: Math.max(0, 5 - used),
+    };
     const token = await signStudentToken(safeUser, env.ADMIN_SECRET || env.ADMIN_PASSWORD);
     return jsonResponse({ ok: true, token, user: safeUser }, 200);
   } catch (err) {
