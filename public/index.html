@@ -826,6 +826,17 @@
           <div class="text-emerald-800" id="signedInMemberEmail">email@example.com</div>
           <div class="text-emerald-700 font-semibold" id="signedInMemberGrade">Year 1</div>
         </div>
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div>
+            <div class="text-xs font-extrabold text-slate-800">🔑 Change Password</div>
+            <p class="text-[11px] text-slate-500 mt-0.5">You can replace a temporary password or update your current one anytime.</p>
+          </div>
+          <input type="password" id="changeCurrentPassword" placeholder="Current or temporary password" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+          <input type="password" id="changeNewPassword" placeholder="New password (min 6 characters)" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+          <input type="password" id="changeConfirmPassword" placeholder="Confirm new password" onkeydown="if(event.key==='Enter') submitChangePassword()" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+          <p id="changePasswordMsg" class="hidden p-2 rounded-lg text-[11px] font-semibold"></p>
+          <button type="button" onclick="submitChangePassword()" class="w-full py-2 rounded-xl text-xs font-bold bg-indigo-700 hover:bg-indigo-800 text-white transition">Update Password</button>
+        </div>
         <div class="flex justify-between items-center pt-1">
           <button onclick="logoutStudent()" class="text-xs font-bold text-red-600 hover:underline">Sign Out (Switch to Visitor)</button>
           <button onclick="closeModal('profileModal')" class="px-4 py-2 rounded-xl text-xs font-bold navy-gradient text-white">Done</button>
@@ -4205,6 +4216,12 @@
         document.getElementById('signedInMemberName').textContent = userProfile.name;
         document.getElementById('signedInMemberEmail').textContent = userProfile.email || '';
         document.getElementById('signedInMemberGrade').textContent = formatGradeLabel(userProfile.grade);
+        document.getElementById('changeCurrentPassword').value = '';
+        document.getElementById('changeNewPassword').value = '';
+        document.getElementById('changeConfirmPassword').value = '';
+        const cpMsg = document.getElementById('changePasswordMsg');
+        cpMsg.classList.add('hidden');
+        cpMsg.textContent = '';
       } else {
         signedInPanel.classList.add('hidden');
         authFormsPanel.classList.remove('hidden');
@@ -4388,6 +4405,53 @@
       closeModal('profileModal');
       syncFromCloud();
       showToast('Signed out. Switched to Visitor Mode.');
+    }
+
+    async function submitChangePassword() {
+      const currentPassword = document.getElementById('changeCurrentPassword').value;
+      const newPassword = document.getElementById('changeNewPassword').value;
+      const confirmPassword = document.getElementById('changeConfirmPassword').value;
+      const msgEl = document.getElementById('changePasswordMsg');
+
+      const showMsg = (text, isError) => {
+        msgEl.textContent = text;
+        msgEl.className = isError
+          ? 'p-2 rounded-lg text-[11px] font-semibold bg-red-50 border border-red-200 text-red-700'
+          : 'p-2 rounded-lg text-[11px] font-semibold bg-emerald-50 border border-emerald-200 text-emerald-700';
+      };
+
+      if (!currentPassword) {
+        showMsg('Please enter your current or temporary password.', true);
+        return;
+      }
+      if (newPassword.length < 6) {
+        showMsg('New password must be at least 6 characters long.', true);
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        showMsg('New passwords do not match.', true);
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/auth/change-password', {
+          method: 'POST',
+          headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ currentPassword, newPassword })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          showMsg(data.error || 'Could not update password.', true);
+          return;
+        }
+        document.getElementById('changeCurrentPassword').value = '';
+        document.getElementById('changeNewPassword').value = '';
+        document.getElementById('changeConfirmPassword').value = '';
+        showMsg(data.message || 'Password updated successfully!', false);
+        showToast('Password updated successfully!');
+      } catch {
+        showMsg('Network error. Please try again.', true);
+      }
     }
 
     async function openAdminUsersModal() {
