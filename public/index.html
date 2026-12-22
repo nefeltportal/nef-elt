@@ -93,6 +93,7 @@
     html.dark .text-slate-700, html.dark .text-slate-600 { color: #CBD5E1 !important; }
     html.dark .text-slate-500, html.dark .text-slate-400 { color: #94A3B8 !important; }
     html.dark .text-blue-950, html.dark .text-blue-900, html.dark .text-blue-800 { color: #93C5FD !important; }
+    html.dark .text-blue-700 { color: #BFDBFE !important; }
     html.dark .text-emerald-950, html.dark .text-emerald-900, html.dark .text-emerald-800, html.dark .text-emerald-700 { color: #6EE7B7 !important; }
     html.dark .text-amber-950, html.dark .text-amber-900, html.dark .text-amber-800, html.dark .text-amber-700 { color: #FCD34D !important; }
     html.dark .text-red-700, html.dark .text-red-600 { color: #FCA5A5 !important; }
@@ -225,7 +226,7 @@
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button type="button" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Toggle dark mode" title="Toggle Dark / Light Mode" class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 flex items-center justify-center text-sm transition shrink-0">
+        <button type="button" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Toggle dark mode" title="Toggle Dark / Light Mode" class="hidden sm:flex w-9 h-9 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 items-center justify-center text-sm transition shrink-0">
           <span id="themeToggleIcon">🌙</span>
         </button>
         <button onclick="openTutorialModal()" class="hidden md:inline-flex px-3 py-1.5 rounded-lg text-xs font-bold border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-900 items-center gap-1.5 transition">
@@ -558,7 +559,7 @@
         <div class="flex flex-wrap items-center gap-2.5">
           <div class="relative flex-1 min-w-[220px]">
             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔎</span>
-            <input type="search" id="archiveSearchInput" oninput="handleArchiveSearch()" placeholder="Search courses or notes... (e.g., Linguistics, IDN2103, Reading)" class="w-full pl-8 pr-8 py-2 text-xs border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-800 transition" />
+            <input type="text" id="archiveSearchInput" oninput="handleArchiveSearch()" placeholder="Search courses or notes... (e.g., Linguistics, IDN2103, Reading)" class="w-full pl-8 pr-8 py-2 text-xs border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-800 transition" />
             <button type="button" id="archiveSearchClearBtn" onclick="clearArchiveSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs font-bold">✕</button>
           </div>
           <button type="button" id="savedNotesFilterBtn" onclick="toggleSavedNotesView()" class="px-3.5 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold flex items-center gap-1.5 transition shrink-0">
