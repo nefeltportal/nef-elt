@@ -153,10 +153,10 @@
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-2">
-              <h1 class="font-extrabold text-base sm:text-lg text-slate-900 tracking-tight leading-none group-hover:text-blue-900 transition">NEF <span class="text-amber-600">ELT</span></h1>
+              <h1 class="font-extrabold text-base sm:text-lg text-slate-900 tracking-tight leading-none whitespace-nowrap group-hover:text-blue-900 transition">NEF <span class="text-amber-600">ELT</span></h1>
               <span id="dbStatusBadge" class="hidden sm:inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">☁️ Cloudflare D1</span>
             </div>
-            <p class="text-[11px] text-slate-500 truncate mt-0.5">Balıkesir University · ELT Portal</p>
+            <p class="text-[10px] sm:text-[11px] text-slate-500 truncate mt-0.5">Balıkesir University · ELT</p>
           </div>
         </button>
       </div>
@@ -169,7 +169,7 @@
           <span id="adminStatusIcon">🔒</span> <span id="adminBtnText" class="hidden sm:inline">Admin Login</span>
         </button>
         <button onclick="openProfileModal()" id="profileActionBtn" class="px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold navy-gradient text-white hover:opacity-95 shadow-sm flex items-center gap-1.5 transition">
-          <span>👤</span> <span id="profileActionText" class="max-w-[110px] sm:max-w-none truncate">Student Sign In</span>
+          <span>👤</span> <span id="profileActionText" class="max-w-[96px] sm:max-w-none truncate">Sign In</span>
         </button>
       </div>
     </div>
@@ -2216,11 +2216,11 @@
             }
           }
           badge.textContent = '☁️ Cloudflare D1 Active';
-          badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+          badge.className = 'hidden sm:inline-flex items-center text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap';
         }
       } catch (err) {
         badge.textContent = 'Local Mode (Offline)';
-        badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200';
+        badge.className = 'hidden sm:inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap';
       }
     }
 
@@ -2250,20 +2250,20 @@
           console.warn('Cloud sync failed with status:', res.status);
           if (badge) {
             badge.textContent = '⚠️ Sync Failed';
-            badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300';
+            badge.className = 'hidden sm:inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300 whitespace-nowrap';
           }
           showToast('⚠️ Sync failed — please retry.');
           return;
         }
         if (badge) {
           badge.textContent = '☁️ Cloudflare D1 Active';
-          badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+          badge.className = 'hidden sm:inline-flex items-center text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap';
         }
       } catch (e) {
         console.warn('Connection error while syncing to cloud:', e);
         if (badge) {
           badge.textContent = '⚠️ Sync Failed';
-          badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300';
+          badge.className = 'hidden sm:inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300 whitespace-nowrap';
         }
         showToast('⚠️ Sync failed — please retry.');
       }
