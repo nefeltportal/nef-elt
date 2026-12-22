@@ -3,91 +3,183 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NEF ELT | Academic Sharing & Gamification Portal</title>
+  <title>NEF ELT | Official Academic Sharing & Gamification Portal</title>
+  <meta name="description" content="Balıkesir University Necatibey Faculty of Education — NEF ELT Academic Sharing & Gamification Portal. Course archive, weekly YDS Vocab & Skills practice, peer Q&A, leaderboard, announcements, and career board." />
+  <meta name="theme-color" content="#0D1F3C" />
+  <link rel="icon" type="image/png" href="favicon.png" />
+
+  <!-- Open Graph / WhatsApp & Social Preview -->
+  <meta property="og:title" content="NEF ELT | Academic Portal" />
+  <meta property="og:description" content="Course archive, weekly YDS Vocab & Skills practice, live Q&A, leaderboard, announcements, and tutoring/job board for NEF ELT." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://nef-elt.pages.dev/" />
+  <meta property="og:image" content="https://nef-elt.pages.dev/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="NEF ELT | Academic Portal" />
+  <meta name="twitter:description" content="Course archive, weekly YDS Vocab & Skills practice, live Q&A, leaderboard & career board." />
+  <meta name="twitter:image" content="https://nef-elt.pages.dev/og-image.png" />
+
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', sans-serif; background-color: #F8FAFC; color: #0F172A; }
-    .navy-gradient { background: linear-gradient(135deg, #1E3A8A 0%, #172554 100%); }
-    .gold-badge { background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%); }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: #F6F7FA;
+      color: #0F172A;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-editorial { font-family: 'Newsreader', Georgia, serif; }
+    .navy-gradient { background: linear-gradient(135deg, #0D1F3C 0%, #173463 60%, #1D407A 100%); }
+    .hero-gradient {
+      background:
+        radial-gradient(circle at 88% 18%, rgba(217, 155, 38, 0.20), transparent 46%),
+        radial-gradient(circle at 12% 85%, rgba(59, 130, 246, 0.14), transparent 42%),
+        linear-gradient(135deg, #0A1931 0%, #122B54 55%, #1A3A6E 100%);
+    }
+    .gold-badge { background: linear-gradient(135deg, #E5A024 0%, #C77E14 100%); }
+    .portal-card {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .portal-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px -12px rgba(13, 31, 60, 0.16);
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tab-section:not(.hidden) { animation: fadeInUp 0.22s ease-out; }
+    .drawer-panel {
+      transform: translateX(-100%);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .drawer-panel.drawer-open { transform: translateX(0); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Top Navbar -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-12 h-12 rounded-full overflow-hidden border border-slate-200 shadow-xs bg-white flex items-center justify-center shrink-0">
-          <img src="logo.png" alt="NEF ELT Logo" class="w-full h-full object-cover" onerror="this.style.display='none'; document.getElementById('logoFallback').classList.remove('hidden');" />
-          <div id="logoFallback" class="hidden w-full h-full navy-gradient flex items-center justify-center text-white font-extrabold text-xs">
-            NEF
-          </div>
+  <!-- Left Slide-Over Navigation Drawer Backdrop -->
+  <div id="navDrawerBackdrop" onclick="closeNavDrawer()" class="hidden fixed inset-0 bg-slate-950/45 backdrop-blur-xs z-40 transition-opacity"></div>
+
+  <!-- Left Slide-Over Navigation Drawer -->
+  <aside id="navDrawer" class="drawer-panel fixed top-0 left-0 h-full w-72 max-w-[85vw] bg-white shadow-2xl border-r border-slate-200 z-50 flex flex-col" aria-label="Portal Navigation">
+    <div class="navy-gradient px-5 py-4 flex items-center justify-between gap-2 text-white">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-full overflow-hidden border border-white/25 bg-white shrink-0 shadow-sm">
+          <img src="logo.png" alt="NEF ELT Logo" class="w-full h-full object-cover" />
         </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="font-extrabold text-lg text-slate-900 tracking-tight">NEF <span class="text-amber-600">ELT</span></h1>
-            <span id="dbStatusBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">☁️ Cloudflare D1</span>
-          </div>
-          <p class="text-xs text-slate-500">ELT Department Academic Sharing & Gamification Portal</p>
+        <div class="min-w-0">
+          <div class="font-extrabold text-sm tracking-tight leading-tight">NEF <span class="text-amber-300">ELT</span> Portal</div>
+          <div class="text-[11px] text-blue-100/80 truncate">Academic Navigation</div>
         </div>
       </div>
+      <button type="button" onclick="closeNavDrawer()" aria-label="Close menu" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-sm font-bold transition shrink-0">
+        ✕
+      </button>
+    </div>
 
-      <div class="flex items-center gap-2 flex-wrap">
-        <button onclick="openTutorialModal()" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-900 flex items-center gap-1.5 transition">
+    <nav class="flex-1 overflow-y-auto p-3 space-y-1">
+      <div class="px-3 pt-1 pb-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Portal Sections</div>
+      <button type="button" onclick="switchTab('home')" id="tab-home" class="tab-btn w-full px-3.5 py-2.5 rounded-xl text-xs font-bold text-left flex items-center gap-2.5 navy-gradient text-white shadow-sm transition">
+        <span class="text-sm">🏠</span> <span>Home</span>
+      </button>
+      <button type="button" onclick="switchTab('archive')" id="tab-archive" class="tab-btn w-full px-3.5 py-2.5 rounded-xl text-xs font-bold text-left flex items-center gap-2.5 text-slate-700 hover:bg-slate-100 transition">
+        <span class="text-sm">📚</span> <span>Academic Archive</span>
+      </button>
+      <button type="button" onclick="switchTab('chat')" id="tab-chat" class="tab-btn w-full px-3.5 py-2.5 rounded-xl text-xs font-bold text-left flex items-center justify-between gap-2 text-slate-700 hover:bg-slate-100 transition">
+        <span class="flex items-center gap-2.5"><span class="text-sm">💬</span> <span>Chat & Q&A</span></span>
+        <span id="chatUnreadDot" class="hidden w-2.5 h-2.5 rounded-full bg-red-600 ring-2 ring-white animate-pulse" title="Unread messages available"></span>
+      </button>
+      <button type="button" onclick="switchTab('yds')" id="tab-yds" class="tab-btn w-full px-3.5 py-2.5 rounded-xl text-xs font-bold text-left flex items-center gap-2.5 text-slate-700 hover:bg-slate-100 transition">
+        <span class="text-sm">🎯</span> <span>Vocab & Skills Arena</span>
+      </button>
+      <button type="button" onclick="switchTab('leaderboard')" id="tab-leaderboard" class="tab-btn w-full px-3.5 py-2.5 rounded-xl text-xs font-bold text-left flex items-center gap-2.5 text-slate-700 hover:bg-slate-100 transition">
+        <span class="text-sm">🏆</span> <span>Leaderboard & Badges</span>
+      </button>
+      <button type="button" onclick="switchTab('announcements')" id="tab-announcements" class="tab-btn w-full px-3.5 py-2.5 rounded-xl text-xs font-bold text-left flex items-center justify-between gap-2 text-slate-700 hover:bg-slate-100 transition">
+        <span class="flex items-center gap-2.5"><span class="text-sm">📢</span> <span>Announcements & Events</span></span>
+        <span id="announcementsUnreadDot" class="hidden w-2.5 h-2.5 rounded-full bg-red-600 ring-2 ring-white animate-pulse" title="New announcement / event posted"></span>
+      </button>
+      <button type="button" onclick="switchTab('jobs')" id="tab-jobs" class="tab-btn w-full px-3.5 py-2.5 rounded-xl text-xs font-bold text-left flex items-center justify-between gap-2 text-slate-700 hover:bg-slate-100 transition">
+        <span class="flex items-center gap-2.5"><span class="text-sm">💼</span> <span>Tutoring & Jobs Board</span></span>
+        <span id="jobsUnreadDot" class="hidden w-2.5 h-2.5 rounded-full bg-red-600 ring-2 ring-white animate-pulse" title="New tutoring / job posting available"></span>
+      </button>
+
+      <div class="pt-4 mt-4 border-t border-slate-100 space-y-1">
+        <div class="px-3 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Quick Actions</div>
+        <button type="button" onclick="closeNavDrawer(); openTutorialModal();" class="w-full px-3.5 py-2 rounded-xl text-xs font-semibold text-left text-slate-600 hover:bg-slate-100 flex items-center gap-2.5 transition">
+          <span>📖</span> <span>How It Works & XP Guide</span>
+        </button>
+        <button type="button" onclick="closeNavDrawer(); openProfileModal();" class="w-full px-3.5 py-2 rounded-xl text-xs font-semibold text-left text-slate-600 hover:bg-slate-100 flex items-center gap-2.5 transition">
+          <span>👤</span> <span>Student Account</span>
+        </button>
+        <button type="button" onclick="closeNavDrawer(); openAdminModal();" class="w-full px-3.5 py-2 rounded-xl text-xs font-semibold text-left text-slate-600 hover:bg-slate-100 flex items-center gap-2.5 transition">
+          <span>🔒</span> <span>Admin Panel</span>
+        </button>
+      </div>
+    </nav>
+
+    <div class="px-4 py-3 border-t border-slate-200 bg-slate-50 text-[10px] text-slate-500 leading-relaxed">
+      <div class="font-bold text-slate-700">Balıkesir University</div>
+      <div>Necatibey Faculty of Education · ELT</div>
+    </div>
+  </aside>
+
+  <!-- Official Single-Row Top Navbar -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30 shadow-[0_1px_12px_rgba(13,31,60,0.05)]">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Three-line Hamburger Menu Button -->
+        <button type="button" id="drawerToggleBtn" onclick="toggleNavDrawer()" aria-label="Open menu" class="relative w-10 h-10 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 flex items-center justify-center transition shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="4" y1="6.5" x2="20" y2="6.5"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17.5" x2="20" y2="17.5"></line>
+          </svg>
+          <span id="menuUnreadDot" class="hidden absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-red-600 ring-2 ring-white animate-pulse"></span>
+        </button>
+
+        <!-- Clickable Brand Identity -->
+        <button type="button" onclick="switchTab('home')" class="flex items-center gap-2.5 text-left min-w-0 group">
+          <div class="w-10 h-10 rounded-full overflow-hidden border border-slate-200 shadow-xs bg-white flex items-center justify-center shrink-0">
+            <img src="logo.png" alt="NEF ELT Logo" class="w-full h-full object-cover" onerror="this.style.display='none'; document.getElementById('logoFallback').classList.remove('hidden');" />
+            <div id="logoFallback" class="hidden w-full h-full navy-gradient flex items-center justify-center text-white font-extrabold text-[11px]">
+              NEF
+            </div>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="font-extrabold text-base sm:text-lg text-slate-900 tracking-tight leading-none group-hover:text-blue-900 transition">NEF <span class="text-amber-600">ELT</span></h1>
+              <span id="dbStatusBadge" class="hidden sm:inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">☁️ Cloudflare D1</span>
+            </div>
+            <p class="text-[11px] text-slate-500 truncate mt-0.5">Balıkesir University · ELT Portal</p>
+          </div>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button onclick="openTutorialModal()" class="hidden md:inline-flex px-3 py-1.5 rounded-lg text-xs font-bold border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-900 items-center gap-1.5 transition">
           <span>📖</span> <span>How It Works</span>
         </button>
-        <button onclick="openAdminModal()" id="adminBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 flex items-center gap-1.5 transition">
-          <span id="adminStatusIcon">🔒</span> <span id="adminBtnText">Admin Login</span>
+        <button onclick="openAdminModal()" id="adminBtn" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 flex items-center gap-1.5 transition">
+          <span id="adminStatusIcon">🔒</span> <span id="adminBtnText" class="hidden sm:inline">Admin Login</span>
         </button>
-        <button onclick="openProfileModal()" id="profileActionBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-bold navy-gradient text-white hover:opacity-95 shadow-sm flex items-center gap-1.5 transition">
-          <span>👤</span> <span id="profileActionText">Student Sign In</span>
+        <button onclick="openProfileModal()" id="profileActionBtn" class="px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold navy-gradient text-white hover:opacity-95 shadow-sm flex items-center gap-1.5 transition">
+          <span>👤</span> <span id="profileActionText" class="max-w-[110px] sm:max-w-none truncate">Student Sign In</span>
         </button>
       </div>
     </div>
 
-    <!-- Student Profile Card -->
-    <div class="max-w-6xl mx-auto px-4 pb-3">
-      <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-4">
-        <div class="flex items-center gap-3 min-w-[260px] flex-1 max-w-md">
-          <div id="userAvatar" class="w-11 h-11 rounded-full navy-gradient text-white font-bold flex items-center justify-center text-base shadow-sm shrink-0">
-            G
-          </div>
-          <div class="flex-1">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span id="userNameDisplay" class="font-bold text-slate-900 text-sm">Guest Student</span>
-              <span id="userGradeDisplay" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-blue-100 text-blue-900">Guest</span>
-            </div>
-            <div class="flex items-center justify-between text-xs mt-1">
-              <span id="userRankDisplay" class="font-semibold text-blue-900">Freshman Observer</span>
-              <span id="xpToNextDisplay" class="text-[11px] text-slate-400">250 XP to Active Contributor</span>
-            </div>
-            <div class="w-full bg-slate-200 h-1.5 rounded-full mt-1.5 overflow-hidden">
-              <div id="xpProgressBar" class="bg-amber-500 h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
-            </div>
-          </div>
-          <div class="text-right shrink-0 pl-2">
-            <span class="font-extrabold text-amber-600 text-sm"><span id="userXpDisplay">0</span> XP</span>
-          </div>
-        </div>
-
-        <div class="flex flex-col gap-1.5 flex-1 min-w-[240px]">
-          <div id="userActiveBadgesRow" class="flex items-center gap-1.5 flex-wrap"></div>
-          <div id="guestHintBox" class="text-xs text-slate-500 bg-white px-3 py-1.5 rounded-xl border border-slate-200">
-            Sign in via <strong>Student Sign In</strong> (top right) to appear on the Leaderboard, save progress, and post in Chat, Notes, and Submissions.
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Admin Control Bar -->
+    <!-- Admin Control Bar (visible only in Admin Mode) -->
     <div id="adminBanner" class="hidden max-w-6xl mx-auto px-4 pb-3">
       <div class="bg-amber-50 border border-amber-300 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 flex-wrap">
           <span class="px-2 py-1 rounded-md bg-amber-600 text-white text-[10px] font-extrabold uppercase">Admin Access Active</span>
-          <span class="text-xs text-slate-700">Manage pending notes, flagged questions, announcements, job posts, courses, the Vocab & Skills pool, and chat.</span>
+          <span class="text-xs text-slate-700">Manage pending notes, flagged questions, announcements, job posts, courses, users, and chat.</span>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <button onclick="openPendingNotesModal()" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-[11px] font-bold hover:opacity-95 flex items-center gap-1.5">
@@ -110,38 +202,221 @@
         </div>
       </div>
     </div>
-
-    <!-- 6 Main Tabs -->
-    <nav class="max-w-6xl mx-auto px-4 pb-3 flex items-center gap-2 overflow-x-auto no-scrollbar">
-      <button onclick="switchTab('archive')" id="tab-archive" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap navy-gradient text-white shadow-sm transition">
-        📚 Academic Archive (Courses)
-      </button>
-      <button onclick="switchTab('chat')" id="tab-chat" class="tab-btn relative px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5">
-        <span>💬 Chat & Q&A</span>
-        <span id="chatUnreadDot" class="hidden w-2.5 h-2.5 rounded-full bg-red-600 ring-2 ring-white animate-pulse" title="Unread messages available"></span>
-      </button>
-      <button onclick="switchTab('yds')" id="tab-yds" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-        🎯 Vocab & Skills Arena
-      </button>
-      <button onclick="switchTab('leaderboard')" id="tab-leaderboard" class="tab-btn px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-        🏆 Leaderboard & Badges
-      </button>
-      <button onclick="switchTab('announcements')" id="tab-announcements" class="tab-btn relative px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5">
-        <span>📢 Announcements & Events</span>
-        <span id="announcementsUnreadDot" class="hidden w-2.5 h-2.5 rounded-full bg-red-600 ring-2 ring-white animate-pulse" title="New announcement / event posted"></span>
-      </button>
-      <button onclick="switchTab('jobs')" id="tab-jobs" class="tab-btn relative px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5">
-        <span>💼 Tutoring & Jobs Board</span>
-        <span id="jobsUnreadDot" class="hidden w-2.5 h-2.5 rounded-full bg-red-600 ring-2 ring-white animate-pulse" title="New tutoring / job posting available"></span>
-      </button>
-    </nav>
   </header>
 
   <!-- Main Content -->
   <main class="max-w-6xl mx-auto w-full px-4 py-6 flex-1">
 
+    <!-- Inner Section Context Ribbon (hidden on Home) -->
+    <div id="innerSectionBar" class="hidden mb-5 bg-white border border-slate-200 rounded-2xl px-4 py-2.5 shadow-xs flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 flex-wrap">
+        <button type="button" onclick="switchTab('home')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1 transition">
+          <span>←</span> <span>Home</span>
+        </button>
+        <button type="button" onclick="openNavDrawer()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1 transition">
+          <span>☰</span> <span>Menu</span>
+        </button>
+        <span class="text-slate-300">|</span>
+        <span id="innerSectionTitle" class="text-xs sm:text-sm font-extrabold text-slate-900">Academic Archive</span>
+      </div>
+      <div id="miniProfilePill" class="text-[11px] font-bold px-3 py-1 rounded-full bg-blue-50 text-blue-900 border border-blue-100">
+        Visitor Mode
+      </div>
+    </div>
+
+    <!-- TAB 0: OFFICIAL ENTRANCE HOME PAGE -->
+    <section id="section-home" class="tab-section space-y-6">
+      <!-- Institutional Hero Banner -->
+      <div class="hero-gradient rounded-3xl p-6 sm:p-9 lg:p-11 text-white shadow-xl relative overflow-hidden">
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[10px] sm:text-[11px] font-bold tracking-wider uppercase text-amber-300">
+              <span>Balıkesir University · Necatibey Faculty of Education</span>
+            </div>
+            <h2 class="font-editorial text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold tracking-tight leading-[1.12]">
+              English Language Teaching<br />
+              <span class="text-amber-300">Academic Sharing Portal</span>
+            </h2>
+            <p class="text-sm sm:text-[15px] text-blue-100/90 max-w-xl leading-relaxed">
+              Your official hub for Year 1–4 course notes, weekly YDS Vocab & Skills practice sets, live peer Q&A, department announcements, career listings, and long-term academic rankings.
+            </p>
+            <div class="flex flex-wrap items-center gap-2.5 pt-1">
+              <button type="button" onclick="switchTab('archive')" class="px-5 py-2.5 rounded-xl gold-badge text-white text-xs sm:text-sm font-extrabold shadow-lg hover:opacity-95 transition">
+                📚 Explore Course Archive
+              </button>
+              <button type="button" onclick="switchTab('yds')" class="px-4 py-2.5 rounded-xl bg-white/12 hover:bg-white/20 border border-white/25 text-white text-xs sm:text-sm font-bold backdrop-blur-xs transition">
+                🎯 Weekly Vocab & Skills
+              </button>
+              <button type="button" id="homeHeroAuthBtn" onclick="openProfileModal('register')" class="px-4 py-2.5 rounded-xl bg-white text-blue-950 hover:bg-blue-50 text-xs sm:text-sm font-extrabold shadow-sm transition">
+                👤 Create Free Account
+              </button>
+            </div>
+          </div>
+
+          <!-- 2x2 Frosted Live Metrics -->
+          <div class="lg:col-span-5 grid grid-cols-2 gap-3">
+            <div class="rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs p-4">
+              <div class="text-[11px] font-semibold text-blue-100/80">Curriculum Courses</div>
+              <div id="homeStatCourses" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">44</div>
+              <div class="text-[10px] text-amber-300 font-bold mt-1">Year 1 – Year 4</div>
+            </div>
+            <div class="rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs p-4">
+              <div class="text-[11px] font-semibold text-blue-100/80">Weekly Practice</div>
+              <div id="homeStatWeekly" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">100</div>
+              <div class="text-[10px] text-amber-300 font-bold mt-1">50 Vocab + 50 Skills</div>
+            </div>
+            <div class="rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs p-4">
+              <div class="text-[11px] font-semibold text-blue-100/80">Ranked Scholars</div>
+              <div id="homeStatScholars" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">—</div>
+              <div class="text-[10px] text-amber-300 font-bold mt-1">7 Prestige Ranks</div>
+            </div>
+            <div class="rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs p-4">
+              <div class="text-[11px] font-semibold text-blue-100/80">Next Question Swap</div>
+              <div id="homeStatRotation" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">—</div>
+              <div class="text-[10px] text-amber-300 font-bold mt-1">Every Monday</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Student Progress & Badges Card -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5 min-w-[260px] flex-1 max-w-lg">
+          <div id="userAvatar" class="w-12 h-12 rounded-2xl navy-gradient text-white font-extrabold flex items-center justify-center text-lg shadow-sm shrink-0">
+            G
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="userNameDisplay" class="font-extrabold text-slate-900 text-sm">Guest Student</span>
+              <span id="userGradeDisplay" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-900 border border-blue-100">Guest</span>
+            </div>
+            <div class="flex items-center justify-between text-xs mt-1 gap-2">
+              <span id="userRankDisplay" class="font-bold text-blue-900 truncate">Freshman Observer</span>
+              <span id="xpToNextDisplay" class="text-[11px] text-slate-400 shrink-0">500 XP to Active Contributor</span>
+            </div>
+            <div class="w-full bg-slate-100 h-2 rounded-full mt-1.5 overflow-hidden border border-slate-200/70">
+              <div id="xpProgressBar" class="bg-amber-500 h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
+            </div>
+          </div>
+          <div class="text-right shrink-0 pl-2">
+            <span class="font-extrabold text-amber-600 text-base"><span id="userXpDisplay">0</span> XP</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1.5 flex-1 min-w-[240px]">
+          <div id="userActiveBadgesRow" class="flex items-center gap-1.5 flex-wrap"></div>
+          <div id="guestHintBox" class="text-xs text-slate-500 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+            Sign in via <strong>Student Sign In</strong> (top right) to appear on the Leaderboard, save progress, and unlock notes, chat, and submissions.
+          </div>
+        </div>
+      </div>
+
+      <!-- Portal Modules Grid (6 Clean Entry Cards) -->
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Portal Sections</h3>
+            <p class="text-xs text-slate-500">Select a section below, or open the left <strong>☰ menu</strong> anytime to switch quickly.</p>
+          </div>
+          <button type="button" onclick="openNavDrawer()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-xs transition">
+            ☰ Open Full Menu
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <button type="button" onclick="switchTab('archive')" class="portal-card text-left bg-white border border-slate-200 hover:border-blue-300 rounded-2xl p-5 shadow-xs flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="w-11 h-11 rounded-xl bg-blue-50 border border-blue-100 text-xl flex items-center justify-center">📚</div>
+              <span id="homeCardArchiveMeta" class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-900 text-[10px] font-bold">Year 1–4 Courses</span>
+            </div>
+            <div>
+              <div class="font-extrabold text-slate-900 text-sm">Academic Archive</div>
+              <p class="text-xs text-slate-500 mt-1 leading-relaxed">Browse semester courses, download approved study notes, upvote resources, and earn +60 XP.</p>
+            </div>
+            <div class="text-xs font-bold text-blue-900 mt-auto">Open Archive →</div>
+          </button>
+
+          <button type="button" onclick="switchTab('yds')" class="portal-card text-left bg-white border border-slate-200 hover:border-emerald-300 rounded-2xl p-5 shadow-xs flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-100 text-xl flex items-center justify-center">🎯</div>
+              <span id="homeCardYdsMeta" class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[10px] font-bold">50 Vocab + 50 Skills</span>
+            </div>
+            <div>
+              <div class="font-extrabold text-slate-900 text-sm">Vocab & Skills Arena</div>
+              <p class="text-xs text-slate-500 mt-1 leading-relaxed">Weekly rotating YDS practice, flashcards, permanent Word Notebook, and monthly bonus calendar.</p>
+            </div>
+            <div class="text-xs font-bold text-emerald-800 mt-auto">Start Practicing →</div>
+          </button>
+
+          <button type="button" onclick="switchTab('leaderboard')" class="portal-card text-left bg-white border border-slate-200 hover:border-amber-300 rounded-2xl p-5 shadow-xs flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="w-11 h-11 rounded-xl bg-amber-50 border border-amber-100 text-xl flex items-center justify-center">🏆</div>
+              <span id="homeCardLbMeta" class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[10px] font-bold">Open to Everyone</span>
+            </div>
+            <div>
+              <div class="font-extrabold text-slate-900 text-sm">Leaderboard & Badges</div>
+              <p class="text-xs text-slate-500 mt-1 leading-relaxed">Track top contributors across 7 long-term academic ranks and 4 separate mastery badge tracks.</p>
+            </div>
+            <div class="text-xs font-bold text-amber-700 mt-auto">View Rankings →</div>
+          </button>
+
+          <button type="button" onclick="switchTab('chat')" class="portal-card text-left bg-white border border-slate-200 hover:border-indigo-300 rounded-2xl p-5 shadow-xs flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="w-11 h-11 rounded-xl bg-indigo-50 border border-indigo-100 text-xl flex items-center justify-center">💬</div>
+              <span id="homeCardChatMeta" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">🔒 Members Only</span>
+            </div>
+            <div>
+              <div class="font-extrabold text-slate-900 text-sm">Chat & Q&A Space</div>
+              <p class="text-xs text-slate-500 mt-1 leading-relaxed">Ask exam prep questions, request course notes, and help classmates in a clean 14-day feed.</p>
+            </div>
+            <div class="text-xs font-bold text-indigo-800 mt-auto">Open Chat →</div>
+          </button>
+
+          <button type="button" onclick="switchTab('announcements')" class="portal-card text-left bg-white border border-slate-200 hover:border-rose-300 rounded-2xl p-5 shadow-xs flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="w-11 h-11 rounded-xl bg-rose-50 border border-rose-100 text-xl flex items-center justify-center">📢</div>
+              <span id="homeCardAnnMeta" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">🔒 Members Only</span>
+            </div>
+            <div>
+              <div class="font-extrabold text-slate-900 text-sm">Announcements & Events</div>
+              <p class="text-xs text-slate-500 mt-1 leading-relaxed">Stay up to date on department notices, academic calendar highlights, and club events.</p>
+            </div>
+            <div class="text-xs font-bold text-rose-800 mt-auto">View Notices →</div>
+          </button>
+
+          <button type="button" onclick="switchTab('jobs')" class="portal-card text-left bg-white border border-slate-200 hover:border-purple-300 rounded-2xl p-5 shadow-xs flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="w-11 h-11 rounded-xl bg-purple-50 border border-purple-100 text-xl flex items-center justify-center">💼</div>
+              <span id="homeCardJobsMeta" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">🔒 Members Only</span>
+            </div>
+            <div>
+              <div class="font-extrabold text-slate-900 text-sm">Tutoring & Jobs Board</div>
+              <p class="text-xs text-slate-500 mt-1 leading-relaxed">Discover private tutoring requests, internships, and language school opportunities in Balıkesir.</p>
+            </div>
+            <div class="text-xs font-bold text-purple-800 mt-auto">Browse Listings →</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Institutional Access Info Strip -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 shadow-xs">
+        <div class="flex items-start gap-3 max-w-2xl">
+          <div class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 text-lg flex items-center justify-center shrink-0">📖</div>
+          <div>
+            <div class="text-sm font-extrabold text-slate-900">New to NEF ELT Portal?</div>
+            <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
+              Learn how XP, monthly 5th-day check-in bonuses, weekly question rotation, separate mastery badge tracks, and Visitor vs. Member privacy rules work.
+            </p>
+          </div>
+        </div>
+        <button type="button" onclick="openTutorialModal()" class="px-4 py-2.5 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-950 text-xs font-bold shrink-0 transition">
+          Read Full Guide →
+        </button>
+      </div>
+    </section>
+
     <!-- TAB 1: ACADEMIC ARCHIVE -->
-    <section id="section-archive" class="tab-section space-y-5">
+    <section id="section-archive" class="tab-section hidden space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-xl font-extrabold text-slate-900">Academic Archive & Course Notes</h2>
@@ -502,6 +777,30 @@
     </section>
 
   </main>
+
+  <!-- Official Institutional Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-10">
+    <div class="max-w-6xl mx-auto px-4 py-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full overflow-hidden border border-slate-200 bg-white shrink-0">
+          <img src="logo.png" alt="NEF ELT" class="w-full h-full object-cover" />
+        </div>
+        <div>
+          <div class="font-extrabold text-sm text-slate-900">NEF <span class="text-amber-600">ELT</span> Academic Portal</div>
+          <div class="text-[11px] text-slate-500">Balıkesir University · Necatibey Faculty of Education · ELT Department</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-semibold text-slate-600">
+        <button type="button" onclick="switchTab('home')" class="hover:text-blue-900 transition">Home</button>
+        <button type="button" onclick="switchTab('archive')" class="hover:text-blue-900 transition">Courses</button>
+        <button type="button" onclick="switchTab('yds')" class="hover:text-blue-900 transition">Vocab & Skills</button>
+        <button type="button" onclick="switchTab('leaderboard')" class="hover:text-blue-900 transition">Leaderboard</button>
+        <button type="button" onclick="openTutorialModal()" class="hover:text-blue-900 transition">How It Works</button>
+        <span class="px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-[10px] font-bold text-slate-500">Powered by Cloudflare D1</span>
+      </div>
+    </div>
+  </footer>
 
   <!-- MODAL: PORTAL GUIDE (TUTORIAL) -->
   <div id="tutorialModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
@@ -1437,7 +1736,7 @@
     let expandedCourseCodes = new Set();
     let expandedCommentNoteIds = new Set();
     let currentChatCategory = 'all';
-    let activeTabName = 'archive';
+    let activeTabName = 'home';
     let ydsAnswered = false;
     let currentYdsTrack = 'vocab';
     let currentSkillsTypeFilter = 'all';
@@ -1699,6 +1998,14 @@
       updateChatUnreadBadge();
       updateAnnouncementsUnreadBadge();
       updateJobsUnreadBadge();
+      const menuDot = document.getElementById('menuUnreadDot');
+      if (menuDot) {
+        const hasAny = ['chatUnreadDot', 'announcementsUnreadDot', 'jobsUnreadDot'].some(id => {
+          const el = document.getElementById(id);
+          return el && !el.classList.contains('hidden');
+        });
+        menuDot.classList.toggle('hidden', !hasAny);
+      }
     }
 
     function formatRemainingDays(createdAt) {
@@ -2051,8 +2358,9 @@
         document.getElementById('guestHintBox').innerHTML = `✅ Signed in as <strong>${escapeHtml(formatDisplayAuthor(userProfile.name))}</strong>. Your XP, saved words, and badges sync to the cloud.`;
       } else {
         document.getElementById('profileActionText').textContent = 'Student Sign In';
-        document.getElementById('guestHintBox').innerHTML = `Sign in via <strong>Student Sign In</strong> (top right) to appear on the Leaderboard, save progress, and post in Chat, Notes, and Submissions.`;
+        document.getElementById('guestHintBox').innerHTML = `Sign in via <strong>Student Sign In</strong> (top right) to appear on the Leaderboard, save progress, and unlock notes, chat, and submissions.`;
       }
+      if (typeof updateHomeDashboard === 'function') updateHomeDashboard();
     }
 
     function updateActionButtonsForRole() {
@@ -2066,39 +2374,149 @@
       }
     }
 
+    const SECTION_TITLES = {
+      home: 'Home',
+      archive: '📚 Academic Archive & Course Notes',
+      chat: '💬 Live Chat & Q&A Space',
+      yds: '🎯 Weekly Vocab & Skills Arena',
+      leaderboard: '🏆 Leaderboard & Mastery Badges',
+      announcements: '📢 Announcements & Events',
+      jobs: '💼 Tutoring, Internship & Jobs Board'
+    };
+
+    function openNavDrawer() {
+      const drawer = document.getElementById('navDrawer');
+      const backdrop = document.getElementById('navDrawerBackdrop');
+      if (backdrop) backdrop.classList.remove('hidden');
+      if (drawer) drawer.classList.add('drawer-open');
+    }
+
+    function closeNavDrawer() {
+      const drawer = document.getElementById('navDrawer');
+      const backdrop = document.getElementById('navDrawerBackdrop');
+      if (drawer) drawer.classList.remove('drawer-open');
+      if (backdrop) backdrop.classList.add('hidden');
+    }
+
+    function toggleNavDrawer() {
+      const drawer = document.getElementById('navDrawer');
+      if (drawer && drawer.classList.contains('drawer-open')) {
+        closeNavDrawer();
+      } else {
+        openNavDrawer();
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeNavDrawer();
+    });
+
+    function updateHomeDashboard() {
+      const coursesEl = document.getElementById('homeStatCourses');
+      const weeklyEl = document.getElementById('homeStatWeekly');
+      const scholarsEl = document.getElementById('homeStatScholars');
+      const rotEl = document.getElementById('homeStatRotation');
+      const heroAuthBtn = document.getElementById('homeHeroAuthBtn');
+      const miniPill = document.getElementById('miniProfilePill');
+
+      if (coursesEl) coursesEl.textContent = String((coursesData || []).length || 44);
+      if (weeklyEl) weeklyEl.textContent = String((Number(totalVocabCount) || 50) + (Number(totalSkillsCount) || 50));
+      if (scholarsEl) scholarsEl.textContent = String((leaderboardData || []).length || 0);
+      if (rotEl) {
+        const d = Number(weeklyMeta?.daysUntilNextMonday) || 7;
+        rotEl.textContent = `${d} Day${d === 1 ? '' : 's'}`;
+      }
+
+      const member = isMemberOrAdmin();
+      if (heroAuthBtn) {
+        if (member) {
+          heroAuthBtn.textContent = '🏆 Leaderboard & Ranks';
+          heroAuthBtn.setAttribute('onclick', "switchTab('leaderboard')");
+        } else {
+          heroAuthBtn.textContent = '👤 Create Free Account';
+          heroAuthBtn.setAttribute('onclick', "openProfileModal('register')");
+        }
+      }
+
+      if (miniPill) {
+        if (userProfile.isRegistered && studentToken) {
+          miniPill.textContent = `${formatDisplayAuthor(userProfile.name)} • ${userProfile.xp} XP`;
+          miniPill.className = 'text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200';
+        } else if (isAdmin) {
+          miniPill.textContent = '🛡️ Admin Mode Active';
+          miniPill.className = 'text-[11px] font-bold px-3 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-300';
+        } else {
+          miniPill.textContent = 'Visitor Mode';
+          miniPill.className = 'text-[11px] font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200';
+        }
+      }
+
+      // Live module status badges on Home cards
+      const setPill = (id, text, cls) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = text;
+        el.className = `px-2.5 py-0.5 rounded-full text-[10px] font-bold ${cls}`;
+      };
+      setPill('homeCardArchiveMeta', member ? `${(coursesData || []).length} Courses • Open` : `${(coursesData || []).length} Courses · Notes Locked`, member ? 'bg-blue-50 text-blue-900' : 'bg-slate-100 text-slate-600');
+      setPill('homeCardYdsMeta', member ? `${totalVocabCount} + ${totalSkillsCount} Weekly` : '1 Sample Preview', 'bg-emerald-50 text-emerald-800');
+      setPill('homeCardLbMeta', `${(leaderboardData || []).length} Scholars`, 'bg-amber-50 text-amber-800');
+      if (member) {
+        setPill('homeCardChatMeta', `${(chatMessagesData || []).length} Active`, 'bg-indigo-50 text-indigo-800');
+        setPill('homeCardAnnMeta', `${(announcementsData || []).filter(a => a.status !== 'pending').length} Notices`, 'bg-rose-50 text-rose-800');
+        setPill('homeCardJobsMeta', `${(jobsData || []).filter(j => j.status !== 'pending').length} Listings`, 'bg-purple-50 text-purple-800');
+      } else {
+        setPill('homeCardChatMeta', '🔒 Members Only', 'bg-slate-100 text-slate-600');
+        setPill('homeCardAnnMeta', '🔒 Members Only', 'bg-slate-100 text-slate-600');
+        setPill('homeCardJobsMeta', '🔒 Members Only', 'bg-slate-100 text-slate-600');
+      }
+    }
+
     function switchTab(tabName) {
-      activeTabName = tabName;
+      const target = document.getElementById(`section-${tabName}`) ? tabName : 'home';
+      activeTabName = target;
+      closeNavDrawer();
+
       document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
-      document.getElementById(`section-${tabName}`).classList.remove('hidden');
+      document.getElementById(`section-${target}`).classList.remove('hidden');
 
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.classList.remove('navy-gradient', 'text-white', 'shadow-sm');
-        btn.classList.add('bg-slate-100', 'text-slate-700');
+        btn.classList.add('text-slate-700', 'hover:bg-slate-100');
       });
-      const activeBtn = document.getElementById(`tab-${tabName}`);
-      activeBtn.classList.remove('bg-slate-100', 'text-slate-700');
-      activeBtn.classList.add('navy-gradient', 'text-white', 'shadow-sm');
+      const activeBtn = document.getElementById(`tab-${target}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-slate-700', 'hover:bg-slate-100');
+        activeBtn.classList.add('navy-gradient', 'text-white', 'shadow-sm');
+      }
 
-      if (tabName === 'chat') {
+      const innerBar = document.getElementById('innerSectionBar');
+      const innerTitle = document.getElementById('innerSectionTitle');
+      if (innerBar) innerBar.classList.toggle('hidden', target === 'home');
+      if (innerTitle) innerTitle.textContent = SECTION_TITLES[target] || 'NEF ELT Portal';
+
+      if (target === 'chat') {
         pruneExpiredChatMessages();
         lastChatSeenAt = Math.max(Date.now(), getLatestChatTimestamp());
         localStorage.setItem('nef_elt_v3_chat_seen_at', String(lastChatSeenAt));
         renderChatMessages();
       }
-      if (tabName === 'announcements') {
+      if (target === 'announcements') {
         lastAnnouncementsSeenAt = Math.max(Date.now(), getLatestApprovedAnnouncementTimestamp());
         localStorage.setItem('nef_elt_v3_announcements_seen_at', String(lastAnnouncementsSeenAt));
         renderAnnouncements();
       }
-      if (tabName === 'jobs') {
+      if (target === 'jobs') {
         lastJobsSeenAt = Math.max(Date.now(), getLatestApprovedJobTimestamp());
         localStorage.setItem('nef_elt_v3_jobs_seen_at', String(lastJobsSeenAt));
         renderJobs();
       }
 
       updateAllUnreadBadges();
-      if (tabName === 'leaderboard') renderLeaderboard();
-      if (tabName === 'yds') updateStudyProgressUI();
+      updateHomeDashboard();
+      if (target === 'leaderboard') renderLeaderboard();
+      if (target === 'yds') updateStudyProgressUI();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function updatePendingNotesBadge() {
@@ -4939,6 +5357,7 @@
       renderJobs();
       updateAllUnreadBadges();
       updateStudyProgressUI();
+      updateHomeDashboard();
     }
 
     renderAll();
