@@ -2031,11 +2031,13 @@
       const rank = getLoyaltyRankInfo(userProfile.xp);
       document.getElementById('userRankDisplay').textContent = rank.title;
       const remaining = Math.max(0, rank.nextXp - userProfile.xp);
-      document.getElementById('xpToNextDisplay').textContent = userProfile.xp >= 1500
+      document.getElementById('xpToNextDisplay').textContent = userProfile.xp >= 20000
         ? 'Max Loyalty Rank!'
         : `${remaining} XP to ${rank.nextTitle}`;
 
-      const pct = Math.min(100, Math.round(((userProfile.xp - rank.prevXp) / (rank.nextXp - rank.prevXp)) * 100));
+      const pct = rank.nextXp > rank.prevXp
+        ? Math.min(100, Math.round(((userProfile.xp - rank.prevXp) / (rank.nextXp - rank.prevXp)) * 100))
+        : 100;
       document.getElementById('xpProgressBar').style.width = `${pct}%`;
 
       const badgesRow = document.getElementById('userActiveBadgesRow');
@@ -2044,14 +2046,12 @@
         ? userBadges.map(b => `<span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${b.cls}">${b.label}</span>`).join('')
         : '<span class="text-[11px] text-slate-400">Mastery Badges: Earn them by completing portal activities</span>';
 
-      if (userProfile.isRegistered) {
+      if (userProfile.isRegistered && studentToken) {
         document.getElementById('profileActionText').textContent = formatDisplayAuthor(userProfile.name);
         document.getElementById('guestHintBox').innerHTML = `✅ Signed in as <strong>${escapeHtml(formatDisplayAuthor(userProfile.name))}</strong>. Your XP, saved words, and badges sync to the cloud.`;
-        document.getElementById('logoutStudentBtn').classList.remove('hidden');
       } else {
         document.getElementById('profileActionText').textContent = 'Student Sign In';
         document.getElementById('guestHintBox').innerHTML = `Sign in via <strong>Student Sign In</strong> (top right) to appear on the Leaderboard, save progress, and post in Chat, Notes, and Submissions.`;
-        document.getElementById('logoutStudentBtn').classList.add('hidden');
       }
     }
 
@@ -4257,22 +4257,24 @@
         return;
       }
       showAuthError('');
+      let res, data;
       try {
-        const res = await fetch('/api/auth/login', {
+        res = await fetch('/api/auth/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email, password })
         });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.ok) {
-          showAuthError(data.error || 'Incorrect email or password.');
-          return;
-        }
-        applySignedInStudent(data.user, data.token);
-        showToast(`Welcome back, ${data.user.name}!`);
+        data = await res.json().catch(() => ({}));
       } catch {
         showAuthError('Network error. Please try again.');
+        return;
       }
+      if (!res.ok || !data.ok) {
+        showAuthError(data.error || 'Incorrect email or password.');
+        return;
+      }
+      applySignedInStudent(data.user, data.token);
+      showToast(`Welcome back, ${data.user.name}!`);
     }
 
     async function submitStudentRegister() {
@@ -4285,22 +4287,24 @@
         return;
       }
       showAuthError('');
+      let res, data;
       try {
-        const res = await fetch('/api/auth/register', {
+        res = await fetch('/api/auth/register', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ name, grade, email, password })
         });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.ok) {
-          showAuthError(data.error || 'Could not create account.');
-          return;
-        }
-        applySignedInStudent(data.user, data.token);
-        showToast(`Welcome to NEF ELT, ${data.user.name}! Full portal access unlocked.`);
+        data = await res.json().catch(() => ({}));
       } catch {
         showAuthError('Network error. Please try again.');
+        return;
       }
+      if (!res.ok || !data.ok) {
+        showAuthError(data.error || 'Could not create account.');
+        return;
+      }
+      applySignedInStudent(data.user, data.token);
+      showToast(`Welcome to NEF ELT, ${data.user.name}! Full portal access unlocked.`);
     }
 
     async function submitForgotPassword() {
