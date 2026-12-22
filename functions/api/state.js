@@ -1,4 +1,4 @@
-import { isRequestAdmin, jsonResponse } from "./_auth.js";
+import { getRequestAuth, getTurkeyDateInfo, jsonResponse } from "./_auth.js";
 
 const ALL_KEYS = [
   "faculty",
@@ -36,6 +36,56 @@ async function loadCurrentState(db) {
     }
   }
   return state;
+}
+
+async function loadActiveWeeklySets(db) {
+  const dateInfo = getTurkeyDateInfo();
+  const out = {
+    vocab: null,
+    skills: null,
+    weeklyMeta: {
+      weekNumber: dateInfo.weekNumber,
+      daysUntilNextMonday: dateInfo.daysUntilNextMonday,
+      monthKey: dateInfo.monthKey,
+      dayKey: dateInfo.dayKey,
+      todayDay: dateInfo.day,
+      daysInMonth: dateInfo.daysInMonth,
+      vocabPackTitle: "",
+      skillsPackTitle: "",
+      vocabPackCount: 0,
+      skillsPackCount: 0,
+    },
+  };
+
+  try {
+    const { results } = await db
+      .prepare("SELECT track, pack_index, title, questions_json FROM weekly_packs ORDER BY track, pack_index")
+      .all();
+
+    const vocabPacks = (results || []).filter((r) => r.track === "vocab");
+    const skillsPacks = (results || []).filter((r) => r.track === "skills");
+
+    if (vocabPacks.length > 0) {
+      const idx = Math.abs(dateInfo.weekNumber) % vocabPacks.length;
+      const chosen = vocabPacks[idx];
+      out.vocab = safeParseArray(chosen.questions_json);
+      out.weeklyMeta.vocabPackTitle = chosen.title;
+      out.weeklyMeta.vocabPackIndex = chosen.pack_index;
+      out.weeklyMeta.vocabPackCount = vocabPacks.length;
+    }
+    if (skillsPacks.length > 0) {
+      const idx = Math.abs(dateInfo.weekNumber) % skillsPacks.length;
+      const chosen = skillsPacks[idx];
+      out.skills = safeParseArray(chosen.questions_json);
+      out.weeklyMeta.skillsPackTitle = chosen.title;
+      out.weeklyMeta.skillsPackIndex = chosen.pack_index;
+      out.weeklyMeta.skillsPackCount = skillsPacks.length;
+    }
+  } catch {
+    // Fallback cleanly to portal_state arrays
+  }
+
+  return out;
 }
 
 function mergeCommentsAndReactions(existingComments, incomingComments) {
@@ -84,6 +134,8 @@ function mergeNotes(existing, incoming) {
   }
 
   const existingIds = new Set();
+  const newlyAddedVotesByAuthor = new Map();
+
   const merged = existing.map((ex) => {
     const idStr = String(ex?.id);
     existingIds.add(idStr);
@@ -91,11 +143,22 @@ function mergeNotes(existing, incoming) {
     if (!inc) return ex;
 
     const updated = { ...ex };
-    // Allow non-admin community interactions while keeping status/title/author authoritative
     if (Array.isArray(inc.helpfulVotes)) {
-      const set = new Set(Array.isArray(ex.helpfulVotes) ? ex.helpfulVotes : []);
-      inc.helpfulVotes.forEach((v) => set.add(v));
+      const prevVotes = Array.isArray(ex.helpfulVotes) ? ex.helpfulVotes : [];
+      const set = new Set(prevVotes);
+      let addedCount = 0;
+      inc.helpfulVotes.forEach((v) => {
+        if (!set.has(v)) {
+          set.add(v);
+          addedCount++;
+        }
+      });
       updated.helpfulVotes = Array.from(set);
+      if (addedCount > 0 && ex.author && prevVotes.length < 10) {
+        const allowed = Math.min(addedCount, 10 - prevVotes.length);
+        const authorKey = String(ex.author).trim().toLowerCase();
+        newlyAddedVotesByAuthor.set(authorKey, (newlyAddedVotesByAuthor.get(authorKey) || 0) + allowed);
+      }
     }
     if (Array.isArray(inc.helpfulVoters)) {
       const set = new Set(Array.isArray(ex.helpfulVoters) ? ex.helpfulVoters : []);
@@ -120,7 +183,7 @@ function mergeNotes(existing, incoming) {
       newItems.push({ ...inc, status: "pending" });
     }
   }
-  return [...newItems, ...merged];
+  return { notes: [...newItems, ...merged], newlyAddedVotesByAuthor };
 }
 
 function mergePendingItems(existing, incoming) {
@@ -184,81 +247,194 @@ function mergeFlaggedQuestions(existing, incoming) {
   return [...newItems, ...existing];
 }
 
-function mergeLeaderboard(existing, incoming) {
-  const byName = new Map();
+function sanitizeLeaderboardForPublic(lb, includeNotebookForUserId = null) {
+  return (Array.isArray(lb) ? lb : []).map((u) => {
+    if (!u || typeof u !== "object") return u;
+    const isSelf = includeNotebookForUserId != null && Number(u.userId) === Number(includeNotebookForUserId);
+    const copy = {
+      id: u.id,
+      userId: u.userId || null,
+      name: u.name,
+      grade: u.grade,
+      xp: Number(u.xp) || 0,
+      notesCount: Number(u.notesCount) || 0,
+      totalYdsCorrect: Number(u.totalYdsCorrect) || 0,
+      communityContribCount: Number(u.communityContribCount) || 0,
+      streak: Number(u.streak) || 0,
+      streakMonth: u.streakMonth || "",
+      checkedInDays: Array.isArray(u.checkedInDays) ? u.checkedInDays : [],
+      lastCheckInDate: u.lastCheckInDate || "",
+    };
+    if (isSelf) {
+      copy.notebook = Array.isArray(u.notebook) ? u.notebook : [];
+      copy.dailyStudyStats = u.dailyStudyStats || null;
+    }
+    return copy;
+  });
+}
+
+function mergeStudentOwnLeaderboard(existing, incoming, studentUser, voteAwards) {
+  const { monthKey } = getTurkeyDateInfo();
+  const byKey = new Map();
   const order = [];
+
+  const getKey = (u) =>
+    u.userId != null ? `uid:${u.userId}` : `name:${String(u.name || "").trim().toLowerCase()}`;
 
   for (const u of existing) {
     if (!u || !u.name) continue;
-    const key = String(u.name).trim().toLowerCase();
-    if (!byName.has(key)) order.push(key);
-    byName.set(key, { ...u });
+    const k = getKey(u);
+    if (!byKey.has(k)) order.push(k);
+    byKey.set(k, { ...u });
   }
 
-  for (const u of incoming) {
-    if (!u || !u.name) continue;
-    const key = String(u.name).trim().toLowerCase();
-    if (!byName.has(key)) {
-      byName.set(key, { ...u });
-      order.push(key);
-      continue;
-    }
-    const prev = byName.get(key);
-    const merged = { ...prev, ...u };
-    merged.xp = Math.max(Number(prev.xp) || 0, Number(u.xp) || 0);
-    merged.notesCount = Math.max(Number(prev.notesCount) || 0, Number(u.notesCount) || 0);
-    merged.totalYdsCorrect = Math.max(Number(prev.totalYdsCorrect) || 0, Number(u.totalYdsCorrect) || 0);
-    merged.communityContribCount = Math.max(
-      Number(prev.communityContribCount) || 0,
-      Number(u.communityContribCount) || 0
-    );
-    merged.streak = Math.max(Number(prev.streak) || 0, Number(u.streak) || 0);
-    if (!u.lastCheckInDate && prev.lastCheckInDate) {
-      merged.lastCheckInDate = prev.lastCheckInDate;
-    }
-
-    // Union notebook entries by lowercase word
-    const nbMap = new Map();
-    const prevNb = Array.isArray(prev.notebook) ? prev.notebook : [];
-    const incNb = Array.isArray(u.notebook) ? u.notebook : [];
-    for (const entry of [...prevNb, ...incNb]) {
-      if (entry && entry.word) {
-        const wKey = String(entry.word).toLowerCase();
-        if (!nbMap.has(wKey)) nbMap.set(wKey, entry);
+  // Apply legitimate helpful-vote XP awards (+15 per valid new vote)
+  for (const [authorLower, count] of voteAwards.entries()) {
+    for (const u of byKey.values()) {
+      if (String(u.name || "").trim().toLowerCase() === authorLower) {
+        u.xp = (Number(u.xp) || 0) + count * 15;
+        break;
       }
     }
-    merged.notebook = Array.from(nbMap.values());
-
-    // Merge dailyStudyStats cleanly (keep latest date, or max counts if same date)
-    const prevStats = prev.dailyStudyStats && typeof prev.dailyStudyStats === "object" ? prev.dailyStudyStats : {};
-    const incStats = u.dailyStudyStats && typeof u.dailyStudyStats === "object" ? u.dailyStudyStats : {};
-    if (prevStats.date && incStats.date && prevStats.date === incStats.date) {
-      merged.dailyStudyStats = {
-        date: incStats.date,
-        solved: Math.max(Number(prevStats.solved) || 0, Number(incStats.solved) || 0),
-        correct: Math.max(Number(prevStats.correct) || 0, Number(incStats.correct) || 0),
-      };
-    } else if (incStats.date) {
-      const prevTime = Date.parse(prevStats.date || "") || 0;
-      const incTime = Date.parse(incStats.date || "") || 0;
-      merged.dailyStudyStats = incTime >= prevTime ? incStats : prevStats;
-    } else if (prevStats.date) {
-      merged.dailyStudyStats = prevStats;
-    }
-
-    byName.set(key, merged);
   }
 
-  return order.map((k) => byName.get(k));
+  // Find authenticated student's incoming entry ONLY (cannot mutate other students)
+  const myIncoming = incoming.find(
+    (u) =>
+      u &&
+      ((u.userId != null && Number(u.userId) === Number(studentUser.id)) ||
+        String(u.name || "").trim().toLowerCase() === String(studentUser.name || "").trim().toLowerCase())
+  );
+
+  if (myIncoming) {
+    const myKey = `uid:${studentUser.id}`;
+    const prev = byKey.get(myKey);
+    const sameMonth = prev && prev.streakMonth === monthKey;
+    const incSameMonth = myIncoming.streakMonth === monthKey;
+
+    let mergedDays = [];
+    if (sameMonth && Array.isArray(prev.checkedInDays)) {
+      mergedDays = [...prev.checkedInDays];
+    }
+    if (incSameMonth && Array.isArray(myIncoming.checkedInDays)) {
+      const daySet = new Set(mergedDays.map(Number));
+      myIncoming.checkedInDays.forEach((d) => {
+        const n = Number(d);
+        if (Number.isInteger(n) && n >= 1 && n <= 31) daySet.add(n);
+      });
+      mergedDays = Array.from(daySet).sort((a, b) => a - b);
+    }
+
+    const updated = {
+      id: prev?.id || myIncoming.id || Date.now(),
+      userId: studentUser.id,
+      name: studentUser.name,
+      grade: myIncoming.grade || prev?.grade || studentUser.grade,
+      xp: Math.max(Number(prev?.xp) || 0, Number(myIncoming.xp) || 0),
+      // notesCount is authoritative from server/admin approval
+      notesCount: Number(prev?.notesCount) || 0,
+      totalYdsCorrect: Math.max(Number(prev?.totalYdsCorrect) || 0, Number(myIncoming.totalYdsCorrect) || 0),
+      communityContribCount: Math.max(
+        Number(prev?.communityContribCount) || 0,
+        Number(myIncoming.communityContribCount) || 0
+      ),
+      streakMonth: monthKey,
+      checkedInDays: mergedDays,
+      streak: mergedDays.length,
+      lastCheckInDate: myIncoming.lastCheckInDate || prev?.lastCheckInDate || "",
+      // Authoritatively accept the authenticated student's OWN notebook so deletions permanently persist!
+      notebook: Array.isArray(myIncoming.notebook) ? myIncoming.notebook : Array.isArray(prev?.notebook) ? prev.notebook : [],
+      dailyStudyStats: myIncoming.dailyStudyStats || prev?.dailyStudyStats || null,
+    };
+
+    if (!byKey.has(myKey)) order.push(myKey);
+    byKey.set(myKey, updated);
+  }
+
+  return order.map((k) => byKey.get(k));
 }
 
-export async function onRequestGet({ env }) {
+export async function onRequestGet({ request, env }) {
   if (!env.DB) {
     return jsonResponse({ status: "error", error: "Database binding missing" }, 500);
   }
   try {
+    const auth = await getRequestAuth(request, env);
     const state = await loadCurrentState(env.DB);
-    return jsonResponse({ status: "ok", ...state }, 200);
+    const weekly = await loadActiveWeeklySets(env.DB);
+
+    const activeVocab = weekly.vocab && weekly.vocab.length > 0 ? weekly.vocab : state.ydsQuestions;
+    const activeSkills = weekly.skills && weekly.skills.length > 0 ? weekly.skills : state.ydsSkills;
+
+    // Strict server-side Visitor Mode: zero department notes, chat, jobs, or announcements exposed!
+    if (auth.role === "visitor") {
+      return jsonResponse(
+        {
+          status: "ok",
+          access: "visitor",
+          faculty: state.faculty,
+          courses: state.courses,
+          leaderboard: sanitizeLeaderboardForPublic(state.leaderboard, null),
+          ydsQuestions: activeVocab.slice(0, 1),
+          ydsSkills: activeSkills.slice(0, 1),
+          totalVocabCount: activeVocab.length,
+          totalSkillsCount: activeSkills.length,
+          weeklyMeta: weekly.weeklyMeta,
+          notes: [],
+          chatMessages: [],
+          announcements: [],
+          jobs: [],
+          flaggedQuestions: [],
+        },
+        200
+      );
+    }
+
+    if (auth.role === "student") {
+      return jsonResponse(
+        {
+          status: "ok",
+          access: "student",
+          user: auth.user,
+          faculty: state.faculty,
+          courses: state.courses,
+          leaderboard: sanitizeLeaderboardForPublic(state.leaderboard, auth.user.id),
+          ydsQuestions: activeVocab,
+          ydsSkills: activeSkills,
+          totalVocabCount: activeVocab.length,
+          totalSkillsCount: activeSkills.length,
+          weeklyMeta: weekly.weeklyMeta,
+          notes: state.notes,
+          chatMessages: state.chatMessages,
+          announcements: state.announcements,
+          jobs: state.jobs,
+          flaggedQuestions: [],
+        },
+        200
+      );
+    }
+
+    // Admin sees everything
+    return jsonResponse(
+      {
+        status: "ok",
+        access: "admin",
+        faculty: state.faculty,
+        courses: state.courses,
+        leaderboard: state.leaderboard,
+        ydsQuestions: activeVocab,
+        ydsSkills: activeSkills,
+        totalVocabCount: activeVocab.length,
+        totalSkillsCount: activeSkills.length,
+        weeklyMeta: weekly.weeklyMeta,
+        notes: state.notes,
+        chatMessages: state.chatMessages,
+        announcements: state.announcements,
+        jobs: state.jobs,
+        flaggedQuestions: state.flaggedQuestions,
+      },
+      200
+    );
   } catch (err) {
     return jsonResponse({ status: "error", error: String(err?.message || err) }, 500);
   }
@@ -267,6 +443,11 @@ export async function onRequestGet({ env }) {
 export async function onRequestPost({ request, env }) {
   if (!env.DB) {
     return jsonResponse({ status: "error", error: "Database binding missing" }, 500);
+  }
+
+  const auth = await getRequestAuth(request, env);
+  if (auth.role === "visitor") {
+    return jsonResponse({ status: "error", error: "Member sign-in required to save changes." }, 401);
   }
 
   let body;
@@ -281,7 +462,6 @@ export async function onRequestPost({ request, env }) {
   }
 
   try {
-    const isAdmin = await isRequestAdmin(request, env);
     const current = await loadCurrentState(env.DB);
     const now = Date.now();
     const statements = [];
@@ -291,35 +471,52 @@ export async function onRequestPost({ request, env }) {
         "ON CONFLICT(key) DO UPDATE SET data_json=excluded.data_json, updated_at=excluded.updated_at"
     );
 
-    if (isAdmin) {
+    if (auth.role === "admin") {
       for (const key of ALL_KEYS) {
         if (Array.isArray(body[key])) {
           statements.push(upsertStmt.bind(key, JSON.stringify(body[key]), now));
         }
       }
     } else {
-      for (const key of ALL_KEYS) {
-        if (ADMIN_ONLY_KEYS.includes(key)) continue;
-        if (!Array.isArray(body[key])) continue;
+      let voteAwards = new Map();
 
-        let nextVal;
-        if (key === "notes") {
-          nextVal = mergeNotes(current.notes, body.notes);
-        } else if (key === "announcements") {
-          nextVal = mergePendingItems(current.announcements, body.announcements);
-        } else if (key === "jobs") {
-          nextVal = mergePendingItems(current.jobs, body.jobs);
-        } else if (key === "chatMessages") {
-          nextVal = mergeChatMessages(current.chatMessages, body.chatMessages);
-        } else if (key === "flaggedQuestions") {
-          nextVal = mergeFlaggedQuestions(current.flaggedQuestions, body.flaggedQuestions);
-        } else if (key === "leaderboard") {
-          nextVal = mergeLeaderboard(current.leaderboard, body.leaderboard);
-        } else {
-          continue;
-        }
-
-        statements.push(upsertStmt.bind(key, JSON.stringify(nextVal), now));
+      if (Array.isArray(body.notes)) {
+        const res = mergeNotes(current.notes, body.notes);
+        voteAwards = res.newlyAddedVotesByAuthor;
+        statements.push(upsertStmt.bind("notes", JSON.stringify(res.notes), now));
+      }
+      if (Array.isArray(body.announcements)) {
+        statements.push(
+          upsertStmt.bind("announcements", JSON.stringify(mergePendingItems(current.announcements, body.announcements)), now)
+        );
+      }
+      if (Array.isArray(body.jobs)) {
+        statements.push(
+          upsertStmt.bind("jobs", JSON.stringify(mergePendingItems(current.jobs, body.jobs)), now)
+        );
+      }
+      if (Array.isArray(body.chatMessages)) {
+        statements.push(
+          upsertStmt.bind("chatMessages", JSON.stringify(mergeChatMessages(current.chatMessages, body.chatMessages)), now)
+        );
+      }
+      if (Array.isArray(body.flaggedQuestions)) {
+        statements.push(
+          upsertStmt.bind(
+            "flaggedQuestions",
+            JSON.stringify(mergeFlaggedQuestions(current.flaggedQuestions, body.flaggedQuestions)),
+            now
+          )
+        );
+      }
+      if (Array.isArray(body.leaderboard) || voteAwards.size > 0) {
+        const nextLb = mergeStudentOwnLeaderboard(
+          current.leaderboard,
+          Array.isArray(body.leaderboard) ? body.leaderboard : [],
+          auth.user,
+          voteAwards
+        );
+        statements.push(upsertStmt.bind("leaderboard", JSON.stringify(nextLb), now));
       }
     }
 
@@ -327,7 +524,7 @@ export async function onRequestPost({ request, env }) {
       await env.DB.batch(statements);
     }
 
-    return jsonResponse({ status: "ok", updatedAt: now, isAdmin }, 200);
+    return jsonResponse({ status: "ok", updatedAt: now, role: auth.role, isAdmin: auth.role === "admin" }, 200);
   } catch (err) {
     return jsonResponse({ status: "error", error: String(err?.message || err) }, 500);
   }

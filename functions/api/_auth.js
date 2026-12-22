@@ -1,7 +1,7 @@
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
-function bytesToBase64Url(bytes) {
+export function bytesToBase64Url(bytes) {
   let binary = "";
   for (let i = 0; i < bytes.length; i++) {
     binary += String.fromCharCode(bytes[i]);
@@ -9,7 +9,7 @@ function bytesToBase64Url(bytes) {
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-function base64UrlToBytes(b64url) {
+export function base64UrlToBytes(b64url) {
   const b64 = b64url.replace(/-/g, "+").replace(/_/g, "/");
   const padded = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
   const binary = atob(padded);
@@ -18,6 +18,11 @@ function base64UrlToBytes(b64url) {
     bytes[i] = binary.charCodeAt(i);
   }
   return bytes;
+}
+
+export async function sha256Hex(str) {
+  const buf = new Uint8Array(await crypto.subtle.digest("SHA-256", encoder.encode(String(str ?? ""))));
+  return Array.from(buf).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 export async function timingSafeEqual(a, b) {
@@ -35,6 +40,40 @@ export async function timingSafeEqual(a, b) {
   return diff === 0;
 }
 
+export function randomSalt(byteLen = 16) {
+  const bytes = new Uint8Array(byteLen);
+  crypto.getRandomValues(bytes);
+  return bytesToBase64Url(bytes);
+}
+
+export async function hashPassword(password, salt) {
+  const keyMaterial = await crypto.subtle.importKey(
+    "raw",
+    encoder.encode(String(password)),
+    { name: "PBKDF2" },
+    false,
+    ["deriveBits"]
+  );
+  const saltBytes = base64UrlToBytes(salt);
+  const bits = await crypto.subtle.deriveBits(
+    {
+      name: "PBKDF2",
+      salt: saltBytes,
+      iterations: 100000,
+      hash: "SHA-256",
+    },
+    keyMaterial,
+    256
+  );
+  return bytesToBase64Url(new Uint8Array(bits));
+}
+
+export async function verifyPassword(password, salt, expectedHash) {
+  if (!password || !salt || !expectedHash) return false;
+  const computed = await hashPassword(password, salt);
+  return timingSafeEqual(computed, expectedHash);
+}
+
 async function importHmacKey(secret) {
   return crypto.subtle.importKey(
     "raw",
@@ -45,13 +84,13 @@ async function importHmacKey(secret) {
   );
 }
 
-export async function signAdminToken(secret) {
+function getSigningSecret(env) {
+  return env.ADMIN_SECRET || env.ADMIN_PASSWORD || "";
+}
+
+export async function signToken(payloadObj, secret, ttlMs) {
   const now = Date.now();
-  const payload = {
-    role: "admin",
-    iat: now,
-    exp: now + 24 * 60 * 60 * 1000,
-  };
+  const payload = { ...payloadObj, iat: now, exp: now + ttlMs };
   const payloadB64 = bytesToBase64Url(encoder.encode(JSON.stringify(payload)));
   const key = await importHmacKey(secret);
   const sig = new Uint8Array(
@@ -60,37 +99,121 @@ export async function signAdminToken(secret) {
   return `${payloadB64}.${bytesToBase64Url(sig)}`;
 }
 
-export async function verifyAdminToken(token, secret) {
-  if (!token || !secret || typeof token !== "string") return false;
+export async function verifyTokenPayload(token, secret) {
+  if (!token || !secret || typeof token !== "string") return null;
   const parts = token.split(".");
-  if (parts.length !== 2) return false;
+  if (parts.length !== 2) return null;
   const [payloadB64, sigB64] = parts;
-  if (!payloadB64 || !sigB64) return false;
+  if (!payloadB64 || !sigB64) return null;
 
   const key = await importHmacKey(secret);
   const expectedSig = new Uint8Array(
     await crypto.subtle.sign("HMAC", key, encoder.encode(payloadB64))
   );
-  const expectedSigB64 = bytesToBase64Url(expectedSig);
-  const sigValid = await timingSafeEqual(sigB64, expectedSigB64);
-  if (!sigValid) return false;
+  const sigValid = await timingSafeEqual(sigB64, bytesToBase64Url(expectedSig));
+  if (!sigValid) return null;
 
   try {
-    const payloadJson = decoder.decode(base64UrlToBytes(payloadB64));
-    const payload = JSON.parse(payloadJson);
-    return payload && payload.role === "admin" && Number(payload.exp) > Date.now();
+    const payload = JSON.parse(decoder.decode(base64UrlToBytes(payloadB64)));
+    if (!payload || Number(payload.exp) <= Date.now()) return null;
+    return payload;
   } catch {
-    return false;
+    return null;
   }
 }
 
-export async function isRequestAdmin(request, env) {
-  const secret = env.ADMIN_SECRET || env.ADMIN_PASSWORD;
-  if (!secret) return false;
+export async function signAdminToken(secret) {
+  return signToken({ role: "admin" }, secret, 24 * 60 * 60 * 1000);
+}
+
+export async function signStudentToken(user, secret) {
+  return signToken(
+    {
+      role: "student",
+      userId: user.id,
+      email: user.email,
+      name: user.name,
+      grade: user.grade,
+    },
+    secret,
+    30 * 24 * 60 * 60 * 1000
+  );
+}
+
+export async function verifyAdminToken(token, secret) {
+  const payload = await verifyTokenPayload(token, secret);
+  return Boolean(payload && payload.role === "admin");
+}
+
+function extractBearer(request) {
   const auth = request.headers.get("Authorization") || "";
-  if (!auth.startsWith("Bearer ")) return false;
-  const token = auth.slice(7).trim();
+  if (!auth.startsWith("Bearer ")) return "";
+  return auth.slice(7).trim();
+}
+
+export async function isRequestAdmin(request, env) {
+  const secret = getSigningSecret(env);
+  if (!secret) return false;
+  const token = extractBearer(request);
   return verifyAdminToken(token, secret);
+}
+
+export async function getRequestAuth(request, env) {
+  const secret = getSigningSecret(env);
+  if (!secret) return { role: "visitor", user: null };
+
+  const adminToken = extractBearer(request);
+  const adminPayload = adminToken ? await verifyTokenPayload(adminToken, secret) : null;
+  if (adminPayload?.role === "admin") {
+    return { role: "admin", user: null };
+  }
+
+  // Also support student token in X-Student-Token or Authorization Bearer
+  const studentHeader = (request.headers.get("X-Student-Token") || "").trim();
+  const studentPayload = studentHeader
+    ? await verifyTokenPayload(studentHeader, secret)
+    : adminPayload?.role === "student"
+    ? adminPayload
+    : null;
+
+  if (studentPayload?.role === "student") {
+    return {
+      role: "student",
+      user: {
+        id: studentPayload.userId,
+        email: studentPayload.email,
+        name: studentPayload.name,
+        grade: studentPayload.grade,
+      },
+    };
+  }
+
+  return { role: "visitor", user: null };
+}
+
+export function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email || "").trim().toLowerCase());
+}
+
+export function getTurkeyDateInfo(nowMs = Date.now()) {
+  // Turkey is permanently UTC+3 (no DST)
+  const trDate = new Date(nowMs + 3 * 60 * 60 * 1000);
+  const year = trDate.getUTCFullYear();
+  const month = trDate.getUTCMonth() + 1;
+  const day = trDate.getUTCDate();
+  const monthKey = `${year}-${String(month).padStart(2, "0")}`;
+  const dayKey = `${monthKey}-${String(day).padStart(2, "0")}`;
+
+  // Epoch week starting Monday (UTC+3 aligned) for deterministic weekly rotation
+  const daysSinceEpoch = Math.floor((nowMs + 3 * 60 * 60 * 1000) / 86400000);
+  // 1970-01-01 was Thursday (index 3 from Monday), so +3 aligns Monday = 0
+  const weekNumber = Math.floor((daysSinceEpoch + 3) / 7);
+  const daysUntilNextMonday = 7 - ((daysSinceEpoch + 3) % 7);
+
+  // Days in current Turkey calendar month
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+
+  return { year, month, day, monthKey, dayKey, weekNumber, daysUntilNextMonday, daysInMonth };
 }
 
 export function jsonResponse(data, status = 200) {

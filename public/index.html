@@ -94,11 +94,17 @@
             <span>📋 Pending Approvals</span>
             <span id="pendingNotesBadge" class="px-1.5 py-0.2 rounded-full bg-white text-amber-800 text-[10px] font-extrabold">0</span>
           </button>
+          <button onclick="openAdminUsersModal()" class="px-2.5 py-1 rounded-lg bg-indigo-700 text-white text-[11px] font-bold hover:opacity-95">
+            👥 Users & Passwords
+          </button>
+          <button onclick="openResetLeaderboardModal()" class="px-2.5 py-1 rounded-lg bg-red-700 text-white text-[11px] font-bold hover:opacity-95">
+            🔄 Reset Leaderboard
+          </button>
           <button onclick="openBulkYdsModal()" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-[11px] font-bold hover:opacity-95">
-            📥 Load Weekly Practice Pool
+            📥 Weekly Pool
           </button>
           <button onclick="openCloudModal()" class="px-2.5 py-1 rounded-lg bg-blue-900 text-white text-[11px] font-bold hover:opacity-95">
-            ☁️ Cloud Settings
+            ☁️ Cloud
           </button>
           <button onclick="logoutAdmin()" class="text-xs font-bold text-amber-800 underline hover:text-amber-950 ml-1">Sign Out</button>
         </div>
@@ -191,7 +197,7 @@
         </div>
 
         <!-- New Message / Topic Composer -->
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+        <div id="chatComposerBox" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
           <div class="flex flex-wrap items-center gap-2">
             <select id="chatCategorySelect" class="px-3 py-2 text-xs font-semibold border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800">
               <option value="Course / Note Request">📂 Course / Note Request</option>
@@ -215,19 +221,30 @@
 
     <!-- TAB 3: VOCAB & SKILLS ARENA -->
     <section id="section-yds" class="tab-section hidden space-y-5">
+      <div id="weeklyRotationBanner" class="bg-gradient-to-r from-blue-950 via-blue-900 to-indigo-900 text-white rounded-2xl p-4 shadow-sm max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wide text-amber-300">🔄 Automatic Weekly Question Rotation</div>
+          <div id="weeklyRotationTitle" class="text-sm font-extrabold mt-0.5">50 Weekly Vocab + 50 Weekly Skills Questions</div>
+          <div class="text-[11px] text-blue-100 mt-0.5">Questions refresh automatically every Monday. Words saved in your <strong>Word Notebook</strong> stay forever until you delete them.</div>
+        </div>
+        <span id="weeklyCountdownBadge" class="px-3 py-1 rounded-full bg-white/15 border border-white/25 text-[11px] font-bold shrink-0">
+          Auto-Rotates Weekly
+        </span>
+      </div>
+
       <div class="bg-white border border-amber-200 rounded-2xl p-5 shadow-sm max-w-3xl mx-auto">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <span class="text-xs font-extrabold text-amber-800">🔥 Daily Check-In Streak</span>
+          <span class="text-xs font-extrabold text-amber-800">🔥 Monthly Daily Check-In Calendar</span>
           <span id="streakCounterBadge" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-extrabold">
-            Current Streak: 0 Days
+            This Month: 0 Days
           </span>
         </div>
         <p class="text-xs text-slate-600 mb-3">
-          Check in every day to grow your streak without interruption. Every 5 days (5, 10, 15...) earns a <strong>+50 XP Streak Bonus</strong> and the <strong>"Consistent Pre-Service Teacher"</strong> badge!
+          Check in every day for <strong>+20 XP</strong>! Your calendar resets on the <strong>1st of every month</strong>. Reach every 5th day (<strong>5, 10, 15, 20, 25</strong>) for a <strong>+75 XP bonus</strong>, and Day <strong>30</strong> for <strong>+100 XP</strong>!
         </p>
-        <div class="grid grid-cols-5 gap-2.5 mb-3" id="streakDaysGrid"></div>
+        <div class="grid grid-cols-5 sm:grid-cols-6 gap-1.5 mb-3" id="streakDaysGrid"></div>
         <button onclick="claimDailyCheckIn()" id="dailyCheckInBtn" class="w-full py-2.5 rounded-xl gold-badge text-white text-xs font-extrabold shadow-sm hover:opacity-95 transition">
-          Claim Daily Check-In (+25 XP)
+          Claim Daily Check-In (+20 XP)
         </button>
       </div>
 
@@ -370,54 +387,87 @@
 
       <!-- Loyalty Ranks -->
       <div class="space-y-2">
-        <h3 class="text-xs font-extrabold text-slate-600 uppercase tracking-wide">🎖️ Loyalty Ranks (XP-Based)</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+        <h3 class="text-xs font-extrabold text-slate-600 uppercase tracking-wide">🎖️ Long-Term Academic Ranks (Total XP)</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div class="bg-white border border-slate-200 rounded-xl p-3.5">
             <div class="text-xs font-extrabold text-slate-800">🌱 Freshman Observer</div>
-            <div class="text-[11px] text-amber-600 font-bold mt-0.5">0 – 249 XP</div>
-            <p class="text-[11px] text-slate-500 mt-1">New observer exploring the portal.</p>
+            <div class="text-[11px] text-amber-600 font-bold mt-0.5">0 – 499 XP</div>
+            <p class="text-[11px] text-slate-500 mt-1">Getting started inside the NEF ELT community.</p>
           </div>
           <div class="bg-white border border-slate-200 rounded-xl p-3.5">
-            <div class="text-xs font-extrabold text-slate-800">⚡ Active Contributor</div>
-            <div class="text-[11px] text-amber-600 font-bold mt-0.5">250 – 749 XP</div>
-            <p class="text-[11px] text-slate-500 mt-1">Member showing regular engagement and study consistency.</p>
+            <div class="text-xs font-extrabold text-slate-800">📘 Active Contributor</div>
+            <div class="text-[11px] text-amber-600 font-bold mt-0.5">500 – 1,499 XP</div>
+            <p class="text-[11px] text-slate-500 mt-1">Building steady study and sharing habits.</p>
           </div>
           <div class="bg-white border border-slate-200 rounded-xl p-3.5">
-            <div class="text-xs font-extrabold text-slate-800">🎓 ELT Mentor</div>
-            <div class="text-[11px] text-amber-600 font-bold mt-0.5">750 – 1499 XP</div>
-            <p class="text-[11px] text-slate-500 mt-1">High contributor supporting peers across the department.</p>
+            <div class="text-xs font-extrabold text-slate-800">⚡ Peer Mentor</div>
+            <div class="text-[11px] text-amber-600 font-bold mt-0.5">1,500 – 3,499 XP</div>
+            <p class="text-[11px] text-slate-500 mt-1">Regularly helping classmates and mastering weekly sets.</p>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-3.5">
+            <div class="text-xs font-extrabold text-slate-800">🎓 Teaching Fellow</div>
+            <div class="text-[11px] text-amber-600 font-bold mt-0.5">3,500 – 6,999 XP</div>
+            <p class="text-[11px] text-slate-500 mt-1">Dedicated multi-semester academic contributor.</p>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-xl p-3.5">
+            <div class="text-xs font-extrabold text-slate-800">🏅 Senior Scholar</div>
+            <div class="text-[11px] text-amber-600 font-bold mt-0.5">7,000 – 11,999 XP</div>
+            <p class="text-[11px] text-slate-500 mt-1">Distinguished long-term excellence across all tracks.</p>
           </div>
           <div class="bg-white border border-slate-200 rounded-xl p-3.5">
             <div class="text-xs font-extrabold text-slate-800">👑 Department Legend</div>
-            <div class="text-[11px] text-amber-600 font-bold mt-0.5">1500+ XP</div>
-            <p class="text-[11px] text-slate-500 mt-1">Highest tier of loyalty and portal contribution.</p>
+            <div class="text-[11px] text-amber-600 font-bold mt-0.5">12,000 – 19,999 XP</div>
+            <p class="text-[11px] text-slate-500 mt-1">Rare prestige rank earned over serious long-term effort.</p>
+          </div>
+          <div class="bg-white border border-amber-300 bg-amber-50/40 rounded-xl p-3.5 sm:col-span-2">
+            <div class="text-xs font-extrabold text-amber-900">🏛️ NEF ELT Hall of Fame</div>
+            <div class="text-[11px] text-amber-700 font-bold mt-0.5">20,000+ XP</div>
+            <p class="text-[11px] text-amber-900/80 mt-1">The pinnacle title of the portal — reserved for true multi-year department champions.</p>
           </div>
         </div>
       </div>
 
-      <!-- Action-Based Mastery Badges -->
+      <!-- Separate Action-Based Mastery Badge Tracks -->
       <div class="space-y-2">
-        <h3 class="text-xs font-extrabold text-slate-600 uppercase tracking-wide">🏅 Action-Based Mastery Badges (Contribution-Based)</h3>
+        <h3 class="text-xs font-extrabold text-slate-600 uppercase tracking-wide">🏅 Separate Mastery Badge Tracks (Distinct Achievements)</h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-          <div class="bg-white border border-blue-200 rounded-xl p-3.5">
-            <div class="text-xs font-extrabold text-blue-900">📘 Verified Note Architect</div>
-            <div class="text-[11px] text-emerald-700 font-bold mt-0.5">Req: At least 1 approved note</div>
-            <p class="text-[11px] text-slate-500 mt-1">Cannot be earned through quizzes alone; requires sharing an approved note.</p>
+          <div class="bg-white border border-blue-200 rounded-xl p-3.5 space-y-1">
+            <div class="text-xs font-extrabold text-blue-900">📘 Archive & Note Track</div>
+            <div class="text-[11px] text-slate-600 leading-relaxed">
+              • <strong>1+</strong> Note Sharer<br>
+              • <strong>5+</strong> Verified Note Architect<br>
+              • <strong>15+</strong> Archive Curator<br>
+              • <strong>30+</strong> Grand Archivist
+            </div>
+            <p class="text-[10px] text-slate-400">Earned ONLY via admin-approved notes.</p>
           </div>
-          <div class="bg-white border border-blue-200 rounded-xl p-3.5">
-            <div class="text-xs font-extrabold text-blue-900">🎯 Vocab & Skills Hunter</div>
-            <div class="text-[11px] text-emerald-700 font-bold mt-0.5">Req: 10+ correct practice answers</div>
-            <p class="text-[11px] text-slate-500 mt-1">Demonstrates consistent performance in Vocab & Skills practice.</p>
+          <div class="bg-white border border-emerald-200 rounded-xl p-3.5 space-y-1">
+            <div class="text-xs font-extrabold text-emerald-900">🎯 YDS & Skills Track</div>
+            <div class="text-[11px] text-slate-600 leading-relaxed">
+              • <strong>10+</strong> Vocab & Skills Starter<br>
+              • <strong>50+</strong> Exam Tactician<br>
+              • <strong>150+</strong> Vocab & Skills Hunter<br>
+              • <strong>400+</strong> YDS Master
+            </div>
+            <p class="text-[10px] text-slate-400">Earned ONLY via correct practice answers.</p>
           </div>
-          <div class="bg-white border border-blue-200 rounded-xl p-3.5">
-            <div class="text-xs font-extrabold text-blue-900">🔥 Consistent Pre-Service Teacher</div>
-            <div class="text-[11px] text-emerald-700 font-bold mt-0.5">Req: 5+ day check-in streak</div>
-            <p class="text-[11px] text-slate-500 mt-1">Rewards a steady daily portal habit.</p>
+          <div class="bg-white border border-amber-200 rounded-xl p-3.5 space-y-1">
+            <div class="text-xs font-extrabold text-amber-900">🔥 Monthly Streak Track</div>
+            <div class="text-[11px] text-slate-600 leading-relaxed">
+              • <strong>5+ days</strong> 5-Day Momentum<br>
+              • <strong>15+ days</strong> Consistent Teacher<br>
+              • <strong>25+ days</strong> Iron Discipline
+            </div>
+            <p class="text-[10px] text-slate-400">Based on current month's check-in days.</p>
           </div>
-          <div class="bg-white border border-blue-200 rounded-xl p-3.5">
-            <div class="text-xs font-extrabold text-blue-900">💬 Community Supporter</div>
-            <div class="text-[11px] text-emerald-700 font-bold mt-0.5">Req: 3+ discussion or chat contributions</div>
-            <p class="text-[11px] text-slate-500 mt-1">Awarded to members who answer peer questions and join discussions.</p>
+          <div class="bg-white border border-purple-200 rounded-xl p-3.5 space-y-1">
+            <div class="text-xs font-extrabold text-purple-900">💬 Community Track</div>
+            <div class="text-[11px] text-slate-600 leading-relaxed">
+              • <strong>3+</strong> Community Supporter<br>
+              • <strong>15+</strong> Peer Guide<br>
+              • <strong>40+</strong> Department Pillar
+            </div>
+            <p class="text-[10px] text-slate-400">Earned via chat replies & note discussions.</p>
           </div>
         </div>
       </div>
@@ -464,22 +514,43 @@
         <button onclick="dismissTutorialModal()" class="text-xs font-bold text-slate-400 hover:text-slate-700 px-2 py-1">✕</button>
       </div>
 
+      <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-950 leading-relaxed">
+        <strong>🔐 Visitor vs. Member Access:</strong> Anyone can explore the portal structure, Year 1–4 course list, Leaderboard, this Guide, and try the <strong>first sample question</strong> in Vocab & Skills. <strong>Course notes, live chat, announcements, job listings, all 50+ weekly questions, flashcards, word notebook, and XP saving</strong> are strictly unlocked after creating a free account with your email & password.
+      </div>
+
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-          <div class="font-extrabold text-blue-950">1. 📚 Academic Archive & Admin Approval</div>
-          <p class="text-slate-600 leading-relaxed">Open your academic year (Year 1–4) to browse semester courses and study notes. Newly submitted notes go to <strong>Admin Approval</strong> first; once approved, they go live and earn <strong>+60 XP</strong>.</p>
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <div class="font-extrabold text-blue-950">⚡ How You Earn XP</div>
+          <ul class="text-slate-600 space-y-1 leading-snug">
+            <li>• <strong>Daily Check-In:</strong> +20 XP every day</li>
+            <li>• <strong>5th-Day Milestones (5, 10, 15, 20, 25):</strong> <strong>+75 XP</strong> bonus!</li>
+            <li>• <strong>Day 30 Monthly Finale:</strong> <strong>+100 XP</strong> bonus!</li>
+            <li>• <strong>Approved Course Note:</strong> +60 XP (first 2/day)</li>
+            <li>• <strong>Note Discussion Prompt:</strong> +30 XP bonus</li>
+            <li>• <strong>Helpful Vote on Your Note:</strong> +15 XP (up to 10 votes)</li>
+            <li>• <strong>Note Comment / Discussion:</strong> +15 XP</li>
+            <li>• <strong>Correct Vocab or Skills Answer:</strong> +50 XP</li>
+          </ul>
         </div>
-        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-          <div class="font-extrabold text-blue-950">2. 🎯 Vocab & Skills Arena</div>
-          <p class="text-slate-600 leading-relaxed">Practice with the 50-item Vocab pool and Skills items (Irrelevant Sentence, Dialogue, Paragraph Completion, Restatement, Sentence Completion) to earn <strong>+50 XP</strong> per correct answer, or flag any error for review.</p>
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <div class="font-extrabold text-blue-950">📅 Weekly Rotation & Permanent Word Notebook</div>
+          <ul class="text-slate-600 space-y-1 leading-snug">
+            <li>• Every <strong>Monday</strong>, the portal automatically rotates to a fresh set of <strong>50 Vocab</strong> + <strong>50 Skills</strong> questions.</li>
+            <li>• Your <strong>Word Notebook</strong> is stored permanently under your account — weekly question swaps <strong>never delete your saved words</strong>. You can remove words anytime you want.</li>
+            <li>• Notice a typo or wrong answer key? Click <strong>Flag Question</strong> so Admin can review it.</li>
+          </ul>
         </div>
-        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-          <div class="font-extrabold text-blue-950">3. 💬 14-Day Chat & Notifications</div>
-          <p class="text-slate-600 leading-relaxed">A red dot on Chat, Announcements, or Tutoring & Jobs indicates new activity. Members can submit announcements and job listings for review.</p>
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <div class="font-extrabold text-blue-950">🏆 Long-Term Ranks (Built for Years!)</div>
+          <p class="text-slate-600 leading-relaxed">
+            <strong>Freshman Observer</strong> (0+) → <strong>Active Contributor</strong> (500+) → <strong>Peer Mentor</strong> (1,500+) → <strong>Teaching Fellow</strong> (3,500+) → <strong>Senior Scholar</strong> (7,000+) → <strong>Department Legend</strong> (12,000+) → <strong>NEF ELT Hall of Fame</strong> (20,000+).
+          </p>
         </div>
-        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-          <div class="font-extrabold text-blue-950">4. 🏆 Loyalty Ranks & Action Badges</div>
-          <p class="text-slate-600 leading-relaxed">Total XP raises your <strong>Loyalty Rank</strong>, while mastery badges like <em>Verified Note Architect</em> and <em>Vocab & Skills Hunter</em> unlock through specific actions.</p>
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <div class="font-extrabold text-blue-950">🏅 Separate Badge Tracks</div>
+          <p class="text-slate-600 leading-relaxed">
+            Quiz XP cannot unlock note badges! <strong>Notes</strong> (1/5/15/30 approved), <strong>YDS & Skills</strong> (10/50/150/400 correct), <strong>Monthly Streak</strong> (5/15/25 days — resets on the 1st of each month), and <strong>Community</strong> (3/15/40 replies) each have their own distinct badges.
+          </p>
         </div>
       </div>
 
@@ -737,36 +808,99 @@
     </div>
   </div>
 
-  <!-- MODAL: STUDENT SIGN IN -->
+  <!-- MODAL: STUDENT ACCOUNT (SIGN IN / REGISTER / FORGOT PASSWORD) -->
   <div id="profileModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
-      <h3 class="text-base font-extrabold text-slate-900">👤 Student Sign In</h3>
-      <p class="text-xs text-slate-500 mt-1">Enter your details so your XP appears under your name on the Leaderboard and you can vote on helpful notes.</p>
-      <div class="space-y-3 mt-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Full Name *</label>
-          <input type="text" id="inputStudentName" placeholder="e.g., Zeynep Kaya" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800" />
+          <h3 class="text-base font-extrabold text-slate-900">👤 Student Account</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Sign in with your email and password to unlock notes, chat, weekly practice, and XP tracking.</p>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Academic Year *</label>
-          <select id="inputStudentGrade" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800">
-            <option value="Year 1">Year 1</option>
-            <option value="Year 2">Year 2</option>
-            <option value="Year 3">Year 3</option>
-            <option value="Year 4">Year 4</option>
-          </select>
+        <button onclick="closeModal('profileModal')" class="text-xs font-bold text-slate-400 hover:text-slate-700 px-1.5 py-0.5">✕</button>
+      </div>
+
+      <!-- Signed-in summary -->
+      <div id="memberSignedInPanel" class="hidden mt-4 space-y-3">
+        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs space-y-1">
+          <div class="font-extrabold text-emerald-900" id="signedInMemberName">Member</div>
+          <div class="text-emerald-800" id="signedInMemberEmail">email@example.com</div>
+          <div class="text-emerald-700 font-semibold" id="signedInMemberGrade">Year 1</div>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">University Email (Optional)</label>
-          <input type="email" id="inputStudentEmail" placeholder="student@ogr.balikesir.edu.tr" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800" />
+        <div class="flex justify-between items-center pt-1">
+          <button onclick="logoutStudent()" class="text-xs font-bold text-red-600 hover:underline">Sign Out (Switch to Visitor)</button>
+          <button onclick="closeModal('profileModal')" class="px-4 py-2 rounded-xl text-xs font-bold navy-gradient text-white">Done</button>
         </div>
       </div>
-      <div class="flex justify-between items-center mt-5">
-        <button onclick="logoutStudent()" id="logoutStudentBtn" class="hidden text-xs font-bold text-red-600 hover:underline">Sign Out (Guest Mode)</button>
-        <div class="flex gap-2 ml-auto">
-          <button onclick="closeModal('profileModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">Cancel</button>
-          <button onclick="saveStudentProfile()" class="px-4 py-2 rounded-xl text-xs font-bold navy-gradient text-white">Sign In</button>
+
+      <!-- Auth Tabs (when signed out) -->
+      <div id="authFormsPanel" class="mt-4 space-y-4">
+        <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl">
+          <button type="button" onclick="switchAuthTab('login')" id="authTab-login" class="py-1.5 rounded-lg text-[11px] font-bold bg-white text-blue-900 shadow-xs transition">Sign In</button>
+          <button type="button" onclick="switchAuthTab('register')" id="authTab-register" class="py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition">Create Account</button>
+          <button type="button" onclick="switchAuthTab('forgot')" id="authTab-forgot" class="py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition">Forgot?</button>
         </div>
+
+        <!-- SIGN IN -->
+        <div id="authPane-login" class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Email *</label>
+            <input type="email" id="loginEmail" placeholder="you@gmail.com or university email" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Password *</label>
+            <input type="password" id="loginPassword" placeholder="Enter your password" onkeydown="if(event.key==='Enter') submitStudentLogin()" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800" />
+          </div>
+          <button onclick="submitStudentLogin()" id="loginSubmitBtn" class="w-full py-2.5 rounded-xl text-xs font-bold navy-gradient text-white hover:opacity-95 transition">Sign In</button>
+        </div>
+
+        <!-- REGISTER -->
+        <div id="authPane-register" class="hidden space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Full Name *</label>
+            <input type="text" id="regName" placeholder="e.g., Zeynep Kaya" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Academic Year *</label>
+            <select id="regGrade" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800">
+              <option value="Year 1">Year 1</option>
+              <option value="Year 2">Year 2</option>
+              <option value="Year 3">Year 3</option>
+              <option value="Year 4">Year 4</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Email *</label>
+            <input type="email" id="regEmail" placeholder="you@gmail.com or @ogr.balikesir.edu.tr" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Password * (min 6 characters)</label>
+            <input type="password" id="regPassword" placeholder="Create a strong password" onkeydown="if(event.key==='Enter') submitStudentRegister()" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800" />
+          </div>
+          <p class="text-[11px] text-slate-500">No admin wait needed — your account activates immediately! Passwords are encrypted safely.</p>
+          <button onclick="submitStudentRegister()" id="regSubmitBtn" class="w-full py-2.5 rounded-xl text-xs font-bold navy-gradient text-white hover:opacity-95 transition">Create Free Account</button>
+        </div>
+
+        <!-- FORGOT / RESET PASSWORD -->
+        <div id="authPane-forgot" class="hidden space-y-3">
+          <p class="text-[11px] text-slate-600 leading-relaxed">
+            Request a 6-digit reset code to your email. If automatic emails aren't enabled yet (to stay 100% free), contact the NEF ELT Admin to get a one-click temporary password!
+          </p>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Registered Email *</label>
+            <input type="email" id="forgotEmail" placeholder="you@gmail.com" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800" />
+          </div>
+          <button onclick="submitForgotPassword()" class="w-full py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white transition">Request Reset Code</button>
+          <div id="forgotStatusMsg" class="hidden p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-slate-700"></div>
+
+          <div class="border-t border-slate-200 pt-3 space-y-2">
+            <div class="text-[11px] font-bold text-slate-700">Already have a 6-digit code?</div>
+            <input type="text" id="resetCodeInput" placeholder="6-digit code" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800" />
+            <input type="password" id="resetNewPasswordInput" placeholder="New password (min 6 characters)" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800" />
+            <button onclick="submitResetPassword()" class="w-full py-2 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white transition">Update Password</button>
+          </div>
+        </div>
+
+        <p id="authErrorMsg" class="hidden p-2.5 rounded-xl bg-red-50 border border-red-200 text-[11px] font-semibold text-red-700"></p>
       </div>
     </div>
   </div>
@@ -780,6 +914,52 @@
       <div class="flex justify-end gap-2 mt-4">
         <button onclick="closeModal('adminModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">Cancel</button>
         <button onclick="verifyAdmin()" class="px-4 py-2 rounded-xl text-xs font-bold navy-gradient text-white">Sign In</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADMIN USERS & TEMP PASSWORDS -->
+  <div id="adminUsersModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-indigo-200 max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">👥 Registered Students & Password Support</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Students register automatically with zero admin approval needed. Passwords are encrypted (never visible). Use <strong>Temp Password</strong> only if a student cannot reset theirs.</p>
+        </div>
+        <button onclick="closeModal('adminUsersModal')" class="text-xs font-bold text-slate-400 hover:text-slate-700 px-2 py-1">✕</button>
+      </div>
+      <div id="adminTempPasswordBox" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-xs space-y-1">
+        <div class="font-extrabold text-amber-900">🔑 Temporary Password Issued</div>
+        <p class="text-amber-900" id="adminTempPasswordText"></p>
+      </div>
+      <div id="adminUsersListContainer" class="space-y-2"></div>
+      <div class="flex justify-end">
+        <button onclick="closeModal('adminUsersModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADMIN RESET LEADERBOARD -->
+  <div id="resetLeaderboardModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-red-200 space-y-4">
+      <div>
+        <h3 class="text-base font-extrabold text-red-700">🔄 Reset Leaderboard for Fresh Launch</h3>
+        <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+          Start everyone on equal footing before publishing the portal! Student accounts, passwords, courses, notes, and saved <strong>Word Notebooks</strong> are preserved safely.
+        </p>
+      </div>
+      <div class="space-y-2.5">
+        <button onclick="executeLeaderboardReset('zero')" class="w-full px-4 py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold text-left transition">
+          <div>1. Reset All Scores to 0 XP (Recommended)</div>
+          <div class="text-[11px] font-normal text-amber-100 mt-0.5">Keeps all student entries & notebooks; zeroes XP, streaks, notes count & YDS count.</div>
+        </button>
+        <button onclick="executeLeaderboardReset('clear')" class="w-full px-4 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold text-left transition">
+          <div>2. Clear Leaderboard Table Completely</div>
+          <div class="text-[11px] font-normal text-red-100 mt-0.5">Removes all rows (including old test entries). Registered users reappear cleanly when they sign in.</div>
+        </button>
+      </div>
+      <div class="flex justify-end">
+        <button onclick="closeModal('resetLeaderboardModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">Cancel</button>
       </div>
     </div>
   </div>
@@ -1254,6 +1434,14 @@
     let pendingConfirmCallback = null;
     let cloudApiUrl = DEFAULT_CLOUD_API_URL;
     let adminToken = sessionStorage.getItem('nef_elt_admin_token') || '';
+    let studentToken = localStorage.getItem('nef_elt_student_token') || '';
+    let weeklyMeta = { weekNumber: 0, daysUntilNextMonday: 7, monthKey: '', dayKey: '', todayDay: new Date().getDate(), daysInMonth: 30, vocabPackTitle: '', skillsPackTitle: '', vocabPackCount: 0, skillsPackCount: 0 };
+    let totalVocabCount = 50;
+    let totalSkillsCount = 50;
+    function isMemberOrAdmin() { return isAdmin || (Boolean(userProfile && userProfile.isRegistered) && Boolean(studentToken)); }
+    function getAuthHeaders(extra = {}) { const h = { ...extra }; if (isAdmin && adminToken) h['Authorization'] = 'Bearer ' + adminToken; if (studentToken) h['X-Student-Token'] = studentToken; return h; }
+    function getTurkeyTodayInfo() { const tr = new Date(Date.now() + 3 * 3600000); const y = tr.getUTCFullYear(); const m = tr.getUTCMonth() + 1; const d = tr.getUTCDate(); const monthKey = y + '-' + String(m).padStart(2, '0'); const dayKey = monthKey + '-' + String(d).padStart(2, '0'); const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate(); return { year: y, month: m, day: d, monthKey, dayKey, daysInMonth }; }
+    function renderVisitorLockCard(title, message) { return `<div class="p-8 rounded-2xl bg-slate-50 border border-dashed border-slate-300 text-center space-y-2.5"><div class="text-2xl">🔒</div><div class="text-sm font-extrabold text-slate-900">${escapeHtml(title)}</div><p class="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">${escapeHtml(message)}</p><button onclick="openProfileModal('register')" class="px-4 py-2 rounded-xl navy-gradient text-white text-xs font-bold shadow-xs hover:opacity-95 transition">Sign In / Create Free Account</button></div>`; }
     let lastChatSeenAt = Number(localStorage.getItem('nef_elt_v3_chat_seen_at')) || 0;
     let lastAnnouncementsSeenAt = Number(localStorage.getItem('nef_elt_v3_announcements_seen_at')) || 0;
     let lastJobsSeenAt = Number(localStorage.getItem('nef_elt_v3_jobs_seen_at')) || 0;
@@ -1325,7 +1513,7 @@
     }
 
     function requireStudentSignIn(message) {
-      if (!userProfile.isRegistered) {
+      if (!isMemberOrAdmin()) {
         showToast(message || 'Please sign in via Student Sign In (top right) first.');
         openProfileModal();
         return false;
@@ -1334,7 +1522,7 @@
     }
 
     let userProfile = JSON.parse(localStorage.getItem('nef_elt_v3_user')) || createGuestProfile();
-    if (!userProfile.isRegistered) {
+    if (!userProfile.isRegistered || !localStorage.getItem('nef_elt_student_token')) {
       userProfile = createGuestProfile();
     } else {
       const normalized = normalizeUserStudyData(userProfile);
@@ -1555,29 +1743,59 @@
     }
 
     function getLoyaltyRankInfo(xp) {
-      if (xp >= 1500) return { title: '👑 Department Legend', nextTitle: 'Max Rank', nextXp: 2500, prevXp: 1500 };
-      if (xp >= 750) return { title: '🎓 ELT Mentor', nextTitle: 'Department Legend', nextXp: 1500, prevXp: 750 };
-      if (xp >= 250) return { title: '⚡ Active Contributor', nextTitle: 'ELT Mentor', nextXp: 750, prevXp: 250 };
-      return { title: '🌱 Freshman Observer', nextTitle: 'Active Contributor', nextXp: 250, prevXp: 0 };
+      const v = Number(xp) || 0;
+      if (v >= 20000) return { title: '🏛️ NEF ELT Hall of Fame', nextTitle: 'Max Rank', nextXp: 20000, prevXp: 20000 };
+      if (v >= 12000) return { title: '👑 Department Legend', nextTitle: 'NEF ELT Hall of Fame', nextXp: 20000, prevXp: 12000 };
+      if (v >= 7000) return { title: '🏅 Senior Scholar', nextTitle: 'Department Legend', nextXp: 12000, prevXp: 7000 };
+      if (v >= 3500) return { title: '🎓 Teaching Fellow', nextTitle: 'Senior Scholar', nextXp: 7000, prevXp: 3500 };
+      if (v >= 1500) return { title: '⚡ Peer Mentor', nextTitle: 'Teaching Fellow', nextXp: 3500, prevXp: 1500 };
+      if (v >= 500) return { title: '📘 Active Contributor', nextTitle: 'Peer Mentor', nextXp: 1500, prevXp: 500 };
+      return { title: '🌱 Freshman Observer', nextTitle: 'Active Contributor', nextXp: 500, prevXp: 0 };
     }
 
     function getActionBadgesForUser(userObj) {
       const badges = [];
       const approvedNotesCount = Number(userObj.notesCount) || 0;
       const ydsCorrect = Number(userObj.totalYdsCorrect) || 0;
-      const streak = Number(userObj.streak) || 0;
+      const trInfo = getTurkeyTodayInfo();
+      const monthlyDays = userObj.streakMonth === trInfo.monthKey && Array.isArray(userObj.checkedInDays)
+        ? userObj.checkedInDays.length
+        : (userObj.streakMonth === trInfo.monthKey ? (Number(userObj.streak) || 0) : 0);
       const contrib = Number(userObj.communityContribCount) || 0;
 
-      if (approvedNotesCount >= 1) {
+      if (approvedNotesCount >= 30) {
+        badges.push({ label: `🏛️ Grand Archivist (${approvedNotesCount})`, cls: 'bg-blue-100 text-blue-950 border-blue-300' });
+      } else if (approvedNotesCount >= 15) {
+        badges.push({ label: `📚 Archive Curator (${approvedNotesCount})`, cls: 'bg-blue-50 text-blue-900 border-blue-300' });
+      } else if (approvedNotesCount >= 5) {
         badges.push({ label: `📘 Verified Note Architect (${approvedNotesCount})`, cls: 'bg-blue-50 text-blue-900 border-blue-200' });
+      } else if (approvedNotesCount >= 1) {
+        badges.push({ label: `📝 Note Sharer (${approvedNotesCount})`, cls: 'bg-sky-50 text-sky-900 border-sky-200' });
       }
-      if (ydsCorrect >= 10) {
-        badges.push({ label: `🎯 Vocab & Skills Hunter (${ydsCorrect})`, cls: 'bg-emerald-50 text-emerald-800 border-emerald-200' });
+
+      if (ydsCorrect >= 400) {
+        badges.push({ label: `🏆 YDS Master (${ydsCorrect})`, cls: 'bg-emerald-100 text-emerald-950 border-emerald-300' });
+      } else if (ydsCorrect >= 150) {
+        badges.push({ label: `🔥 Vocab & Skills Hunter (${ydsCorrect})`, cls: 'bg-emerald-50 text-emerald-900 border-emerald-300' });
+      } else if (ydsCorrect >= 50) {
+        badges.push({ label: `🧠 Exam Tactician (${ydsCorrect})`, cls: 'bg-emerald-50 text-emerald-800 border-emerald-200' });
+      } else if (ydsCorrect >= 10) {
+        badges.push({ label: `🎯 Vocab & Skills Starter (${ydsCorrect})`, cls: 'bg-teal-50 text-teal-800 border-teal-200' });
       }
-      if (streak >= 5) {
-        badges.push({ label: `🔥 Consistent Pre-Service Teacher (${streak}d)`, cls: 'bg-amber-50 text-amber-800 border-amber-200' });
+
+      if (monthlyDays >= 25) {
+        badges.push({ label: `💎 Iron Discipline (${monthlyDays}d)`, cls: 'bg-amber-100 text-amber-950 border-amber-300' });
+      } else if (monthlyDays >= 15) {
+        badges.push({ label: `🔥 Consistent Teacher (${monthlyDays}d)`, cls: 'bg-amber-50 text-amber-900 border-amber-300' });
+      } else if (monthlyDays >= 5) {
+        badges.push({ label: `📅 5-Day Momentum (${monthlyDays}d)`, cls: 'bg-amber-50 text-amber-800 border-amber-200' });
       }
-      if (contrib >= 3) {
+
+      if (contrib >= 40) {
+        badges.push({ label: `🌟 Department Pillar (${contrib})`, cls: 'bg-purple-100 text-purple-950 border-purple-300' });
+      } else if (contrib >= 15) {
+        badges.push({ label: `🤝 Peer Guide (${contrib})`, cls: 'bg-purple-50 text-purple-900 border-purple-300' });
+      } else if (contrib >= 3) {
         badges.push({ label: `💬 Community Supporter`, cls: 'bg-purple-50 text-purple-800 border-purple-200' });
       }
       return badges;
@@ -1614,7 +1832,7 @@
         badge.textContent = '☁️ Syncing...';
       }
       try {
-        const res = await fetch(cloudApiUrl, { cache: 'no-store' });
+        const res = await fetch(cloudApiUrl, { headers: getAuthHeaders(), cache: 'no-store' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         if (data && data.status === 'ok') {
@@ -1635,6 +1853,10 @@
           }
           if (Array.isArray(data.announcements)) announcementsData = data.announcements;
           if (Array.isArray(data.jobs)) jobsData = data.jobs;
+          if (data.weeklyMeta) weeklyMeta = data.weeklyMeta;
+          if (data.totalVocabCount) totalVocabCount = Number(data.totalVocabCount);
+          if (data.totalSkillsCount) totalSkillsCount = Number(data.totalSkillsCount);
+          updateWeeklyRotationBanner();
 
           if (!silent) {
             dailyTargetIdx = getDailyQuestionIndex(ydsQuestionsData.length);
@@ -1642,37 +1864,26 @@
             currentSkillsIdx = 0;
           }
 
-          if (userProfile.isRegistered) {
-            const remoteMe = leaderboardData.find(u => u.name.toLowerCase() === userProfile.name.toLowerCase());
+          if (userProfile.isRegistered && studentToken) {
+            const remoteMe = leaderboardData.find(u =>
+              (userProfile.userId && u.userId && Number(u.userId) === Number(userProfile.userId)) ||
+              u.name.toLowerCase() === userProfile.name.toLowerCase()
+            );
             if (remoteMe) {
-              userProfile.xp = Math.max(Number(userProfile.xp) || 0, Number(remoteMe.xp) || 0);
-              userProfile.notesCount = Math.max(Number(userProfile.notesCount) || 0, Number(remoteMe.notesCount) || 0);
-              userProfile.totalYdsCorrect = Math.max(Number(userProfile.totalYdsCorrect) || 0, Number(remoteMe.totalYdsCorrect) || 0);
-              userProfile.communityContribCount = Math.max(Number(userProfile.communityContribCount) || 0, Number(remoteMe.communityContribCount) || 0);
-              if (remoteMe.streak !== undefined) {
-                userProfile.streak = Math.max(Number(userProfile.streak) || 0, Number(remoteMe.streak) || 0);
+              userProfile.xp = Number(remoteMe.xp) || 0;
+              userProfile.notesCount = Number(remoteMe.notesCount) || 0;
+              userProfile.totalYdsCorrect = Number(remoteMe.totalYdsCorrect) || 0;
+              userProfile.communityContribCount = Number(remoteMe.communityContribCount) || 0;
+              userProfile.streakMonth = remoteMe.streakMonth || getTurkeyTodayInfo().monthKey;
+              userProfile.checkedInDays = Array.isArray(remoteMe.checkedInDays) ? remoteMe.checkedInDays : [];
+              userProfile.streak = userProfile.checkedInDays.length;
+              userProfile.lastCheckInDate = remoteMe.lastCheckInDate || '';
+              if (Array.isArray(remoteMe.notebook)) {
+                userProfile.notebook = remoteMe.notebook;
               }
-              if (remoteMe.lastCheckInDate) {
-                userProfile.lastCheckInDate = remoteMe.lastCheckInDate;
+              if (remoteMe.dailyStudyStats && remoteMe.dailyStudyStats.date === todayKey) {
+                userProfile.dailyStudyStats = remoteMe.dailyStudyStats;
               }
-
-              const remoteNorm = normalizeUserStudyData(remoteMe);
-              const localNorm = normalizeUserStudyData(userProfile);
-
-              const mergedMap = new Map();
-              [...remoteNorm.notebook, ...localNorm.notebook].forEach(entry => {
-                if (entry && entry.word) {
-                  const key = entry.word.toLowerCase();
-                  if (!mergedMap.has(key)) mergedMap.set(key, entry);
-                }
-              });
-              userProfile.notebook = Array.from(mergedMap.values());
-
-              userProfile.dailyStudyStats = {
-                date: todayKey,
-                solved: Math.max(remoteNorm.dailyStudyStats.solved, localNorm.dailyStudyStats.solved),
-                correct: Math.max(remoteNorm.dailyStudyStats.correct, localNorm.dailyStudyStats.correct)
-              };
             }
             syncActiveUserStudyState();
           }
@@ -1697,12 +1908,10 @@
 
     async function pushToCloud() {
       if (!cloudApiUrl) return;
+      if (!isMemberOrAdmin()) return;
       const badge = document.getElementById('dbStatusBadge');
       try {
-        const headers = { 'Content-Type': 'application/json' };
-        if (isAdmin && adminToken) {
-          headers['Authorization'] = 'Bearer ' + adminToken;
-        }
+        const headers = getAuthHeaders({ 'Content-Type': 'application/json' });
         const res = await fetch(cloudApiUrl, {
           method: 'POST',
           headers,
@@ -1766,16 +1975,22 @@
         userProfile.notebook = norm.notebook;
         userProfile.dailyStudyStats = norm.dailyStudyStats;
 
-        const idx = leaderboardData.findIndex(u => u.name.toLowerCase() === userProfile.name.toLowerCase());
+        const idx = leaderboardData.findIndex(u =>
+          (userProfile.userId && u.userId && Number(u.userId) === Number(userProfile.userId)) ||
+          u.name.toLowerCase() === userProfile.name.toLowerCase()
+        );
         const userPayload = {
+          userId: userProfile.userId || null,
           name: userProfile.name,
           grade: userProfile.grade,
           xp: userProfile.xp,
           notesCount: userProfile.notesCount || 0,
           totalYdsCorrect: userProfile.totalYdsCorrect || 0,
           communityContribCount: userProfile.communityContribCount || 0,
-          streak: userProfile.streak || 0,
-          lastCheckInDate: userProfile.lastCheckInDate || null,
+          streakMonth: userProfile.streakMonth || getTurkeyTodayInfo().monthKey,
+          checkedInDays: Array.isArray(userProfile.checkedInDays) ? userProfile.checkedInDays : [],
+          streak: Array.isArray(userProfile.checkedInDays) ? userProfile.checkedInDays.length : (userProfile.streak || 0),
+          lastCheckInDate: userProfile.lastCheckInDate || '',
           notebook: userProfile.notebook,
           dailyStudyStats: userProfile.dailyStudyStats
         };
@@ -2423,10 +2638,10 @@
                       <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-900 border border-blue-100 text-[11px] font-bold">
                         📘 ${yearCourses.length} IDN Courses
                       </span>
-                      <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-100 text-[11px] font-bold">
-                        📄 ${approvedTotal} Approved Note${approvedTotal === 1 ? '' : 's'}
-                      </span>
-                      ${pendingTotal > 0 ? `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold">⏳ ${pendingTotal} Pending</span>` : ''}
+                      ${isMemberOrAdmin()
+                        ? `<span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-100 text-[11px] font-bold">📄 ${approvedTotal} Approved Note${approvedTotal === 1 ? '' : 's'}</span>${pendingTotal > 0 ? `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold">⏳ ${pendingTotal} Pending</span>` : ''}`
+                        : `<span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200 text-[11px] font-bold">🔒 Notes: Members Only</span>`
+                      }
                     </div>
                   </div>
                 </button>
@@ -2493,7 +2708,10 @@
                                 <div>
                                   <div class="font-bold text-slate-900 text-sm leading-snug">${escapeHtml(course.name)}</div>
                                   <div class="text-[11px] text-slate-400 mt-0.5">
-                                    ${approvedCount > 0 ? `${approvedCount} approved note${approvedCount === 1 ? '' : 's'} shared` : 'No approved notes yet'}${pendingCount > 0 ? ` • ${pendingCount} pending` : ''}
+                                    ${isMemberOrAdmin()
+                                      ? `${approvedCount > 0 ? `${approvedCount} approved note${approvedCount === 1 ? '' : 's'} shared` : 'No approved notes yet'}${pendingCount > 0 ? ` • ${pendingCount} pending` : ''}`
+                                      : '🔒 Sign in to view or share course notes'
+                                    }
                                   </div>
                                 </div>
                               </button>
@@ -2509,12 +2727,15 @@
                             </div>
 
                             <div id="course-notes-${escapeHtml(course.code)}" class="${isOpen ? '' : 'hidden'} border-t border-slate-100 bg-slate-50/70 px-4 py-3.5 space-y-3">
-                              ${cNotes.length === 0
-                                ? `<div class="flex flex-wrap items-center justify-between gap-2">
-                                     <p class="text-xs text-slate-400">No approved notes for ${escapeHtml(course.name)} yet. Be the first to contribute!</p>
-                                     <button onclick="openNoteModal('${escapeHtml(course.code)}', '${escapeHtml(course.year)}')" class="text-xs font-bold text-blue-900 hover:underline">+ Add first note (+60 XP)</button>
-                                   </div>`
-                                : cNotes.map(note => renderNoteCardHtml(note)).join('')
+                              ${!isMemberOrAdmin()
+                                ? renderVisitorLockCard('Members-Only Course Notes', `Create a free NEF ELT student account or sign in to view shared notes, slides, and discussions for ${course.code} — ${course.name}.`)
+                                : (cNotes.length === 0
+                                    ? `<div class="flex flex-wrap items-center justify-between gap-2">
+                                         <p class="text-xs text-slate-400">No approved notes for ${escapeHtml(course.name)} yet. Be the first to contribute!</p>
+                                         <button onclick="openNoteModal('${escapeHtml(course.code)}', '${escapeHtml(course.year)}')" class="text-xs font-bold text-blue-900 hover:underline">+ Add first note (+60 XP)</button>
+                                       </div>`
+                                    : cNotes.map(note => renderNoteCardHtml(note)).join('')
+                                  )
                               }
                             </div>
                           </div>
@@ -2668,18 +2889,41 @@
     }
 
     function confirmDeleteChatMessage(msgId) {
-      askConfirmation('Are you sure you want to delete this chat message and its replies?', () => {
+      askConfirmation('Are you sure you want to delete this entire chat topic and all its replies?', () => {
         chatMessagesData = chatMessagesData.filter(m => m.id !== msgId);
         saveAllState();
         renderChatMessages();
         updateChatUnreadBadge();
-        showToast('Message deleted.');
+        showToast('Topic deleted.');
+      });
+    }
+
+    function confirmDeleteChatReply(msgId, replyId) {
+      askConfirmation('Are you sure you want to delete ONLY this single reply? The topic and other replies will remain.', () => {
+        const msg = chatMessagesData.find(m => String(m.id) === String(msgId));
+        if (!msg || !Array.isArray(msg.replies)) return;
+        msg.replies = msg.replies.filter(r => String(r.id) !== String(replyId));
+        saveAllState();
+        renderChatMessages();
+        updateChatUnreadBadge();
+        showToast('Reply deleted.');
       });
     }
 
     function renderChatMessages() {
       const container = document.getElementById('chatMessagesContainer');
+      const composer = document.getElementById('chatComposerBox');
       if (!container) return;
+
+      if (!isMemberOrAdmin()) {
+        if (composer) composer.classList.add('hidden');
+        container.innerHTML = renderVisitorLockCard(
+          'Department Live Chat is for Members Only',
+          'Sign in or create a free student account to read department discussions, request course notes, and reply to classmates. All messages stay active for 14 days.'
+        );
+        return;
+      }
+      if (composer) composer.classList.remove('hidden');
 
       pruneExpiredChatMessages();
       const filtered = chatMessagesData.filter(m => chatCategoryMatches(m.category, currentChatCategory));
@@ -2720,7 +2964,10 @@
                   <div class="bg-slate-50 rounded-lg px-3 py-2 text-xs">
                     <div class="flex items-center justify-between gap-2">
                       <span class="font-bold text-slate-800">${escapeHtml(formatDisplayAuthor(r.author))} <span class="font-normal text-slate-400">(${escapeHtml(formatGradeLabel(r.grade || 'Student'))})</span></span>
-                      <span class="text-[10px] text-amber-700 font-semibold">⏳ ${formatRemainingDays(r.createdAt)}</span>
+                      <div class="flex items-center gap-2 shrink-0">
+                        <span class="text-[10px] text-amber-700 font-semibold">⏳ ${formatRemainingDays(r.createdAt)}</span>
+                        ${isAdmin ? `<button onclick="confirmDeleteChatReply(${msg.id}, ${r.id})" class="px-2 py-0.5 rounded bg-red-100 hover:bg-red-200 text-red-700 text-[10px] font-bold transition" title="Delete only this reply">Delete</button>` : ''}
+                      </div>
                     </div>
                     <p class="text-slate-700 mt-0.5 leading-snug">${linkifyText(r.text)}</p>
                   </div>
@@ -3014,72 +3261,106 @@
       });
     }
 
+    function ensureCurrentMonthStreak() {
+      const tr = getTurkeyTodayInfo();
+      if (userProfile.streakMonth !== tr.monthKey) {
+        userProfile.streakMonth = tr.monthKey;
+        userProfile.checkedInDays = [];
+        userProfile.streak = 0;
+      }
+      if (!Array.isArray(userProfile.checkedInDays)) {
+        userProfile.checkedInDays = [];
+      }
+      return tr;
+    }
+
+    function getCheckInRewardForCount(count) {
+      if (count > 0 && count % 30 === 0) return 100;
+      if (count > 0 && count % 5 === 0) return 75;
+      return 20;
+    }
+
     function renderStreakGrid() {
       const grid = document.getElementById('streakDaysGrid');
       const badge = document.getElementById('streakCounterBadge');
       const btn = document.getElementById('dailyCheckInBtn');
-      const streak = userProfile.streak || 0;
+      if (!grid) return;
+
+      const tr = ensureCurrentMonthStreak();
+      const checkedCount = userProfile.checkedInDays.length;
 
       if (badge) {
-        badge.textContent = streak >= 5
-          ? `🏅 Current Streak: ${streak} Days (Consistent Pre-Service Teacher)`
-          : `Current Streak: ${streak} Day${streak === 1 ? '' : 's'}`;
+        badge.textContent = checkedCount >= 5
+          ? `🏅 ${tr.monthKey}: ${checkedCount}/${tr.daysInMonth} Days`
+          : `${tr.monthKey}: ${checkedCount}/${tr.daysInMonth} Day${checkedCount === 1 ? '' : 's'}`;
       }
 
-      const cycleStart = streak > 0 && streak % 5 === 0
-        ? streak - 4
-        : Math.floor(streak / 5) * 5 + 1;
-
-      grid.innerHTML = '';
-      for (let i = 0; i < 5; i++) {
-        const dayNum = cycleStart + i;
-        const completed = dayNum <= streak;
-        const isMilestone = dayNum % 5 === 0;
-        grid.innerHTML += `
-          <div class="rounded-xl py-2.5 text-center border ${completed ? 'bg-amber-50 border-amber-400 text-amber-800' : 'bg-slate-50 border-slate-200 text-slate-400'}">
-            <div class="text-xs font-extrabold">D${dayNum} ${isMilestone ? '🏅' : ''}</div>
-            <div class="text-xs mt-0.5 font-bold">${completed ? '✓' : '•'}</div>
+      const cells = [];
+      const totalSlots = Math.min(30, tr.daysInMonth);
+      for (let slot = 1; slot <= totalSlots; slot++) {
+        const completed = slot <= checkedCount;
+        const isBigBonus = slot === 30;
+        const isMilestone = slot % 5 === 0;
+        const bonusLabel = isBigBonus ? '+100' : (isMilestone ? '+75' : '+20');
+        cells.push(`
+          <div class="rounded-lg py-1.5 px-1 text-center border ${
+            completed
+              ? (isMilestone ? 'bg-amber-400/25 border-amber-500 text-amber-950' : 'bg-emerald-50 border-emerald-400 text-emerald-900')
+              : (isMilestone ? 'bg-amber-50/70 border-amber-300 text-amber-800' : 'bg-slate-50 border-slate-200 text-slate-400')
+          }">
+            <div class="text-[10px] font-extrabold">D${slot}${isMilestone ? ' ★' : ''}</div>
+            <div class="text-[9px] font-bold">${completed ? '✓' : bonusLabel}</div>
           </div>
-        `;
+        `);
       }
+      grid.innerHTML = cells.join('');
 
-      const today = new Date().toDateString();
       if (btn) {
-        if (userProfile.lastCheckInDate === today) {
-          btn.textContent = `✓ Today's Check-In Claimed (Day ${streak})`;
+        if (!isMemberOrAdmin()) {
+          btn.textContent = '🔒 Sign In to Claim Daily Check-In (+20 to +100 XP)';
+          btn.classList.remove('opacity-75');
+        } else if (userProfile.lastCheckInDate === tr.dayKey) {
+          btn.textContent = `✓ Checked In Today (Day ${checkedCount} of ${tr.monthKey})`;
           btn.classList.add('opacity-75');
         } else {
-          const nextDay = streak + 1;
-          const nextXp = nextDay % 5 === 0 ? 50 : 25;
-          btn.textContent = nextDay % 5 === 0
-            ? `Claim Daily Check-In (Day ${nextDay} Bonus: +${nextXp} XP!)`
-            : `Claim Daily Check-In (+${nextXp} XP)`;
+          const nextCount = checkedCount + 1;
+          const nextXp = getCheckInRewardForCount(nextCount);
+          btn.textContent = nextCount % 5 === 0
+            ? `Claim Day ${nextCount} Milestone Bonus (+${nextXp} XP!)`
+            : `Claim Day ${nextCount} Check-In (+${nextXp} XP)`;
           btn.classList.remove('opacity-75');
         }
       }
     }
 
     function claimDailyCheckIn() {
-      const today = new Date().toDateString();
-      if (userProfile.lastCheckInDate === today) {
-        showToast('You have already claimed today\'s check-in!');
+      if (!requireStudentSignIn('Please sign in or create an account to claim daily check-in XP!')) return;
+      const tr = ensureCurrentMonthStreak();
+      if (userProfile.lastCheckInDate === tr.dayKey) {
+        showToast("You have already claimed today's check-in!");
         return;
       }
-      userProfile.streak = (userProfile.streak || 0) + 1;
-      userProfile.lastCheckInDate = today;
 
-      const isMilestone = userProfile.streak % 5 === 0;
-      const earnedXp = isMilestone ? 50 : 25;
-      userProfile.xp += earnedXp;
+      if (!userProfile.checkedInDays.includes(tr.day)) {
+        userProfile.checkedInDays.push(tr.day);
+        userProfile.checkedInDays.sort((a, b) => a - b);
+      }
+      userProfile.streak = userProfile.checkedInDays.length;
+      userProfile.lastCheckInDate = tr.dayKey;
+
+      const earnedXp = getCheckInRewardForCount(userProfile.streak);
+      userProfile.xp = (Number(userProfile.xp) || 0) + earnedXp;
 
       saveAllState();
       updateProfileUI();
       renderStreakGrid();
 
-      if (isMilestone) {
-        showToast(`🏅 Congrats! Day ${userProfile.streak} Streak Bonus (+${earnedXp} XP) & Consistent Pre-Service Teacher badge!`);
+      if (userProfile.streak % 30 === 0) {
+        showToast(`🏆 Incredible! Day 30 Monthly Finale Bonus: +${earnedXp} XP!`);
+      } else if (userProfile.streak % 5 === 0) {
+        showToast(`🏅 Milestone Day ${userProfile.streak}! You earned +${earnedXp} XP bonus!`);
       } else {
-        showToast(`🎉 Daily check-in claimed! +${earnedXp} XP (Streak: Day ${userProfile.streak})`);
+        showToast(`🎉 Daily check-in claimed! +${earnedXp} XP (Month Day ${userProfile.streak})`);
       }
     }
 
@@ -3160,6 +3441,10 @@
     }
 
     function setYdsMode(mode) {
+      if (mode !== 'quiz' && !isMemberOrAdmin()) {
+        requireStudentSignIn('Sign in or create a free account to use Flashcards & your permanent Word Notebook!');
+        return;
+      }
       currentYdsMode = mode;
       ['quiz', 'flashcard', 'notebook'].forEach(m => {
         const btn = document.getElementById(`modeBtn-${m}`);
@@ -3325,6 +3610,10 @@
         if (currentYdsIdx >= pool.length) currentYdsIdx = 0;
       }
 
+      if (!isMemberOrAdmin()) {
+        if (isSkills) currentSkillsIdx = 0;
+        else currentYdsIdx = 0;
+      }
       const activeIdx = isSkills ? currentSkillsIdx : currentYdsIdx;
       const item = pool[activeIdx];
       updateBookmarkButtonState(item);
@@ -3342,7 +3631,7 @@
         skillBadge.classList.add('hidden');
       }
 
-      document.getElementById('ydsQuestionCounter').textContent = `Question (${activeIdx + 1} / ${pool.length})`;
+      document.getElementById('ydsQuestionCounter').textContent = isMemberOrAdmin() ? `Question (${activeIdx + 1} / ${pool.length})` : `Preview (1 / ${isSkills ? totalSkillsCount : totalVocabCount} weekly)`;
       document.getElementById('ydsQuestionText').textContent = isSkills ? item.q : `"${item.q}"`;
 
       if (!isSkills) {
@@ -3399,12 +3688,17 @@
 
       if (selectedIdx === item.correct) {
         dailyStudyStats.correct += 1;
-        userProfile.xp += 50;
-        userProfile.totalYdsCorrect = (Number(userProfile.totalYdsCorrect) || 0) + 1;
-        updateProfileUI();
+        if (isMemberOrAdmin()) {
+          userProfile.xp += 50;
+          userProfile.totalYdsCorrect = (Number(userProfile.totalYdsCorrect) || 0) + 1;
+          updateProfileUI();
+          expBox.innerHTML = `<div class="font-extrabold text-emerald-700 mb-1">✅ Correct Answer! (+50 XP)</div>${item.explanation}`;
+          showToast('Correct answer! You earned +50 XP.');
+        } else {
+          expBox.innerHTML = `<div class="font-extrabold text-emerald-700 mb-1">✅ Correct Answer! (Sign in to earn +50 XP & unlock all ${isSkills ? totalSkillsCount : totalVocabCount} weekly questions)</div>${item.explanation}`;
+          showToast('Correct! Sign in to save XP & unlock the full weekly set.');
+        }
         expBox.className = 'mt-5 p-4 rounded-xl border border-emerald-200 bg-emerald-50/80 text-emerald-950 text-xs leading-relaxed';
-        expBox.innerHTML = `<div class="font-extrabold text-emerald-700 mb-1">✅ Correct Answer! (+50 XP)</div>${item.explanation}`;
-        showToast('Correct answer! You earned +50 XP.');
       } else {
         clickedBtn.classList.remove('border-slate-200');
         clickedBtn.classList.add('border-red-400', 'bg-red-50', 'text-red-900');
@@ -3422,6 +3716,10 @@
     }
 
     function nextYdsQuestion() {
+      if (!isMemberOrAdmin()) {
+        requireStudentSignIn('Sign in or create a free account to unlock all 50 weekly Vocab & 50 weekly Skills questions!');
+        return;
+      }
       const isSkills = currentYdsTrack === 'skills';
       const pool = getActiveQuestionPool();
       if (!pool || pool.length === 0) return;
@@ -3435,6 +3733,10 @@
     }
 
     function randomYdsQuestion() {
+      if (!isMemberOrAdmin()) {
+        requireStudentSignIn('Sign in or create a free account to practice the full weekly question pool!');
+        return;
+      }
       const isSkills = currentYdsTrack === 'skills';
       const pool = getActiveQuestionPool();
       if (!pool || pool.length <= 1) return;
@@ -3710,6 +4012,14 @@
       const list = document.getElementById('announcementsList');
       updatePendingNotesBadge();
 
+      if (!isMemberOrAdmin()) {
+        list.innerHTML = renderVisitorLockCard(
+          'Department Announcements are for Members Only',
+          'Sign in or create a free NEF ELT account to view exam notices, seminar dates, and community events.'
+        );
+        return;
+      }
+
       const visibleAnns = announcementsData.filter(a => {
         if (a.status === 'pending') {
           const isOwner = userProfile.isRegistered && (a.author || '').toLowerCase() === userProfile.name.toLowerCase();
@@ -3756,6 +4066,14 @@
     function renderJobs() {
       const list = document.getElementById('jobsList');
       updatePendingNotesBadge();
+
+      if (!isMemberOrAdmin()) {
+        list.innerHTML = `<div class="md:col-span-2">${renderVisitorLockCard(
+          'Tutoring, Internship & Job Board is for Members Only',
+          'Sign in or create a free NEF ELT account to browse department tutoring offers, internships, and language school listings.'
+        )}</div>`;
+        return;
+      }
 
       const visibleJobs = jobsData.filter(j => {
         if (j.status === 'pending') {
@@ -3839,74 +4157,330 @@
       showToast('Connected to Cloudflare D1.');
     }
 
-    function openProfileModal() {
-      if (userProfile.isRegistered) {
-        document.getElementById('inputStudentName').value = userProfile.name;
-        document.getElementById('inputStudentGrade').value = formatGradeLabel(userProfile.grade);
-        document.getElementById('inputStudentEmail').value = userProfile.email || '';
+    function updateWeeklyRotationBanner() {
+      const titleEl = document.getElementById('weeklyRotationTitle');
+      const countEl = document.getElementById('weeklyCountdownBadge');
+      if (titleEl) {
+        titleEl.textContent = `${totalVocabCount} Vocab + ${totalSkillsCount} Skills Questions Active This Week`;
+      }
+      if (countEl && weeklyMeta && weeklyMeta.daysUntilNextMonday) {
+        const d = Number(weeklyMeta.daysUntilNextMonday);
+        countEl.textContent = `Next Rotation: ${d} day${d === 1 ? '' : 's'} (Monday)`;
+      }
+    }
+
+    function showAuthError(msg) {
+      const el = document.getElementById('authErrorMsg');
+      if (!el) return;
+      if (!msg) {
+        el.classList.add('hidden');
+        el.textContent = '';
       } else {
-        document.getElementById('inputStudentName').value = '';
-        document.getElementById('inputStudentEmail').value = '';
+        el.textContent = msg;
+        el.classList.remove('hidden');
+      }
+    }
+
+    function switchAuthTab(tab) {
+      showAuthError('');
+      ['login', 'register', 'forgot'].forEach(t => {
+        const btn = document.getElementById(`authTab-${t}`);
+        const pane = document.getElementById(`authPane-${t}`);
+        if (btn) {
+          btn.className = t === tab
+            ? 'py-1.5 rounded-lg text-[11px] font-bold bg-white text-blue-900 shadow-xs transition'
+            : 'py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition';
+        }
+        if (pane) pane.classList.toggle('hidden', t !== tab);
+      });
+    }
+
+    function openProfileModal(defaultTab = 'login') {
+      showAuthError('');
+      const signedInPanel = document.getElementById('memberSignedInPanel');
+      const authFormsPanel = document.getElementById('authFormsPanel');
+      if (userProfile.isRegistered && studentToken) {
+        signedInPanel.classList.remove('hidden');
+        authFormsPanel.classList.add('hidden');
+        document.getElementById('signedInMemberName').textContent = userProfile.name;
+        document.getElementById('signedInMemberEmail').textContent = userProfile.email || '';
+        document.getElementById('signedInMemberGrade').textContent = formatGradeLabel(userProfile.grade);
+      } else {
+        signedInPanel.classList.add('hidden');
+        authFormsPanel.classList.remove('hidden');
+        switchAuthTab(defaultTab || 'login');
       }
       document.getElementById('profileModal').classList.remove('hidden');
     }
 
-    function saveStudentProfile() {
-      const name = document.getElementById('inputStudentName').value.trim();
-      const grade = document.getElementById('inputStudentGrade').value;
-      const email = document.getElementById('inputStudentEmail').value.trim();
-      if (!name) {
-        showToast('Please enter your full name.');
-        return;
-      }
-      const existing = leaderboardData.find(u => u.name.toLowerCase() === name.toLowerCase());
+    function applySignedInStudent(user, token) {
+      studentToken = token;
+      localStorage.setItem('nef_elt_student_token', token);
       userProfile = {
         ...createGuestProfile(),
-        name: name,
-        grade: grade,
-        email: email,
-        isRegistered: true
+        userId: user.id,
+        name: user.name,
+        grade: user.grade,
+        email: user.email,
+        isRegistered: true,
+        streakMonth: getTurkeyTodayInfo().monthKey,
+        checkedInDays: []
       };
-
-      if (existing) {
-        userProfile.xp = Number(existing.xp) || 0;
-        userProfile.notesCount = Number(existing.notesCount) || 0;
-        userProfile.totalYdsCorrect = Number(existing.totalYdsCorrect) || 0;
-        userProfile.communityContribCount = Number(existing.communityContribCount) || 0;
-        userProfile.streak = Number(existing.streak) || 0;
-        userProfile.lastCheckInDate = existing.lastCheckInDate || null;
-        const norm = normalizeUserStudyData(existing);
-        userProfile.notebook = norm.notebook;
-        userProfile.dailyStudyStats = norm.dailyStudyStats;
-      }
-
-      syncActiveUserStudyState();
-      saveAllState();
+      saveLocalOnly();
       updateProfileUI();
-      renderAll();
-      if (currentYdsMode === 'notebook' && currentYdsTrack === 'vocab') {
-        renderWordNotebook();
-      } else {
-        renderYdsQuestion();
-      }
       closeModal('profileModal');
-      showToast(`Welcome, ${name}! Your word notebook, badges, and stats are synced.`);
+      syncFromCloud();
+    }
+
+    async function submitStudentLogin() {
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      if (!email || !password) {
+        showAuthError('Please enter your email and password.');
+        return;
+      }
+      showAuthError('');
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          showAuthError(data.error || 'Incorrect email or password.');
+          return;
+        }
+        applySignedInStudent(data.user, data.token);
+        showToast(`Welcome back, ${data.user.name}!`);
+      } catch {
+        showAuthError('Network error. Please try again.');
+      }
+    }
+
+    async function submitStudentRegister() {
+      const name = document.getElementById('regName').value.trim();
+      const grade = document.getElementById('regGrade').value;
+      const email = document.getElementById('regEmail').value.trim();
+      const password = document.getElementById('regPassword').value;
+      if (!name || !email || password.length < 6) {
+        showAuthError('Please enter your full name, a valid email, and a password (min 6 characters).');
+        return;
+      }
+      showAuthError('');
+      try {
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, grade, email, password })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          showAuthError(data.error || 'Could not create account.');
+          return;
+        }
+        applySignedInStudent(data.user, data.token);
+        showToast(`Welcome to NEF ELT, ${data.user.name}! Full portal access unlocked.`);
+      } catch {
+        showAuthError('Network error. Please try again.');
+      }
+    }
+
+    async function submitForgotPassword() {
+      const email = document.getElementById('forgotEmail').value.trim();
+      const statusBox = document.getElementById('forgotStatusMsg');
+      if (!email) {
+        showAuthError('Please enter your registered email.');
+        return;
+      }
+      showAuthError('');
+      try {
+        const res = await fetch('/api/auth/forgot-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json().catch(() => ({}));
+        statusBox.textContent = data.message || data.error || 'Request processed.';
+        statusBox.classList.remove('hidden');
+      } catch {
+        showAuthError('Could not process reset request.');
+      }
+    }
+
+    async function submitResetPassword() {
+      const email = document.getElementById('forgotEmail').value.trim();
+      const code = document.getElementById('resetCodeInput').value.trim();
+      const newPassword = document.getElementById('resetNewPasswordInput').value;
+      if (!email || !code || newPassword.length < 6) {
+        showAuthError('Enter your email, 6-digit code, and new password (min 6 characters).');
+        return;
+      }
+      showAuthError('');
+      try {
+        const res = await fetch('/api/auth/reset-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, code, newPassword })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          showAuthError(data.error || 'Invalid or expired reset code.');
+          return;
+        }
+        showToast('Password updated! You can now sign in.');
+        switchAuthTab('login');
+        document.getElementById('loginEmail').value = email;
+      } catch {
+        showAuthError('Could not update password.');
+      }
+    }
+
+    async function restoreStudentSession() {
+      if (!studentToken) {
+        userProfile = createGuestProfile();
+        return;
+      }
+      try {
+        const res = await fetch('/api/auth/me', {
+          headers: { 'X-Student-Token': studentToken },
+          cache: 'no-store'
+        });
+        if (!res.ok) {
+          studentToken = '';
+          localStorage.removeItem('nef_elt_student_token');
+          userProfile = createGuestProfile();
+          saveLocalOnly();
+          renderAll();
+          return;
+        }
+        const data = await res.json();
+        if (data && data.ok && data.user) {
+          userProfile.userId = data.user.id;
+          userProfile.name = data.user.name;
+          userProfile.email = data.user.email;
+          userProfile.grade = data.user.grade;
+          userProfile.isRegistered = true;
+          saveLocalOnly();
+          syncFromCloud({ silent: true });
+        }
+      } catch {
+        // Ignore transient network errors
+      }
+    }
+
+    function saveStudentProfile() {
+      submitStudentLogin();
     }
 
     function logoutStudent() {
+      studentToken = '';
+      localStorage.removeItem('nef_elt_student_token');
       userProfile = createGuestProfile();
       wordNotebook = [];
       dailyStudyStats = loadGuestDailyStats();
+      notesData = [];
+      chatMessagesData = [];
+      announcementsData = [];
+      jobsData = [];
       saveLocalOnly();
       updateProfileUI();
-      renderAll();
-      if (currentYdsMode === 'notebook' && currentYdsTrack === 'vocab') {
-        renderWordNotebook();
-      } else {
-        renderYdsQuestion();
-      }
       closeModal('profileModal');
-      showToast('Signed out. Switched to Guest Mode.');
+      syncFromCloud();
+      showToast('Signed out. Switched to Visitor Mode.');
+    }
+
+    async function openAdminUsersModal() {
+      if (!isAdmin) return;
+      document.getElementById('adminTempPasswordBox').classList.add('hidden');
+      const container = document.getElementById('adminUsersListContainer');
+      container.innerHTML = '<p class="text-xs text-slate-400">Loading registered users...</p>';
+      document.getElementById('adminUsersModal').classList.remove('hidden');
+      try {
+        const res = await fetch('/api/admin/users', {
+          headers: getAuthHeaders(),
+          cache: 'no-store'
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          container.innerHTML = '<p class="text-xs text-red-600">Could not load users.</p>';
+          return;
+        }
+        if (!data.users || data.users.length === 0) {
+          container.innerHTML = '<div class="p-6 text-center rounded-xl bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-500">No students have registered with email & password yet.</div>';
+          return;
+        }
+        container.innerHTML = data.users.map(u => `
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div>
+              <div class="font-bold text-slate-900">${escapeHtml(u.name)} <span class="font-normal text-slate-500">(${escapeHtml(formatGradeLabel(u.grade))})</span></div>
+              <div class="text-[11px] text-slate-600">${escapeHtml(u.email)}</div>
+            </div>
+            <button onclick="issueTempPassword(${u.id})" class="px-3 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-[11px] font-bold transition">
+              🔑 Issue Temp Password
+            </button>
+          </div>
+        `).join('');
+      } catch {
+        container.innerHTML = '<p class="text-xs text-red-600">Network error loading users.</p>';
+      }
+    }
+
+    async function issueTempPassword(userId) {
+      if (!isAdmin) return;
+      try {
+        const res = await fetch('/api/admin/reset-user-password', {
+          method: 'POST',
+          headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ userId })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showToast(data.error || 'Could not reset password.');
+          return;
+        }
+        const box = document.getElementById('adminTempPasswordBox');
+        const txt = document.getElementById('adminTempPasswordText');
+        txt.innerHTML = `New temporary password for <strong>${escapeHtml(data.name)}</strong> (${escapeHtml(data.email)}): <code class="px-2 py-0.5 rounded bg-white border border-amber-300 font-extrabold select-all">${escapeHtml(data.tempPassword)}</code>`;
+        box.classList.remove('hidden');
+        showToast('Temporary password issued! Share it securely with the student.');
+      } catch {
+        showToast('Could not issue temporary password.');
+      }
+    }
+
+    function openResetLeaderboardModal() {
+      if (!isAdmin) return;
+      document.getElementById('resetLeaderboardModal').classList.remove('hidden');
+    }
+
+    async function executeLeaderboardReset(mode) {
+      if (!isAdmin) return;
+      try {
+        const res = await fetch('/api/admin/reset-leaderboard', {
+          method: 'POST',
+          headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ mode })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showToast(data.error || 'Could not reset leaderboard.');
+          return;
+        }
+        leaderboardData = Array.isArray(data.leaderboard) ? data.leaderboard : [];
+        if (userProfile.isRegistered) {
+          userProfile.xp = 0;
+          userProfile.streak = 0;
+          userProfile.checkedInDays = [];
+          userProfile.lastCheckInDate = '';
+        }
+        saveLocalOnly();
+        closeModal('resetLeaderboardModal');
+        renderAll();
+        showToast(mode === 'clear' ? 'Leaderboard table cleared!' : 'All leaderboard scores reset to 0 XP!');
+      } catch {
+        showToast('Network error resetting leaderboard.');
+      }
     }
 
     function openAdminModal() {
@@ -3958,7 +4532,7 @@
           applyAdminUI(true);
           updateActionButtonsForRole();
           closeModal('adminModal');
-          renderAll();
+          syncFromCloud();
           showToast('Admin access enabled.');
         } else {
           showToast('Incorrect admin password!');
@@ -3995,7 +4569,7 @@
       sessionStorage.removeItem('nef_elt_admin_token');
       applyAdminUI(false);
       updateActionButtonsForRole();
-      renderAll();
+      syncFromCloud();
       showToast('Signed out of Admin Mode.');
     }
 
@@ -4301,8 +4875,10 @@
 
     renderAll();
     renderYdsQuestion();
+    updateWeeklyRotationBanner();
     syncFromCloud();
     restoreAdminSession();
+    restoreStudentSession();
     setInterval(() => {
       if (document.visibilityState === 'visible') {
         syncFromCloud({ silent: true });
