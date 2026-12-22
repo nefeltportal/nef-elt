@@ -24,7 +24,7 @@ export async function onRequestPost({ request, env }) {
         ok: true,
         emailSent: false,
         message:
-          "Automatic reset emails are not enabled yet (keeping the portal 100% free). Please contact the NEF ELT Admin to get a one-click temporary password!",
+          "Automatic reset emails are not enabled yet (keeping the portal 100% free). Please email nefelt.portal@gmail.com with your registered name & email to get a one-click temporary password from the NEF ELT Admin!",
       },
       200
     );
@@ -58,7 +58,7 @@ export async function onRequestPost({ request, env }) {
           ok: true,
           emailSent: false,
           message:
-            "Today's free email limit has been reached to avoid any cost. Please try again tomorrow or ask the NEF ELT Admin for a temporary password.",
+            "Today's free email limit has been reached to avoid any cost. Please try again tomorrow or email nefelt.portal@gmail.com with your registered name & email for a temporary password.",
         },
         200
       );
@@ -97,7 +97,7 @@ export async function onRequestPost({ request, env }) {
         {
           ok: true,
           emailSent: false,
-          message: "Could not send reset email right now. Please contact the NEF ELT Admin for a temporary password.",
+          message: "Could not send reset email right now. Please email nefelt.portal@gmail.com with your registered name & email for a temporary password.",
         },
         200
       );

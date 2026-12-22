@@ -114,6 +114,9 @@
         <button type="button" onclick="closeNavDrawer(); openTutorialModal();" class="w-full px-3.5 py-2 rounded-xl text-xs font-semibold text-left text-slate-600 hover:bg-slate-100 flex items-center gap-2.5 transition">
           <span>📖</span> <span>How It Works & XP Guide</span>
         </button>
+        <button type="button" onclick="closeNavDrawer(); openContactModal();" class="w-full px-3.5 py-2 rounded-xl text-xs font-semibold text-left text-slate-600 hover:bg-slate-100 flex items-center gap-2.5 transition">
+          <span>✉️</span> <span>Contact & Support</span>
+        </button>
         <button type="button" onclick="closeNavDrawer(); openProfileModal();" class="w-full px-3.5 py-2 rounded-xl text-xs font-semibold text-left text-slate-600 hover:bg-slate-100 flex items-center gap-2.5 transition">
           <span>👤</span> <span>Student Account</span>
         </button>
@@ -398,20 +401,44 @@
         </div>
       </div>
 
-      <!-- Institutional Access Info Strip -->
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 shadow-xs">
-        <div class="flex items-start gap-3 max-w-2xl">
-          <div class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 text-lg flex items-center justify-center shrink-0">📖</div>
-          <div>
-            <div class="text-sm font-extrabold text-slate-900">New to NEF ELT Portal?</div>
-            <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
-              Learn how XP, monthly 5th-day check-in bonuses, weekly question rotation, separate mastery badge tracks, and Visitor vs. Member privacy rules work.
-            </p>
+      <!-- Guide & Contact Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-xs">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 text-lg flex items-center justify-center shrink-0">📖</div>
+            <div>
+              <div class="text-sm font-extrabold text-slate-900">New to NEF ELT Portal?</div>
+              <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
+                Learn how XP, monthly 5th-day check-in bonuses, weekly question rotation, separate mastery badge tracks, and Visitor vs. Member privacy rules work.
+              </p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openTutorialModal()" class="px-4 py-2 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-950 text-xs font-bold transition">
+              Read Full Guide →
+            </button>
           </div>
         </div>
-        <button type="button" onclick="openTutorialModal()" class="px-4 py-2.5 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-950 text-xs font-bold shrink-0 transition">
-          Read Full Guide →
-        </button>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-xs">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 text-lg flex items-center justify-center shrink-0">✉️</div>
+            <div class="min-w-0">
+              <div class="text-sm font-extrabold text-slate-900">Contact & Support</div>
+              <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
+                Need password help, have a suggestion, or spotted an issue? Reach the NEF ELT Admin directly at <a href="mailto:nefelt.portal@gmail.com" class="font-bold text-blue-900 hover:underline break-all">nefelt.portal@gmail.com</a>.
+              </p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openContactModal()" class="px-4 py-2 rounded-xl navy-gradient text-white text-xs font-bold shadow-xs hover:opacity-95 transition">
+              Open Contact Options →
+            </button>
+            <button type="button" onclick="copySupportEmail()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold transition">
+              Copy Email
+            </button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -797,6 +824,8 @@
         <button type="button" onclick="switchTab('yds')" class="hover:text-blue-900 transition">Vocab & Skills</button>
         <button type="button" onclick="switchTab('leaderboard')" class="hover:text-blue-900 transition">Leaderboard</button>
         <button type="button" onclick="openTutorialModal()" class="hover:text-blue-900 transition">How It Works</button>
+        <button type="button" onclick="openContactModal()" class="hover:text-blue-900 transition">Contact</button>
+        <a href="mailto:nefelt.portal@gmail.com" class="text-blue-900 hover:underline transition">nefelt.portal@gmail.com</a>
         <span class="px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-[10px] font-bold text-slate-500">Powered by Cloudflare D1</span>
       </div>
     </div>
@@ -1193,8 +1222,15 @@
         <!-- FORGOT / RESET PASSWORD -->
         <div id="authPane-forgot" class="hidden space-y-3">
           <p class="text-[11px] text-slate-600 leading-relaxed">
-            Request a 6-digit reset code to your email. If automatic emails aren't enabled yet (to stay 100% free), contact the NEF ELT Admin to get a one-click temporary password!
+            Request a 6-digit reset code to your email. If automatic emails aren't enabled yet (to stay 100% free), email the NEF ELT Admin below to receive a temporary password!
           </p>
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] space-y-2">
+            <div class="font-bold text-amber-950">Admin Support Email: <span class="select-all">nefelt.portal@gmail.com</span></div>
+            <div class="flex flex-wrap items-center gap-2">
+              <a href="mailto:nefelt.portal@gmail.com?subject=NEF%20ELT%20Password%20Reset%20Request" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold transition">Email Admin</a>
+              <button type="button" onclick="copySupportEmail()" class="px-3 py-1.5 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-amber-900 font-bold transition">Copy</button>
+            </div>
+          </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Registered Email *</label>
             <input type="email" id="forgotEmail" placeholder="you@gmail.com" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800" />
@@ -1271,6 +1307,55 @@
       <div class="flex justify-end">
         <button onclick="closeModal('resetLeaderboardModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">Cancel</button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONTACT & ADMIN SUPPORT -->
+  <div id="contactModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">✉️ Contact & Admin Support</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Send suggestions, bug reports, course requests, or password reset requests directly to the official portal Gmail.</p>
+        </div>
+        <button type="button" onclick="closeModal('contactModal')" class="text-xs font-bold text-slate-400 hover:text-slate-700 px-1.5 py-0.5">✕</button>
+      </div>
+
+      <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-[10px] font-bold uppercase tracking-wide text-blue-700">Official Portal Email</div>
+          <div class="text-xs font-extrabold text-blue-950 select-all truncate">nefelt.portal@gmail.com</div>
+        </div>
+        <button type="button" onclick="copySupportEmail()" class="px-3 py-1.5 rounded-lg bg-white border border-blue-200 hover:bg-blue-100 text-blue-900 text-[11px] font-bold shrink-0 transition">
+          Copy
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="contactTopicSelect" class="block text-xs font-bold text-slate-700 mb-1">Topic</label>
+          <select id="contactTopicSelect" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800">
+            <option value="Password Reset / Account Help">Password Reset / Account Help</option>
+            <option value="Suggestion or New Feature Idea">Suggestion or New Feature Idea</option>
+            <option value="Bug Report / Technical Issue">Bug Report / Technical Issue</option>
+            <option value="Course / Academic Archive Request">Course / Academic Archive Request</option>
+          </select>
+        </div>
+        <div>
+          <label for="contactMessageInput" class="block text-xs font-bold text-slate-700 mb-1">Short Note (Optional)</label>
+          <textarea id="contactMessageInput" rows="3" placeholder="Briefly write your name, registered email (if password help), or suggestion..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800"></textarea>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+        <button type="button" onclick="openContactGmail()" class="w-full px-4 py-2.5 rounded-xl navy-gradient text-white text-xs font-bold shadow-xs hover:opacity-95 transition">
+          Open in Gmail (Web)
+        </button>
+        <button type="button" onclick="openContactMailto()" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs font-bold transition">
+          Open Default Mail App
+        </button>
+      </div>
+      <p class="text-[10px] text-slate-400 text-center">Both buttons open a pre-filled draft to <strong>nefelt.portal@gmail.com</strong>.</p>
     </div>
   </div>
 
@@ -5340,6 +5425,74 @@
         updateJobsUnreadBadge();
         showToast('Listing deleted.');
       });
+    }
+
+    const PORTAL_SUPPORT_EMAIL = 'nefelt.portal@gmail.com';
+
+    function openContactModal() {
+      const msgInput = document.getElementById('contactMessageInput');
+      if (msgInput) msgInput.value = '';
+      document.getElementById('contactModal').classList.remove('hidden');
+    }
+
+    function copySupportEmail() {
+      const finish = () => showToast(`Copied: ${PORTAL_SUPPORT_EMAIL}`);
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(PORTAL_SUPPORT_EMAIL).then(finish).catch(() => {
+          const ta = document.createElement('textarea');
+          ta.value = PORTAL_SUPPORT_EMAIL;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch {}
+          document.body.removeChild(ta);
+          finish();
+        });
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = PORTAL_SUPPORT_EMAIL;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch {}
+        document.body.removeChild(ta);
+        finish();
+      }
+    }
+
+    function buildContactPayload() {
+      const topicEl = document.getElementById('contactTopicSelect');
+      const msgEl = document.getElementById('contactMessageInput');
+      const topic = topicEl ? topicEl.value : 'General Support';
+      const note = msgEl ? msgEl.value.trim() : '';
+      const subject = `NEF ELT Portal — ${topic}`;
+      const lines = [];
+      if (note) {
+        lines.push(note);
+        lines.push('');
+      }
+      if (typeof userProfile !== 'undefined' && userProfile && userProfile.isRegistered && studentToken) {
+        lines.push(`---`);
+        lines.push(`Account Name: ${userProfile.name || ''}`);
+        lines.push(`Account Email: ${userProfile.email || ''}`);
+        lines.push(`Academic Year: ${formatGradeLabel(userProfile.grade || '')}`);
+      }
+      return { subject, body: lines.join('\n') };
+    }
+
+    function openContactGmail() {
+      const { subject, body } = buildContactPayload();
+      const url = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(PORTAL_SUPPORT_EMAIL)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+      closeModal('contactModal');
+    }
+
+    function openContactMailto() {
+      const { subject, body } = buildContactPayload();
+      const url = `mailto:${PORTAL_SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      window.location.href = url;
     }
 
     function closeModal(id) {
