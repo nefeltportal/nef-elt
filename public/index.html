@@ -1514,7 +1514,11 @@
         <button type="button" onclick="closeModal('eventPhotosModal')" class="text-xs font-bold text-slate-400 hover:text-slate-700 px-2 py-1">✕</button>
       </div>
 
-      <div class="p-4 rounded-xl bg-sky-50 border border-sky-200 space-y-3">
+      <div id="eventPhotoLimitWarning" class="hidden p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800 font-semibold leading-relaxed">
+        ⚠️ <strong>12 / 12 Photo Limit Reached!</strong> To keep the portal fast and 100% free, you cannot upload another photo until you delete at least one older photo below.
+      </div>
+
+      <div id="eventPhotoUploadBox" class="p-4 rounded-xl bg-sky-50 border border-sky-200 space-y-3">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label for="eventPhotoCaptionInput" class="block text-xs font-bold text-slate-700 mb-1">Caption / Event Title *</label>
@@ -6239,6 +6243,10 @@
 
     async function uploadEventPhoto() {
       if (!isAdmin) return;
+      if (eventPhotosData.length >= 12) {
+        showToast('12/12 photo limit reached! Delete an older photo first.');
+        return;
+      }
       const caption = document.getElementById('eventPhotoCaptionInput').value.trim();
       const eventDate = document.getElementById('eventPhotoDateInput').value.trim();
       if (!caption) {
@@ -6280,6 +6288,22 @@
       const list = document.getElementById('adminEventPhotosList');
       const cnt = document.getElementById('adminPhotosCount');
       if (cnt) cnt.textContent = String(eventPhotosData.length);
+      const limitReached = eventPhotosData.length >= 12;
+      const warn = document.getElementById('eventPhotoLimitWarning');
+      const box = document.getElementById('eventPhotoUploadBox');
+      const capInp = document.getElementById('eventPhotoCaptionInput');
+      const dateInp = document.getElementById('eventPhotoDateInput');
+      const fileInp = document.getElementById('eventPhotoFileInput');
+      const upBtn = document.getElementById('uploadEventPhotoBtn');
+      if (warn) warn.classList.toggle('hidden', !limitReached);
+      if (box) box.classList.toggle('opacity-60', limitReached);
+      if (capInp) capInp.disabled = limitReached;
+      if (dateInp) dateInp.disabled = limitReached;
+      if (fileInp) fileInp.disabled = limitReached;
+      if (upBtn) {
+        upBtn.disabled = limitReached;
+        upBtn.textContent = limitReached ? 'Limit Reached (Delete a Photo First)' : 'Upload to Home Page';
+      }
       if (!list) return;
       if (eventPhotosData.length === 0) {
         list.innerHTML = '<div class="sm:col-span-2 p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-center text-xs text-slate-500">No photos uploaded yet.</div>';
