@@ -1,10 +1,10 @@
 # NEF ELT Academic Portal — Yönetim & Devir Rehberi
 
-Balıkesir Üniversitesi, Necatibey Eğitim Fakültesi, İngiliz Dili Eğitimi (ELT) bölümü için geliştirilen resmi olmayan öğrenci paylaşım ve çalışma portalının kaynak kodları ve yönetim kılavuzudur.
+Balıkesir Üniversitesi, Necatibey Eğitim Fakültesi, İngiliz Dili Eğitimi (ELT) bölümü için geliştirilen gönüllü öğrenci paylaşım ve çalışma portalının kaynak kodları ve yönetim kılavuzudur.
 
 - **Canlı Portal Adresi:** https://nef-elt.pages.dev
-- **Resmi Destek / Admin E-postası:** `nefelt.portal@gmail.com`
-- **Altyapı:** Cloudflare Pages + Pages Functions + Cloudflare D1 (tamamen ücretsiz katman)
+- **Resmi Destek / Admin E-postası:** `nefelt.portal@gmail.com` *(kayıtlı telefon numarası yoktur; devir sonrası kurtarma bilgisi eklenmesi önerilir)*
+- **Altyapı:** Cloudflare Pages + Pages Functions + Cloudflare D1 (tamamen ücretsiz katman · **aylık 500 kod/tasarım yayını hakkı**; günlük site içi yönetim işlemleri bu kotadan düşmez)
 
 > **Not:** Kök dizindeki eski `index.html`, `v2.html` ve `logo.png` dosyaları ile `cloudflare-v2` dalı arşiv ve yedek amaçlı olarak **silinmeden ve değiştirilmeden** korunmaktadır. Aktif site `public/` ve `functions/` klasörlerinden çalışır.
 
@@ -15,7 +15,7 @@ Balıkesir Üniversitesi, Necatibey Eğitim Fakültesi, İngiliz Dili Eğitimi (
 | Yol | Açıklama |
 | --- | --- |
 | `public/` | Aktif Cloudflare portalının arayüz ve görsel dosyaları (`index.html`, `campus-banner.jpg`, `logo.png`, `favicon.png`, `og-image.png`, `icon-192.png`, `icon-512.png`, `manifest.json`, `sw.js`). |
-| `functions/api/` | Sunucu tarafı API uç noktaları (öğrenci girişi/kayıt, ziyaretçi modu koruması, veritabanı senkronizasyonu, haftalık YDS soru paketleri, etkinlik fotoğrafları ve admin işlemleri). |
+| `functions/api/` | Sunucu tarafı API uç noktaları (öğrenci girişi/kayıt/hesap silme, ziyaretçi modu koruması, veritabanı senkronizasyonu, haftalık YDS paketleri, etkinlik fotoğrafları ve admin işlemleri). |
 | `schema.sql` | Cloudflare D1 veritabanı tablo şeması. |
 | `wrangler.toml` | Cloudflare Pages ve D1 veritabanı bağlantı ayarları. |
 | `index.html`, `v2.html`, `logo.png` | Eski sürümden kalan arşiv/yedek dosyaları (aktif siteden bağımsızdır). |
@@ -25,24 +25,40 @@ Balıkesir Üniversitesi, Necatibey Eğitim Fakültesi, İngiliz Dili Eğitimi (
 
 ## 🛠️ Kod Yazmadan Siteden Yapılabilen Admin İşlemleri
 
-Sağ üstteki kilit (Admin) simgesinden **Admin Panel**'e giriş yaparak kodlara dokunmadan şu işlemlerin tamamını yapabilirsiniz:
+Sağ üstteki **`🔒 Admin Login`** butonundan giriş yaptığınızda tepede ince, tek satırlık bir Admin çubuğu (**`ADMIN · Pending · Members · Tools ▾ · Sign Out`**) açılır. **`Tools ▾`** panelinde 6 araç bulunur:
 
-1. **Haftalık YDS Soru Paketleri Ekleme / Güncelleme:**
-   - Haftalık 50 Vocab + 50 Skills soru setlerini yönetin.
-   - Paketler her Pazartesi (Türkiye saati, UTC+3) otomatik olarak döner.
-   - Öğrencilerin kendi kelime defterine (`Notebook`) eklediği kelimeler **her zaman sabit kalır**, haftalık dönüşümden etkilenmez.
-2. **Etkinlik Fotoğrafları (En Fazla 12 Fotoğraf):**
-   - Ana sayfadaki etkinlik köşesine fotoğraf yükleyin veya silin.
-   - Görseller tarayıcıda otomatik sıkıştırılır.
-   - **12/12** sınırına ulaşıldığında sistem kırmızı uyarı gösterir ve yeni yüklemeyi otomatik olarak kilitler; yeni fotoğraf için önce eski bir fotoğrafı silmeniz gerekir.
-3. **Öğrenci Yönetimi:**
-   - Şifresini unutan öğrenciye tek kullanımlık geçici şifre üretin (`nefelt.portal@gmail.com` üzerinden gelen talepler için).
-   - Yıl sonu sınıf değiştirme hakkını (**5 hak**) yanlışlıkla dolduran öğrencinin sınıfını manuel olarak düzeltin.
-4. **Liderlik Tablosu (Leaderboard) Sıfırlama:**
-   - Yeni dönem başında rekabetin eşit başlaması için liderlik tablosunu tek tıkla sıfırlayın.
-5. **İçerik & Sohbet Moderasyonu:**
-   - Ders notu, duyuru ve iş ilanlarını onaylayın veya silin.
-   - Sohbet (`Chat`) başlıklarının altındaki tekil mesajlara ayrı ayrı müdahale edip silin.
+1. **`📋 Pending Approvals` (Onay Merkezi):**
+   - Öğrencilerin gönderdiği ders notları, bildirilen YDS soruları, duyuru önerileri ve iş/özel ders ilanlarını onaylayın veya silin.
+   - *İpucu:* Ders notunu onaylamadan önce Google Drive / Slayt linkinin **"Bağlantıya sahip olan herkes · Görüntüleyen"** olarak açık olduğundan emin olun.
+2. **`👥 Members & Passwords` (Üye Rehberi & Hedef Kitle Özeti):**
+   - Üstte **Total** + **Year 1–4** canlı özet kartlarını (sayı ve yüzde), **`All Members`** (toplu liste + yıl filtresi) ve **`By Academic Year`** (Year 1–4 gruplu liste) görünümlerini, arama ve kayıt tarihini görüntüleyin.
+   - Gerçek şifreler tek yönlü şifrelidir (Admin bile göremez).
+   - **`Save Year & Reset 5/5`:** 5 sınıf değiştirme hakkını bitiren öğrencinin sınıfını düzeltip hakkını sıfırlayın.
+   - **`🔑 Temp Password`:** Şifresini unutan öğrenciye tek kullanımlık geçici şifre üretin.
+   - **`🗑️ Delete`:** Öğrencinin hesabını, e-postasını, liderlik satırını ve özel kelime defterini kalıcı olarak silin (paylaştığı ders notları **`Deleted Member`** olarak anonimleşir; aynı e-posta ileride yeniden kayıt olabilir).
+3. **`📸 Event Photos` (En Fazla 12 Fotoğraf):**
+   - Ana sayfadaki etkinlik köşesine fotoğraf yükleyin veya silin (otomatik sıkıştırma; `12/12` sınırında kırmızı uyarı ve otomatik kilit).
+4. **`📥 Weekly YDS Pool`:**
+   - Haftalık 50 Vocab + 50 Skills soru setlerini yönetin (her Pazartesi Türkiye saati, UTC+3 otomatik döner; öğrenci kelime defteri sabit kalır).
+5. **`☁️ Cloud & Sync`:**
+   - Cloudflare D1 veritabanı bağlantı durumunu kontrol edin.
+6. **`🔄 Reset Leaderboard`:**
+   - Yeni dönem başında puanları sıfırlayın (hesaplar, notlar ve kelime defterleri korunur).
+
+**Sekme İçi Ekstra Admin Yetkileri:**
+- **Academic Archive:** `+ Add Course` / `Remove` (ders ekleme/kaldırma), not onaylama/silme ve tek yorum silme.
+- **Weekly Vocab & Skills:** Tekil soru ekleme (`+ Add Question`) ve silme (`Delete Question`).
+- **Student Q&A / Chat:** Tüm başlığı silme veya altındaki **tek bir cevabı ayrı ayrı silme (`Delete`)**.
+- **Announcements & Jobs:** Onay beklemeden anında duyuru/ilan yayınlama, öneri onaylama ve silme.
+- **Leaderboard:** Tek bir satır silme *(hesabın tamamını silmek için `Members & Passwords → Delete` kullanın)*.
+
+---
+
+## 🔒 KVKK Aydınlatma & Kendi Hesabını Silme
+
+- Sitede altbilgide **`🛡️ KVKK Aydınlatma · Cloudflare`** rozeti, detaylı aydınlatma metni (`#kvkkModal`) ve kayıt sırasında zorunlu onay kutusu bulunur.
+- Giriş yapmış öğrenciler **`Student Account → Delete My Account (KVKK)`** bölümünden şifrelerini doğrulayarak hesaplarını anında kalıcı olarak silebilir (veya `nefelt.portal@gmail.com` adresinden silme talebi gönderebilir).
+- Üye listesi (`Members & Passwords`) ekranında ad-soyad ve e-postalar yer aldığı için ekran görüntüsünü dış gruplarda paylaşmayın.
 
 ---
 
@@ -53,19 +69,14 @@ Admin şifresi **kesinlikle GitHub dosyalarında tutulmaz**. Değiştirmek için
 1. [Cloudflare Dashboard](https://dash.cloudflare.com) hesabına giriş yapın.
 2. **Workers & Pages** → **`nef-elt`** → **Settings** → **Variables and Secrets** bölümüne gidin.
 3. **`ADMIN_PASSWORD`** kaydını (hem **Production** hem **Preview** ortamları için) yeni şifreyle güncelleyip kaydedin.
-4. *(İsteğe bağlı)* Açık kalmış tüm eski admin oturumlarını hemen kapatmak isterseniz **`ADMIN_SECRET`** değerini de yeni rastgele bir metinle değiştirin.
-5. Değişikliğin aktif olması için siteyi bir kez yeniden yayınlayın:
-   - Cloudflare panelinden son dağıtımın yanındaki menüden **Retry deployment** seçin, **veya**
-   - Bilgisayardan şu komutu çalıştırın:
-     ```bash
-     npx wrangler pages deploy public --project-name=nef-elt --branch=main
-     ```
+4. *(İsteğe bağlı)* Açık kalmış tüm eski admin oturumlarını hemen kapatmak için **`ADMIN_SECRET`** değerini de yeni rastgele bir metinle değiştirin.
+5. Değişikliğin aktif olması için Cloudflare panelinden **Deployments → Retry deployment** seçin (veya `npx wrangler pages deploy public --project-name=nef-elt --branch=main` çalıştırın).
 
 ---
 
 ## 🖼️ Ana Sayfa Banner veya Logo Değiştirme
 
-- **Kampüs / Kapak Fotoğrafı (Banner):** `public/campus-banner.jpg` dosyasını aynı dosya adıyla yenisiyle değiştirin. Hızlı açılış için yatay **16:9** oranında ve yaklaşık **100–150 KB** boyutunda bir JPEG görsel önerilir.
+- **Kampüs / Kapak Fotoğrafı (Banner):** `public/campus-banner.jpg` dosyasını aynı dosya adıyla yenisiyle değiştirin (`~100–150 KB`, yatay 16:9 oran önerilir).
 - **Logo:** `public/logo.png` dosyasını güncelleyin.
 - Değişikliği `main` dalına kaydettikten sonra Cloudflare Pages'e yeniden yayınlayın.
 
@@ -82,4 +93,4 @@ Admin şifresi **kesinlikle GitHub dosyalarında tutulmaz**. Değiştirmek için
 
 - Hiçbir gerçek şifre, API anahtarı veya erişim token'ı **asla** GitHub'daki dosyalara yazılmamalıdır.
 - Tüm gizli bilgiler yalnızca Cloudflare Pages → **Settings** → **Variables and Secrets** altında şifreli olarak saklanır.
-- Sistemi yeni bir yöneticiye devrederken Cloudflare hesabı/erişimi, `nefelt.portal@gmail.com` e-posta hesabı ve bu GitHub deposunun erişimini devretmenizin ardından yukarıdaki adımlarla `ADMIN_PASSWORD` ve `ADMIN_SECRET` değerlerini yenilemeniz önerilir.
+- Sistemi yeni bir yöneticiye devrederken Cloudflare hesabı/erişimi, `nefelt.portal@gmail.com` e-posta hesabı ve bu GitHub deposunun erişimini devretmenizin ardından yukarıdaki adımlarla Gmail şifresi/kurtarma bilgisi ile `ADMIN_PASSWORD` ve `ADMIN_SECRET` değerlerini yenilemeniz önerilir.
