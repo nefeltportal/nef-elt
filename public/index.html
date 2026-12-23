@@ -973,7 +973,9 @@
         <button type="button" onclick="switchTab('leaderboard')" class="hover:text-blue-900 transition">Leaderboard</button>
         <button type="button" onclick="openTutorialModal()" class="hover:text-blue-900 transition">How It Works</button>
         <button type="button" onclick="openContactModal()" class="hover:text-blue-900 transition">Contact</button>
+        <button type="button" onclick="openKvkkModal()" class="hover:text-blue-900 transition">KVKK &amp; Privacy</button>
         <a href="mailto:nefelt.portal@gmail.com" class="text-blue-900 hover:underline transition">nefelt.portal@gmail.com</a>
+        <button type="button" onclick="openKvkkModal()" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-bold text-emerald-800 hover:opacity-90 transition">🛡️ KVKK'ya Uygun · Cloudflare</button>
         <span class="px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-[10px] font-bold text-slate-500">Powered by Cloudflare D1</span>
       </div>
     </div>
@@ -1355,6 +1357,7 @@
             <input type="password" id="loginPassword" placeholder="Enter your password" onkeydown="if(event.key==='Enter') submitStudentLogin()" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800" />
           </div>
           <button onclick="submitStudentLogin()" id="loginSubmitBtn" class="w-full py-2.5 rounded-xl text-xs font-bold navy-gradient text-white hover:opacity-95 transition">Sign In</button>
+          <p class="text-[10px] text-slate-500 text-center">🛡️ Your data is encrypted and securely hosted on Cloudflare (<button type="button" onclick="openKvkkModal()" class="text-blue-900 font-bold underline">KVKK &amp; Privacy</button>).</p>
         </div>
 
         <!-- REGISTER -->
@@ -1380,7 +1383,13 @@
             <label class="block text-xs font-bold text-slate-700 mb-1">Password * (min 6 characters)</label>
             <input type="password" id="regPassword" placeholder="Create a strong password" onkeydown="if(event.key==='Enter') submitStudentRegister()" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800" />
           </div>
-          <p class="text-[11px] text-slate-500">No admin wait needed — your account activates immediately! Passwords are encrypted safely.</p>
+          <label for="regKvkkCheck" class="flex items-start gap-2.5 p-2.5 rounded-xl bg-emerald-50/80 border border-emerald-200 text-[11px] text-slate-700 leading-snug cursor-pointer">
+            <input type="checkbox" id="regKvkkCheck" class="mt-0.5 rounded border-slate-300 text-blue-900 focus:ring-blue-800 shrink-0" />
+            <span>
+              I have read and accept the <button type="button" onclick="event.preventDefault(); openKvkkModal();" class="font-extrabold text-blue-900 underline hover:text-blue-700">KVKK Aydınlatma Metni &amp; Privacy Notice</button>. My name, email, and encrypted password are stored securely on <strong>Cloudflare</strong> infrastructure solely for academic portal use and never shared commercially.
+            </span>
+          </label>
+          <p class="text-[11px] text-slate-500">No admin wait needed — your account activates immediately after accepting the notice.</p>
           <button onclick="submitStudentRegister()" id="regSubmitBtn" class="w-full py-2.5 rounded-xl text-xs font-bold navy-gradient text-white hover:opacity-95 transition">Create Free Account</button>
         </div>
 
@@ -1521,6 +1530,68 @@
         </button>
       </div>
       <p class="text-[10px] text-slate-400 text-center">Both buttons open a pre-filled draft to <strong>nefelt.portal@gmail.com</strong>.</p>
+    </div>
+  </div>
+
+  <!-- MODAL: KVKK AYDINLATMA METNİ & PRIVACY NOTICE -->
+  <div id="kvkkModal" class="hidden fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-[60] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-emerald-200 max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-extrabold">🛡️ 6698 Sayılı KVKK · Cloudflare Security</span>
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mt-1.5">KVKK Aydınlatma Metni &amp; Privacy Notice</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Kişisel verilerinizin nasıl korunduğuna ve haklarınıza dair şeffaf bilgilendirme.</p>
+        </div>
+        <button type="button" onclick="closeModal('kvkkModal')" class="text-xs font-bold text-slate-400 hover:text-slate-700 px-2 py-1">✕</button>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 leading-relaxed">
+        <strong>Kısa Özet:</strong> NEF ELT Academic Portal ticari bir platform değildir. Paylaştığınız ad-soyad, e-posta ve sınıf bilgileri yalnızca akademik portal işlevleri için <strong>Cloudflare</strong> altyapısında şifreli ve güvenli biçimde saklanır; hiçbir şekilde satılmaz, reklam amaçlı kullanılmaz veya üçüncü kişilerle paylaşılmaz.
+      </div>
+
+      <div class="space-y-3 text-xs text-slate-700 leading-relaxed">
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+          <div class="font-extrabold text-slate-900">1. Veri Sorumlusu &amp; Amaç (Purpose &amp; Scope)</div>
+          <p>Bu portal, Balıkesir Üniversitesi Necatibey Eğitim Fakültesi İngiliz Dili Eğitimi (ELT) öğrencileri için gönüllü olarak geliştirilen bir akademik paylaşım ve çalışma alanıdır. Gizlilik ve veri talepleriniz için iletişim: <strong>nefelt.portal@gmail.com</strong>.</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+          <div class="font-extrabold text-slate-900">2. Toplanan Asgari Veriler (Collected Data)</div>
+          <ul class="list-disc list-inside space-y-0.5 text-slate-600">
+            <li><strong>Hesap Bilgileri:</strong> Ad–Soyad, e-posta adresi, sınıf bilgisi (Year 1–4) ve şifrelenmiş parola özeti.</li>
+            <li><strong>Akademik &amp; Gönüllü Veriler:</strong> Yüklediğiniz ders notları, yorumlar, sohbet mesajları, kelime defteri, favori notlar, YDS çözüm istatistikleri, XP ve rozetler.</li>
+          </ul>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 space-y-1">
+          <div class="font-extrabold text-blue-950">3. Güvenlik &amp; Cloudflare Altyapısı (Cloudflare Security)</div>
+          <ul class="list-disc list-inside space-y-0.5 text-slate-700">
+            <li>Parolalar <strong>asla açık metin</strong> olarak tutulmaz; tuzlanmış <strong>PBKDF2-SHA256</strong> algoritması ile şifrelenerek özetlenir.</li>
+            <li>Oturumlar <strong>HMAC-SHA256</strong> imzalı tokenlar ve tüm bağlantı trafiği <strong>HTTPS / TLS</strong> şifrelemesi ile korunur.</li>
+            <li>Veriler kurumsal düzeyde güvenlik sunan <strong>Cloudflare Pages &amp; Cloudflare D1 (Avrupa / WEUR bölgesi)</strong> veritabanında muhafaza edilir.</li>
+            <li><strong>Ziyaretçi Modu (Visitor Mode):</strong> Giriş yapmamış ziyaretçilere e-posta adresleri, ders notları, sohbet mesajları, duyurular ve iş ilanları sunucu tarafında tamamen gizlenir.</li>
+          </ul>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+          <div class="font-extrabold text-slate-900">4. Veri Paylaşımı &amp; Yurtdışı Barındırma Bilgilendirmesi</div>
+          <p>Toplanan veriler kesinlikle üçüncü kişilere devredilmez, satılmaz veya reklam/ticari amaçlarla işlenmez. Yalnızca sitenin ücretsiz ve kesintisiz teknik barındırması için <strong>Cloudflare</strong> bulut altyapısı (Avrupa / WEUR) üzerinde işlenmekte olup kayıt aşamasında kullanıcıların açık bilgilendirmesi ve onayı alınmaktadır.</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+          <div class="font-extrabold text-slate-900">5. KVKK Madde 11 Haklarınız (Your Rights — Deletion &amp; Update)</div>
+          <p>6698 sayılı KVKK'nın 11. maddesi uyarınca dilediğiniz zaman <strong>nefelt.portal@gmail.com</strong> adresine e-posta göndererek hakkınızda tutulan verileri öğrenme, yanlış bilgileri düzeltme veya hesabınızın ve kişisel verilerinizin <strong>tamamen silinmesini</strong> talep etme hakkına sahipsiniz.</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-200">
+        <a href="mailto:nefelt.portal@gmail.com?subject=NEF%20ELT%20KVKK%20Data%20Request" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+          ✉️ Data Request / Veri Talebi
+        </a>
+        <button type="button" onclick="closeModal('kvkkModal')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+          Close
+        </button>
+      </div>
     </div>
   </div>
 
@@ -5078,6 +5149,11 @@
         showAuthError('Please enter your full name, a valid email, and a password (min 6 characters).');
         return;
       }
+      const kvkkAccepted = document.getElementById('regKvkkCheck')?.checked;
+      if (!kvkkAccepted) {
+        showAuthError('Please read and accept the KVKK Aydınlatma Metni & Privacy Notice to create an account.');
+        return;
+      }
       showAuthError('');
       let res, data;
       try {
@@ -5732,6 +5808,10 @@
       const msgInput = document.getElementById('contactMessageInput');
       if (msgInput) msgInput.value = '';
       document.getElementById('contactModal').classList.remove('hidden');
+    }
+
+    function openKvkkModal() {
+      document.getElementById('kvkkModal').classList.remove('hidden');
     }
 
     function copySupportEmail() {
