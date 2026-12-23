@@ -158,6 +158,49 @@ export async function isRequestAdmin(request, env) {
   return verifyAdminToken(token, secret);
 }
 
+export async function getStudentTokenUser(request, env) {
+  const secret = getSigningSecret(env);
+  if (!secret) return null;
+
+  const studentHeader = (request.headers.get("X-Student-Token") || "").trim();
+  const bearerToken = extractBearer(request);
+  let studentPayload = studentHeader ? await verifyTokenPayload(studentHeader, secret) : null;
+  if (!studentPayload && bearerToken) {
+    const bp = await verifyTokenPayload(bearerToken, secret);
+    if (bp?.role === "student") studentPayload = bp;
+  }
+
+  if (!studentPayload || studentPayload.role !== "student" || !studentPayload.userId) {
+    return null;
+  }
+
+  if (env.DB) {
+    try {
+      const row = await env.DB.prepare(
+        "SELECT id, email, name, grade FROM users WHERE id = ?"
+      )
+        .bind(studentPayload.userId)
+        .first();
+      if (!row) return null;
+      return {
+        id: row.id,
+        email: row.email,
+        name: row.name,
+        grade: row.grade,
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  return {
+    id: studentPayload.userId,
+    email: studentPayload.email,
+    name: studentPayload.name,
+    grade: studentPayload.grade,
+  };
+}
+
 export async function getRequestAuth(request, env) {
   const secret = getSigningSecret(env);
   if (!secret) return { role: "visitor", user: null };
@@ -168,24 +211,9 @@ export async function getRequestAuth(request, env) {
     return { role: "admin", user: null };
   }
 
-  // Also support student token in X-Student-Token or Authorization Bearer
-  const studentHeader = (request.headers.get("X-Student-Token") || "").trim();
-  const studentPayload = studentHeader
-    ? await verifyTokenPayload(studentHeader, secret)
-    : adminPayload?.role === "student"
-    ? adminPayload
-    : null;
-
-  if (studentPayload?.role === "student") {
-    return {
-      role: "student",
-      user: {
-        id: studentPayload.userId,
-        email: studentPayload.email,
-        name: studentPayload.name,
-        grade: studentPayload.grade,
-      },
-    };
+  const studentUser = await getStudentTokenUser(request, env);
+  if (studentUser) {
+    return { role: "student", user: studentUser };
   }
 
   return { role: "visitor", user: null };

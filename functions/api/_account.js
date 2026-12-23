@@ -1,0 +1,179 @@
+const DELETED_LABEL = "Deleted Member";
+
+function norm(value) {
+  return String(value || "").trim().toLocaleLowerCase("tr-TR");
+}
+
+function safeParseArray(raw) {
+  try {
+    const parsed = JSON.parse(raw || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function purgeUserAccount(db, user) {
+  const userId = Number(user?.id);
+  const targetNorm = norm(user?.name);
+  const now = Date.now();
+
+  await db.prepare("DELETE FROM password_resets WHERE user_id = ?").bind(userId).run();
+  await db.prepare("DELETE FROM users WHERE id = ?").bind(userId).run();
+
+  const keys = ["leaderboard", "notes", "chatMessages", "announcements", "jobs"];
+  const { results } = await db
+    .prepare(
+      "SELECT key, data_json FROM portal_state WHERE key IN ('leaderboard', 'notes', 'chatMessages', 'announcements', 'jobs')"
+    )
+    .all();
+
+  const stateMap = new Map();
+  for (const row of results || []) {
+    stateMap.set(row.key, safeParseArray(row.data_json));
+  }
+
+  let leaderboardRemoved = 0;
+  const anonymizedCollections = [];
+
+  // 1. Remove user's leaderboard entry (including private notebook, saved notes, stats)
+  if (stateMap.has("leaderboard")) {
+    const lb = stateMap.get("leaderboard");
+    const nextLb = lb.filter((entry) => {
+      const match = entry && Number(entry.userId) === userId;
+      if (match) leaderboardRemoved += 1;
+      return !match;
+    });
+    if (leaderboardRemoved > 0) {
+      await db
+        .prepare(
+          "INSERT INTO portal_state (key, data_json, updated_at) VALUES ('leaderboard', ?, ?) " +
+            "ON CONFLICT(key) DO UPDATE SET data_json=excluded.data_json, updated_at=excluded.updated_at"
+        )
+        .bind(JSON.stringify(nextLb), now)
+        .run();
+    }
+  }
+
+  // 2. Anonymize shared notes, helpful votes, comments & reactions
+  if (targetNorm && stateMap.has("notes")) {
+    let changed = false;
+    const nextNotes = stateMap.get("notes").map((note) => {
+      if (!note || typeof note !== "object") return note;
+      let updated = { ...note };
+      if (norm(updated.author) === targetNorm) {
+        updated.author = DELETED_LABEL;
+        changed = true;
+      }
+      if (Array.isArray(updated.helpfulVotes)) {
+        const filtered = updated.helpfulVotes.filter((v) => norm(v) !== targetNorm);
+        if (filtered.length !== updated.helpfulVotes.length) {
+          updated.helpfulVotes = filtered;
+          changed = true;
+        }
+      }
+      if (Array.isArray(updated.helpfulVoters)) {
+        const filtered = updated.helpfulVoters.filter((v) => norm(v) !== targetNorm);
+        if (filtered.length !== updated.helpfulVoters.length) {
+          updated.helpfulVoters = filtered;
+          changed = true;
+        }
+      }
+      if (Array.isArray(updated.comments)) {
+        updated.comments = updated.comments.map((c) => {
+          if (!c || typeof c !== "object") return c;
+          let cu = { ...c };
+          if (norm(cu.author) === targetNorm) {
+            cu.author = DELETED_LABEL;
+            changed = true;
+          }
+          if (cu.reactions && typeof cu.reactions === "object" && !Array.isArray(cu.reactions)) {
+            const nextReactions = { ...cu.reactions };
+            for (const [emoji, voters] of Object.entries(nextReactions)) {
+              if (Array.isArray(voters)) {
+                const filtered = voters.filter((v) => norm(v) !== targetNorm);
+                if (filtered.length !== voters.length) {
+                  nextReactions[emoji] = filtered;
+                  changed = true;
+                }
+              }
+            }
+            cu.reactions = nextReactions;
+          }
+          return cu;
+        });
+      }
+      return updated;
+    });
+    if (changed) {
+      anonymizedCollections.push("notes");
+      await db
+        .prepare(
+          "INSERT INTO portal_state (key, data_json, updated_at) VALUES ('notes', ?, ?) " +
+            "ON CONFLICT(key) DO UPDATE SET data_json=excluded.data_json, updated_at=excluded.updated_at"
+        )
+        .bind(JSON.stringify(nextNotes), now)
+        .run();
+    }
+  }
+
+  // 3. Anonymize chatMessages and replies
+  if (targetNorm && stateMap.has("chatMessages")) {
+    let changed = false;
+    const nextChats = stateMap.get("chatMessages").map((msg) => {
+      if (!msg || typeof msg !== "object") return msg;
+      let updated = { ...msg };
+      if (norm(updated.author) === targetNorm) {
+        updated.author = DELETED_LABEL;
+        changed = true;
+      }
+      if (Array.isArray(updated.replies)) {
+        updated.replies = updated.replies.map((r) => {
+          if (!r || typeof r !== "object") return r;
+          if (norm(r.author) === targetNorm) {
+            changed = true;
+            return { ...r, author: DELETED_LABEL };
+          }
+          return r;
+        });
+      }
+      return updated;
+    });
+    if (changed) {
+      anonymizedCollections.push("chatMessages");
+      await db
+        .prepare(
+          "INSERT INTO portal_state (key, data_json, updated_at) VALUES ('chatMessages', ?, ?) " +
+            "ON CONFLICT(key) DO UPDATE SET data_json=excluded.data_json, updated_at=excluded.updated_at"
+        )
+        .bind(JSON.stringify(nextChats), now)
+        .run();
+    }
+  }
+
+  // 4. Anonymize announcements & jobs
+  for (const key of ["announcements", "jobs"]) {
+    if (!targetNorm || !stateMap.has(key)) continue;
+    let changed = false;
+    const nextItems = stateMap.get(key).map((item) => {
+      if (!item || typeof item !== "object") return item;
+      if (norm(item.author) === targetNorm) {
+        changed = true;
+        return { ...item, author: DELETED_LABEL };
+      }
+      return item;
+    });
+    if (changed) {
+      anonymizedCollections.push(key);
+      await db
+        .prepare(
+          "INSERT INTO portal_state (key, data_json, updated_at) VALUES (?, ?, ?) " +
+            "ON CONFLICT(key) DO UPDATE SET data_json=excluded.data_json, updated_at=excluded.updated_at"
+        )
+        .bind(key, JSON.stringify(nextItems), now)
+        .run();
+    }
+  }
+
+  return { leaderboardRemoved, anonymizedCollections };
+}

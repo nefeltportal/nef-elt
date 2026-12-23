@@ -1332,6 +1332,15 @@
           <p id="changePasswordMsg" class="hidden p-2 rounded-lg text-[11px] font-semibold"></p>
           <button type="button" onclick="submitChangePassword()" class="w-full py-2 rounded-xl text-xs font-bold bg-indigo-700 hover:bg-indigo-800 text-white transition">Update Password</button>
         </div>
+        <details id="deleteAccountDetails" class="rounded-xl border border-red-200 bg-red-50 p-3 space-y-2.5">
+          <summary class="text-xs font-extrabold text-red-700 cursor-pointer select-none">🗑️ Delete My Account (KVKK)</summary>
+          <p class="text-[11px] text-red-700 leading-snug pt-2">
+            Permanently deletes your account, email, leaderboard entry, and saved word notebook. Any helpful course notes or comments you shared remain anonymized as <strong>Deleted Member</strong>.
+          </p>
+          <input type="password" id="deleteAccountPassword" placeholder="Enter your password to confirm" onkeydown="if(event.key==='Enter') submitDeleteMyAccount()" class="w-full px-3 py-2 text-xs border border-red-200 rounded-xl bg-white focus:outline-none focus:border-red-600" />
+          <p id="deleteAccountMsg" class="hidden p-2 rounded-lg text-[11px] font-semibold"></p>
+          <button type="button" onclick="submitDeleteMyAccount()" class="w-full py-2 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white transition">Permanently Delete My Account</button>
+        </details>
         <div class="flex justify-between items-center pt-1">
           <button onclick="logoutStudent()" class="text-xs font-bold text-red-600 hover:underline">Sign Out (Switch to Visitor)</button>
           <button onclick="closeModal('profileModal')" class="px-4 py-2 rounded-xl text-xs font-bold navy-gradient text-white">Done</button>
@@ -1580,7 +1589,7 @@
 
         <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
           <div class="font-extrabold text-slate-900">5. KVKK Madde 11 Haklarınız (Your Rights — Deletion &amp; Update)</div>
-          <p>6698 sayılı KVKK'nın 11. maddesi uyarınca dilediğiniz zaman <strong>nefelt.portal@gmail.com</strong> adresine e-posta göndererek hakkınızda tutulan verileri öğrenme, yanlış bilgileri düzeltme veya hesabınızın ve kişisel verilerinizin <strong>tamamen silinmesini</strong> talep etme hakkına sahipsiniz.</p>
+          <p>6698 sayılı KVKK'nın 11. maddesi uyarınca dilediğiniz zaman <strong>nefelt.portal@gmail.com</strong> adresine e-posta göndererek hakkınızda tutulan verileri öğrenme, yanlış bilgileri düzeltme veya hesabınızın ve kişisel verilerinizin <strong>tamamen silinmesini</strong> talep etme hakkına sahipsiniz. Ayrıca giriş yapmış öğrenciler <strong>Student Account → Delete My Account (KVKK)</strong> bölümünden şifrelerini doğrulayarak hesaplarını anında kalıcı olarak silebilirler.</p>
         </div>
       </div>
 
@@ -5079,6 +5088,12 @@
         document.getElementById('changeConfirmPassword').value = '';
         const cpMsg = document.getElementById('changePasswordMsg');
         cpMsg.classList.add('hidden');
+        const daPwd = document.getElementById('deleteAccountPassword');
+        if (daPwd) daPwd.value = '';
+        const daMsg = document.getElementById('deleteAccountMsg');
+        if (daMsg) { daMsg.classList.add('hidden'); daMsg.textContent = ''; }
+        const daDet = document.getElementById('deleteAccountDetails');
+        if (daDet) daDet.open = false;
         cpMsg.textContent = '';
       } else {
         signedInPanel.classList.add('hidden');
@@ -5264,7 +5279,7 @@
       submitStudentLogin();
     }
 
-    function logoutStudent() {
+    function logoutStudent(customToast = 'Signed out. Switched to Visitor Mode.') {
       studentToken = '';
       localStorage.removeItem('nef_elt_student_token');
       userProfile = createGuestProfile();
@@ -5278,7 +5293,46 @@
       updateProfileUI();
       closeModal('profileModal');
       syncFromCloud();
-      showToast('Signed out. Switched to Visitor Mode.');
+      showToast(customToast);
+    }
+
+    async function submitDeleteMyAccount() {
+      const pwdInput = document.getElementById('deleteAccountPassword');
+      const msgEl = document.getElementById('deleteAccountMsg');
+      const showMsg = (text, isErr = true) => {
+        if (!msgEl) return;
+        msgEl.textContent = text;
+        msgEl.className = isErr
+          ? 'p-2 rounded-lg text-[11px] font-semibold bg-white border border-red-200 text-red-700'
+          : 'p-2 rounded-lg text-[11px] font-semibold bg-emerald-50 border border-emerald-200 text-emerald-800';
+        msgEl.classList.remove('hidden');
+      };
+
+      const password = pwdInput ? pwdInput.value : '';
+      if (!password) {
+        showMsg('Please enter your current password to confirm deletion.', true);
+        return;
+      }
+
+      if (!window.confirm('Are you sure you want to permanently delete your account, email, leaderboard entry, and word notebook? Shared study notes will stay anonymized as "Deleted Member". This cannot be undone.')) {
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/auth/delete-account', {
+          method: 'POST',
+          headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ password })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          showMsg(data.error || 'Could not delete account.', true);
+          return;
+        }
+        logoutStudent(data.message || 'Your account and personal data have been permanently deleted.');
+      } catch {
+        showMsg('Network error. Please try again.', true);
+      }
     }
 
     async function submitChangePassword() {
@@ -5328,6 +5382,8 @@
       }
     }
 
+    let adminUsersById = new Map();
+
     async function openAdminUsersModal() {
       if (!isAdmin) return;
       document.getElementById('adminTempPasswordBox').classList.add('hidden');
@@ -5345,9 +5401,11 @@
           return;
         }
         if (!data.users || data.users.length === 0) {
+          adminUsersById = new Map();
           container.innerHTML = '<div class="p-6 text-center rounded-xl bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-500">No students have registered with email & password yet.</div>';
           return;
         }
+        adminUsersById = new Map(data.users.map(u => [Number(u.id), u]));
         container.innerHTML = data.users.map(u => `
           <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
             <div>
@@ -5364,11 +5422,49 @@
               <button onclick="issueTempPassword(${u.id})" class="px-2.5 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-[11px] font-bold transition">
                 🔑 Temp Password
               </button>
+              <button onclick="adminDeleteUser(${u.id})" class="px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold transition" title="Permanently delete user and personal data">
+                🗑️ Delete
+              </button>
             </div>
           </div>
         `).join('');
       } catch {
         container.innerHTML = '<p class="text-xs text-red-600">Network error loading users.</p>';
+      }
+    }
+
+    async function adminDeleteUser(userId) {
+      if (!isAdmin) return;
+      const u = adminUsersById.get(Number(userId));
+      const label = u ? `${u.name} (${u.email})` : `User #${userId}`;
+      if (!window.confirm(`Permanently delete ${label}?\n\nThis removes their account, email, leaderboard entry, and saved word notebook. Any shared notes/comments will be anonymized as "Deleted Member". This cannot be undone.`)) {
+        return;
+      }
+      try {
+        const res = await fetch('/api/admin/delete-user', {
+          method: 'POST',
+          headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ userId: Number(userId) })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          showToast(data.error || 'Could not delete user.');
+          return;
+        }
+        if (userProfile && Number(userProfile.userId) === Number(userId)) {
+          studentToken = '';
+          localStorage.removeItem('nef_elt_student_token');
+          userProfile = createGuestProfile();
+          wordNotebook = [];
+          dailyStudyStats = loadGuestDailyStats();
+          saveLocalOnly();
+          updateProfileUI();
+        }
+        showToast(`Deleted user: ${data.deleted?.name || label}`);
+        await openAdminUsersModal();
+        syncFromCloud({ silent: true });
+      } catch {
+        showToast('Network error deleting user.');
       }
     }
 
