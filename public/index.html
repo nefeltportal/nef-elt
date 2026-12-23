@@ -1273,18 +1273,33 @@
   </div>
 
   <!-- MODAL: ADMIN APPROVAL CENTER -->
-  <div id="pendingNotesModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-amber-300 max-h-[90vh] overflow-y-auto space-y-4">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 class="text-base font-extrabold text-slate-900">📋 Admin Approval Center</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Inspect submitted course notes, flagged practice questions, announcements/events, and tutoring/job listings before taking action.</p>
+  <div id="pendingNotesModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4" onclick="if(event.target===this) closeModal('pendingNotesModal')">
+    <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-200 max-h-[88vh] flex flex-col overflow-hidden">
+      <!-- Pinned Header -->
+      <div class="shrink-0 px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-200 bg-white flex items-start justify-between gap-3">
+        <div class="flex items-start gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-base shrink-0">📋</div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Admin Approval Center</h3>
+              <span id="pendingModalTotalPill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 border border-emerald-200 text-emerald-700">0 pending</span>
+            </div>
+            <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5 leading-snug">Review submitted course notes, video/podcast suggestions, flagged YDS questions, announcements, and tutoring/job listings.</p>
+          </div>
         </div>
-        <button onclick="closeModal('pendingNotesModal')" class="text-xs font-bold text-slate-400 hover:text-slate-700 px-2 py-1">✕</button>
+        <button type="button" onclick="closeModal('pendingNotesModal')" aria-label="Close approval center" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-600 hover:text-slate-900 font-bold text-xs flex items-center justify-center shrink-0 transition">✕</button>
       </div>
-      <div id="pendingNotesListContainer" class="space-y-4"></div>
-      <div class="flex justify-end">
-        <button onclick="closeModal('pendingNotesModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">Close</button>
+
+      <!-- Pinned 5-Category Filter Tabs -->
+      <div id="pendingCategoryTabs" class="shrink-0 px-4 sm:px-5 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center gap-1.5"></div>
+
+      <!-- Scrollable Body -->
+      <div id="pendingNotesListContainer" class="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-5 bg-white"></div>
+
+      <!-- Pinned Footer -->
+      <div class="shrink-0 px-4 sm:px-5 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+        <span class="text-[10.5px] text-slate-500">Newest submissions appear first inside each category.</span>
+        <button type="button" onclick="closeModal('pendingNotesModal')" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 transition">Close</button>
       </div>
     </div>
   </div>
@@ -3331,23 +3346,82 @@
       if (badgePanel) badgePanel.textContent = totalPending;
     }
 
+    let activePendingTab = 'all';
+
+    function setPendingModalTab(tab) {
+      activePendingTab = ['all', 'notes', 'media', 'flags', 'announcements', 'jobs'].includes(tab) ? tab : 'all';
+      renderPendingNotesModal();
+    }
+
     function openPendingNotesModal() {
+      activePendingTab = 'all';
       renderPendingNotesModal();
       document.getElementById('pendingNotesModal').classList.remove('hidden');
     }
 
     function renderPendingNotesModal() {
       const container = document.getElementById('pendingNotesListContainer');
-      const pendingNotes = notesData.filter(n => n.status === 'pending');
-      const pendingAnns = announcementsData.filter(a => a.status === 'pending');
-      const pendingJobs = jobsData.filter(j => j.status === 'pending');
-      const pendingMedia = (Array.isArray(mediaPostsData) ? mediaPostsData : []).filter(m => m && m.status === 'pending');
-      const flaggedItems = Array.isArray(flaggedQuestionsData) ? flaggedQuestionsData : [];
+      const tabsEl = document.getElementById('pendingCategoryTabs');
+      const totalPill = document.getElementById('pendingModalTotalPill');
+      if (!container) return;
 
-      if (pendingNotes.length === 0 && pendingAnns.length === 0 && pendingJobs.length === 0 && pendingMedia.length === 0 && flaggedItems.length === 0) {
+      const byNewest = (a, b) => (Number(b?.createdAt || b?.id) || 0) - (Number(a?.createdAt || a?.id) || 0);
+      const pendingNotes = notesData.filter(n => n.status === 'pending').sort(byNewest);
+      const pendingMedia = (Array.isArray(mediaPostsData) ? mediaPostsData : []).filter(m => m && m.status === 'pending').sort(byNewest);
+      const flaggedItems = (Array.isArray(flaggedQuestionsData) ? flaggedQuestionsData : []).slice().sort(byNewest);
+      const pendingAnns = announcementsData.filter(a => a.status === 'pending').sort(byNewest);
+      const pendingJobs = jobsData.filter(j => j.status === 'pending').sort(byNewest);
+      const totalPending = pendingNotes.length + pendingMedia.length + flaggedItems.length + pendingAnns.length + pendingJobs.length;
+
+      if (totalPill) {
+        totalPill.textContent = `${totalPending} pending`;
+        totalPill.className = totalPending === 0
+          ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 border border-emerald-200 text-emerald-700'
+          : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 border border-amber-300 text-amber-900';
+      }
+
+      const tabDefs = [
+        { key: 'all', label: 'All', count: totalPending, hotCls: 'bg-amber-100 text-amber-900' },
+        { key: 'notes', label: '📄 Notes', count: pendingNotes.length, hotCls: 'bg-blue-100 text-blue-900' },
+        { key: 'media', label: '🎙️ Video & Podcast', count: pendingMedia.length, hotCls: 'bg-amber-100 text-amber-900' },
+        { key: 'flags', label: '🚩 Flagged', count: flaggedItems.length, hotCls: 'bg-red-100 text-red-800' },
+        { key: 'announcements', label: '📢 Announcements', count: pendingAnns.length, hotCls: 'bg-sky-100 text-sky-900' },
+        { key: 'jobs', label: '💼 Jobs', count: pendingJobs.length, hotCls: 'bg-emerald-100 text-emerald-800' }
+      ];
+
+      if (tabsEl) {
+        tabsEl.innerHTML = tabDefs.map(t => {
+          const isActive = activePendingTab === t.key;
+          const btnCls = isActive
+            ? 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold navy-gradient text-white border border-transparent shadow-xs transition'
+            : (t.count > 0
+              ? 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-white text-slate-800 border border-amber-300 hover:bg-amber-50 transition'
+              : 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-white text-slate-500 border border-slate-200 hover:bg-slate-100 transition');
+          const countCls = isActive
+            ? 'px-1.5 py-0.5 rounded-full text-[9.5px] font-extrabold bg-white/20 text-white'
+            : (t.count > 0
+              ? `px-1.5 py-0.5 rounded-full text-[9.5px] font-extrabold ${t.hotCls}`
+              : 'px-1.5 py-0.5 rounded-full text-[9.5px] font-bold bg-slate-100 text-slate-400');
+          return `<button type="button" onclick="setPendingModalTab('${t.key}')" class="${btnCls}"><span>${t.label}</span><span class="${countCls}">${t.count}</span></button>`;
+        }).join('');
+      }
+
+      const activeTabDef = tabDefs.find(t => t.key === activePendingTab) || tabDefs[0];
+      const activeCount = activeTabDef.count;
+
+      if (totalPending === 0 || activeCount === 0) {
+        const heading = totalPending === 0 ? 'All Caught Up!' : `No Pending ${activeTabDef.label.replace(/^[^\w]+/, '').trim()}`;
+        const sub = totalPending === 0
+          ? 'There are no pending course notes, video/podcast suggestions, flagged questions, announcements, or job listings right now.'
+          : 'This category is completely clear. Switch to another tab or view all pending items.';
         container.innerHTML = `
-          <div class="text-center py-8 bg-slate-50 rounded-xl border border-dashed border-slate-300">
-            <p class="text-xs font-bold text-slate-600">There are no pending notes, media suggestions, flagged questions, announcements, or job listings right now.</p>
+          <div class="text-center py-10 px-4 bg-slate-50 rounded-2xl border border-dashed border-slate-300 space-y-2.5">
+            <div class="w-11 h-11 mx-auto rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center text-lg font-extrabold">✓</div>
+            <div class="text-sm font-extrabold text-slate-900">${escapeHtml(heading)}</div>
+            <p class="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">${escapeHtml(sub)}</p>
+            ${activePendingTab !== 'all' && totalPending > 0
+              ? `<button type="button" onclick="setPendingModalTab('all')" class="mt-1 px-4 py-1.5 rounded-xl navy-gradient text-white text-[11px] font-bold shadow-xs hover:opacity-95 transition">Show All Pending (${totalPending})</button>`
+              : ''}
           </div>
         `;
         return;
@@ -3355,8 +3429,8 @@
 
       let html = '';
 
-      if (pendingNotes.length > 0) {
-        html += `<div class="space-y-2.5"><h4 class="text-xs font-extrabold text-blue-950 uppercase tracking-wide">📄 Pending Course Notes (${pendingNotes.length})</h4>`;
+      if ((activePendingTab === 'all' || activePendingTab === 'notes') && pendingNotes.length > 0) {
+        html += `<div class="space-y-2.5"><h4 class="text-xs font-extrabold text-blue-950 uppercase tracking-wide flex items-center justify-between"><span>📄 Course Notes</span><span class="px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-900 text-[10px]">${pendingNotes.length}</span></h4>`;
         html += pendingNotes.map(note => {
           const matchedCourse = findCourseForNote(note);
           const courseLabel = matchedCourse
@@ -3368,11 +3442,11 @@
           const hasValidHttpLink = /^https?:\/\//i.test(safeLink);
 
           return `
-            <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/40 space-y-2.5">
+            <div class="p-4 rounded-xl bg-white border border-slate-200 border-l-4 border-l-blue-800 shadow-xs space-y-2.5">
               <div class="flex items-start justify-between gap-2 flex-wrap">
                 <div class="space-y-1">
                   <div class="flex items-center gap-2 flex-wrap">
-                    <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-900 text-[10px] font-bold">${escapeHtml(formatGradeLabel(note.grade || '-'))}${semLabel ? ` • ${escapeHtml(semLabel)}` : ''}</span>
+                    <span class="px-2 py-0.5 rounded bg-blue-50 border border-blue-200 text-blue-900 text-[10px] font-bold">${escapeHtml(formatGradeLabel(note.grade || '-'))}${semLabel ? ` • ${escapeHtml(semLabel)}` : ''}</span>
                     <span class="text-xs font-extrabold text-slate-900">${escapeHtml(courseLabel)} — ${escapeHtml(note.title || '-')}</span>
                   </div>
                   <div class="text-[11px] text-slate-600">
@@ -3389,7 +3463,7 @@
                 </div>
               </div>
 
-              <div class="text-xs text-slate-700 bg-white border border-slate-200 rounded-lg px-3 py-2 space-y-1">
+              <div class="text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 space-y-1">
                 <div><strong>📚 Course:</strong> ${escapeHtml(courseLabel)}</div>
                 <div><strong>📄 Note Title:</strong> ${escapeHtml(note.title || '-')}</div>
                 <div><strong>💡 Teaching Tip:</strong> ${escapeHtml(note.teachingTip || '-')}</div>
@@ -3413,133 +3487,18 @@
         html += `</div>`;
       }
 
-      if (flaggedItems.length > 0) {
-        const letters = ['A', 'B', 'C', 'D'];
-        html += `<div class="space-y-2.5"><h4 class="text-xs font-extrabold text-red-800 uppercase tracking-wide">🚩 Flagged Practice Questions (${flaggedItems.length})</h4>`;
-        html += flaggedItems.map(flag => `
-          <div class="p-4 rounded-xl border border-red-200 bg-red-50/40 space-y-2.5">
-            <div class="flex items-start justify-between gap-2 flex-wrap">
-              <div class="space-y-1">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="px-2 py-0.5 rounded bg-red-100 text-red-800 text-[10px] font-bold">${flag.track === 'skills' ? `Skills • ${escapeHtml(flag.skillType || 'General')}` : 'Vocabulary'}</span>
-                  <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold">${escapeHtml(flag.reason || 'Reported Issue')}</span>
-                </div>
-                <div class="text-[11px] text-slate-600">
-                  Flagged by: <strong>${escapeHtml(formatDisplayAuthor(flag.reporter))}</strong> • ${new Date(flag.createdAt || Date.now()).toLocaleString('en-US', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
-                </div>
-              </div>
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <button onclick="dismissFlaggedQuestion(${flag.id})" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-xs">
-                  ✅ Dismiss Flag
-                </button>
-                <button onclick="deleteFlaggedQuestionFromPool(${flag.id})" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold shadow-xs">
-                  🗑️ Delete Question
-                </button>
-              </div>
-            </div>
-
-            <div class="text-xs text-slate-700 bg-white border border-slate-200 rounded-lg px-3 py-2 space-y-1.5">
-              <div class="font-semibold text-slate-900 whitespace-pre-line">${escapeHtml(flag.questionText || '-')}</div>
-              ${Array.isArray(flag.options) ? `
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 pt-1 text-[11px]">
-                  ${flag.options.map((opt, idx) => `
-                    <div class="px-2 py-1 rounded ${idx === Number(flag.correct) ? 'bg-emerald-50 text-emerald-800 font-bold border border-emerald-200' : 'bg-slate-50 text-slate-600'}">
-                      ${letters[idx] || idx}) ${escapeHtml(opt)} ${idx === Number(flag.correct) ? '✓' : ''}
-                    </div>
-                  `).join('')}
-                </div>
-              ` : ''}
-              ${flag.details ? `<div class="text-[11px] text-red-900 bg-red-50 border border-red-200 rounded-lg px-2.5 py-1.5 mt-1"><strong>📝 Reporter Note:</strong> ${escapeHtml(flag.details)}</div>` : ''}
-            </div>
-          </div>
-        `).join('');
-        html += `</div>`;
-      }
-
-      if (pendingAnns.length > 0) {
-        html += `<div class="space-y-2.5"><h4 class="text-xs font-extrabold text-amber-900 uppercase tracking-wide">📢 Pending Announcements & Events (${pendingAnns.length})</h4>`;
-        html += pendingAnns.map(a => `
-          <div class="p-4 rounded-xl border border-blue-200 bg-blue-50/40 space-y-2.5">
-            <div class="flex items-start justify-between gap-2 flex-wrap">
-              <div class="space-y-1">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold">${escapeHtml(formatDisplayDate(a.date) || 'New Announcement')}</span>
-                  <span class="text-xs font-extrabold text-slate-900">${escapeHtml(a.title || '-')}</span>
-                </div>
-                <div class="text-[11px] text-slate-600">
-                  Suggested by: <strong>${escapeHtml(formatDisplayAuthor(a.author))}</strong>
-                </div>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <button onclick="approvePendingAnnouncement(${a.id})" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-xs">
-                  ✅ Approve & Publish
-                </button>
-                <button onclick="rejectPendingAnnouncement(${a.id})" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold shadow-xs">
-                  ✕ Reject
-                </button>
-              </div>
-            </div>
-            <div class="text-xs text-slate-700 bg-white border border-slate-200 rounded-lg px-3 py-2 space-y-1">
-              <div><strong>📢 Title:</strong> ${escapeHtml(a.title || '-')}</div>
-              <div><strong>📅 Date / Time:</strong> ${escapeHtml(formatDisplayDate(a.date) || '-')}</div>
-              <div><strong>📝 Details:</strong> ${linkifyText(a.body || '-')}</div>
-              ${renderPosterBlock(a.posterUrl)}
-            </div>
-          </div>
-        `).join('');
-        html += `</div>`;
-      }
-
-      if (pendingJobs.length > 0) {
-        html += `<div class="space-y-2.5"><h4 class="text-xs font-extrabold text-emerald-900 uppercase tracking-wide">💼 Pending Tutoring & Job Listings (${pendingJobs.length})</h4>`;
-        html += pendingJobs.map(j => {
-          const safeJobLink = (j.link || '').trim();
-          const hasJobLink = /^https?:\/\//i.test(safeJobLink);
-          return `
-            <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/40 space-y-2.5">
-              <div class="flex items-start justify-between gap-2 flex-wrap">
-                <div class="space-y-1">
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-900 text-[10px] font-bold">${escapeHtml(j.location || 'Balıkesir')}</span>
-                    <span class="text-xs font-extrabold text-slate-900">${escapeHtml(j.title || '-')}</span>
-                  </div>
-                  <div class="text-[11px] text-slate-600">
-                    Submitted by: <strong>${escapeHtml(formatDisplayAuthor(j.author))}</strong>
-                  </div>
-                </div>
-                <div class="flex items-center gap-1.5">
-                  <button onclick="approvePendingJob(${j.id})" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-xs">
-                    ✅ Approve & Publish
-                  </button>
-                  <button onclick="rejectPendingJob(${j.id})" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold shadow-xs">
-                    ✕ Reject
-                  </button>
-                </div>
-              </div>
-              <div class="text-xs text-slate-700 bg-white border border-slate-200 rounded-lg px-3 py-2 space-y-1.5">
-                <div><strong>💼 Title:</strong> ${escapeHtml(j.title || '-')}</div>
-                <div><strong>📍 Location / Institution:</strong> ${escapeHtml(j.location || '-')}</div>
-                <div><strong>📝 Details & Contact:</strong> ${linkifyText(j.desc || '-')}</div>
-                ${hasJobLink ? `<div class="pt-1"><a href="${escapeHtml(safeJobLink)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-900 hover:bg-blue-950 text-white text-[11px] font-bold">🔗 Open Listing / Application Link</a></div>` : ''}
-              </div>
-            </div>
-          `;
-        }).join('');
-        html += `</div>`;
-      }
-
-      if (pendingMedia.length > 0) {
-        html += `<div class="space-y-2.5"><h4 class="text-xs font-extrabold text-blue-900 uppercase tracking-wide">🎙️ Pending Video &amp; Podcast Suggestions (${pendingMedia.length})</h4>`;
+      if ((activePendingTab === 'all' || activePendingTab === 'media') && pendingMedia.length > 0) {
+        html += `<div class="space-y-2.5"><h4 class="text-xs font-extrabold text-amber-900 uppercase tracking-wide flex items-center justify-between"><span>🎙️ Video &amp; Podcast Suggestions</span><span class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-[10px]">${pendingMedia.length}</span></h4>`;
         html += pendingMedia.map(m => {
           const safeMediaLink = (m.link || '').trim();
           const hasMediaLink = /^https?:\/\//i.test(safeMediaLink);
           const typeBadge = m.type === 'podcast' ? '🎧 Podcast' : '🎬 Video';
           return `
-            <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/40 space-y-2.5">
+            <div class="p-4 rounded-xl bg-white border border-slate-200 border-l-4 border-l-amber-500 shadow-xs space-y-2.5">
               <div class="flex items-start justify-between gap-2 flex-wrap">
                 <div class="space-y-1">
                   <div class="flex items-center gap-2 flex-wrap">
-                    <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-900 text-[10px] font-bold">${typeBadge}</span>
+                    <span class="px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-900 text-[10px] font-bold">${typeBadge}</span>
                     <span class="text-xs font-extrabold text-slate-900">${escapeHtml(m.title || '-')}</span>
                   </div>
                   <div class="text-[11px] text-slate-600">
@@ -3555,9 +3514,124 @@
                   </button>
                 </div>
               </div>
-              <div class="text-xs text-slate-700 bg-white border border-slate-200 rounded-lg px-3 py-2 space-y-1.5">
+              <div class="text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 space-y-1.5">
                 ${m.discussionPrompt ? `<div><strong>💭 Discussion Prompt:</strong> ${escapeHtml(m.discussionPrompt)}</div>` : ''}
                 ${hasMediaLink ? `<div><a href="${escapeHtml(safeMediaLink)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-blue-900 font-bold underline break-all">🔗 Preview Link: ${escapeHtml(safeMediaLink)}</a></div>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+        html += `</div>`;
+      }
+
+      if ((activePendingTab === 'all' || activePendingTab === 'flags') && flaggedItems.length > 0) {
+        const letters = ['A', 'B', 'C', 'D'];
+        html += `<div class="space-y-2.5"><h4 class="text-xs font-extrabold text-red-800 uppercase tracking-wide flex items-center justify-between"><span>🚩 Flagged YDS Questions</span><span class="px-2 py-0.5 rounded-full bg-red-50 border border-red-200 text-red-800 text-[10px]">${flaggedItems.length}</span></h4>`;
+        html += flaggedItems.map(flag => `
+          <div class="p-4 rounded-xl bg-white border border-slate-200 border-l-4 border-l-red-500 shadow-xs space-y-2.5">
+            <div class="flex items-start justify-between gap-2 flex-wrap">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2 py-0.5 rounded bg-red-50 border border-red-200 text-red-800 text-[10px] font-bold">${flag.track === 'skills' ? `Skills • ${escapeHtml(flag.skillType || 'General')}` : 'Vocabulary'}</span>
+                  <span class="px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-900 text-[10px] font-bold">${escapeHtml(flag.reason || 'Reported Issue')}</span>
+                </div>
+                <div class="text-[11px] text-slate-600">
+                  Flagged by: <strong>${escapeHtml(formatDisplayAuthor(flag.reporter))}</strong> • ${new Date(flag.createdAt || Date.now()).toLocaleString('en-US', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button onclick="dismissFlaggedQuestion(${flag.id})" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-xs">
+                  ✅ Dismiss Flag
+                </button>
+                <button onclick="deleteFlaggedQuestionFromPool(${flag.id})" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold shadow-xs">
+                  🗑️ Delete Question
+                </button>
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 space-y-1.5">
+              <div class="font-semibold text-slate-900 whitespace-pre-line">${escapeHtml(flag.questionText || '-')}</div>
+              ${Array.isArray(flag.options) ? `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 pt-1 text-[11px]">
+                  ${flag.options.map((opt, idx) => `
+                    <div class="px-2 py-1 rounded ${idx === Number(flag.correct) ? 'bg-emerald-50 text-emerald-800 font-bold border border-emerald-200' : 'bg-white text-slate-600 border border-slate-200'}">
+                      ${letters[idx] || idx}) ${escapeHtml(opt)} ${idx === Number(flag.correct) ? '✓' : ''}
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+              ${flag.details ? `<div class="text-[11px] text-red-900 bg-red-50 border border-red-200 rounded-lg px-2.5 py-1.5 mt-1"><strong>📝 Reporter Note:</strong> ${escapeHtml(flag.details)}</div>` : ''}
+            </div>
+          </div>
+        `).join('');
+        html += `</div>`;
+      }
+
+      if ((activePendingTab === 'all' || activePendingTab === 'announcements') && pendingAnns.length > 0) {
+        html += `<div class="space-y-2.5"><h4 class="text-xs font-extrabold text-sky-900 uppercase tracking-wide flex items-center justify-between"><span>📢 Announcements &amp; Events</span><span class="px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-900 text-[10px]">${pendingAnns.length}</span></h4>`;
+        html += pendingAnns.map(a => `
+          <div class="p-4 rounded-xl bg-white border border-slate-200 border-l-4 border-l-sky-600 shadow-xs space-y-2.5">
+            <div class="flex items-start justify-between gap-2 flex-wrap">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2 py-0.5 rounded bg-sky-50 border border-sky-200 text-sky-900 text-[10px] font-bold">${escapeHtml(formatDisplayDate(a.date) || 'New Announcement')}</span>
+                  <span class="text-xs font-extrabold text-slate-900">${escapeHtml(a.title || '-')}</span>
+                </div>
+                <div class="text-[11px] text-slate-600">
+                  Suggested by: <strong>${escapeHtml(formatDisplayAuthor(a.author))}</strong>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="approvePendingAnnouncement(${a.id})" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-xs">
+                  ✅ Approve & Publish
+                </button>
+                <button onclick="rejectPendingAnnouncement(${a.id})" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold shadow-xs">
+                  ✕ Reject
+                </button>
+              </div>
+            </div>
+            <div class="text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 space-y-1">
+              <div><strong>📢 Title:</strong> ${escapeHtml(a.title || '-')}</div>
+              <div><strong>📅 Date / Time:</strong> ${escapeHtml(formatDisplayDate(a.date) || '-')}</div>
+              <div><strong>📝 Details:</strong> ${linkifyText(a.body || '-')}</div>
+              ${renderPosterBlock(a.posterUrl)}
+            </div>
+          </div>
+        `).join('');
+        html += `</div>`;
+      }
+
+      if ((activePendingTab === 'all' || activePendingTab === 'jobs') && pendingJobs.length > 0) {
+        html += `<div class="space-y-2.5"><h4 class="text-xs font-extrabold text-emerald-900 uppercase tracking-wide flex items-center justify-between"><span>💼 Tutoring &amp; Job Listings</span><span class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px]">${pendingJobs.length}</span></h4>`;
+        html += pendingJobs.map(j => {
+          const safeJobLink = (j.link || '').trim();
+          const hasJobLink = /^https?:\/\//i.test(safeJobLink);
+          return `
+            <div class="p-4 rounded-xl bg-white border border-slate-200 border-l-4 border-l-emerald-600 shadow-xs space-y-2.5">
+              <div class="flex items-start justify-between gap-2 flex-wrap">
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-bold">${escapeHtml(j.location || 'Balıkesir')}</span>
+                    <span class="text-xs font-extrabold text-slate-900">${escapeHtml(j.title || '-')}</span>
+                  </div>
+                  <div class="text-[11px] text-slate-600">
+                    Submitted by: <strong>${escapeHtml(formatDisplayAuthor(j.author))}</strong>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="approvePendingJob(${j.id})" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-xs">
+                    ✅ Approve & Publish
+                  </button>
+                  <button onclick="rejectPendingJob(${j.id})" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold shadow-xs">
+                    ✕ Reject
+                  </button>
+                </div>
+              </div>
+              <div class="text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 space-y-1.5">
+                <div><strong>💼 Title:</strong> ${escapeHtml(j.title || '-')}</div>
+                <div><strong>📍 Location / Institution:</strong> ${escapeHtml(j.location || '-')}</div>
+                <div><strong>📝 Details & Contact:</strong> ${linkifyText(j.desc || '-')}</div>
+                ${hasJobLink ? `<div class="pt-1"><a href="${escapeHtml(safeJobLink)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-900 hover:bg-blue-950 text-white text-[11px] font-bold">🔗 Open Listing / Application Link</a></div>` : ''}
               </div>
             </div>
           `;
