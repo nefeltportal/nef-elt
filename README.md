@@ -28,14 +28,14 @@ Balıkesir Üniversitesi, Necatibey Eğitim Fakültesi, İngiliz Dili Eğitimi (
 Sağ üstteki **`🔒 Admin Login`** butonundan giriş yaptığınızda tepede ince, tek satırlık bir Admin çubuğu (**`ADMIN · Pending · Members · Tools ▾ · Sign Out`**) açılır. **`Tools ▾`** panelinde 6 araç bulunur:
 
 1. **`📋 Pending Approvals` (Onay Merkezi):**
-   - Öğrencilerin gönderdiği ders notları, bildirilen YDS soruları, duyuru önerileri ve iş/özel ders ilanlarını onaylayın veya silin.
-   - *İpucu:* Ders notunu onaylamadan önce Google Drive / Slayt linkinin **"Bağlantıya sahip olan herkes · Görüntüleyen"** olarak açık olduğundan emin olun.
+   - Öğrencilerin gönderdiği **5 içerik türünü** (ders notları, bildirilen YDS soruları, duyuru önerileri, iş/özel ders ilanları ve **Video & Podcast önerileri**) onaylayın veya silin.
+   - *İpucu:* Ders notunu veya video/podcast bağlantısını onaylamadan önce Google Drive / Slayt linkinin **"Bağlantıya sahip olan herkes · Görüntüleyen"**, YouTube bağlantısının ise **"Liste Dışı (Unlisted) / Herkese Açık"** olarak erişilebilir olduğundan emin olun.
 2. **`👥 Members & Passwords` (Üye Rehberi & Hedef Kitle Özeti):**
    - Üstte **Total** + **Year 1–4** canlı özet kartlarını (sayı ve yüzde), **`All Members`** (toplu liste + yıl filtresi) ve **`By Academic Year`** (Year 1–4 gruplu liste) görünümlerini, arama ve kayıt tarihini görüntüleyin.
    - Gerçek şifreler tek yönlü şifrelidir (Admin bile göremez).
    - **`Save Year & Reset 5/5`:** 5 sınıf değiştirme hakkını bitiren öğrencinin sınıfını düzeltip hakkını sıfırlayın.
    - **`🔑 Temp Password`:** Şifresini unutan öğrenciye tek kullanımlık geçici şifre üretin.
-   - **`🗑️ Delete`:** Öğrencinin hesabını, e-postasını, liderlik satırını ve özel kelime defterini kalıcı olarak silin (paylaştığı ders notları **`Deleted Member`** olarak anonimleşir; aynı e-posta ileride yeniden kayıt olabilir).
+   - **`🗑️ Delete`:** Öğrencinin hesabını, e-postasını, liderlik satırını ve özel kelime defterini kalıcı olarak silin (notlar, sohbet mesajları, duyurular, ilanlar ve **Video & Podcast gönderileri/yorumları** **`Deleted Member`** olarak anonimleşir, emoji tepkileri temizlenir; aynı e-posta ileride yeniden kayıt olabilir).
 3. **`📸 Event Photos` (En Fazla 12 Fotoğraf):**
    - Ana sayfadaki etkinlik köşesine fotoğraf yükleyin veya silin (otomatik sıkıştırma; `12/12` sınırında kırmızı uyarı ve otomatik kilit).
 4. **`📥 Weekly YDS Pool`:**
@@ -49,6 +49,7 @@ Sağ üstteki **`🔒 Admin Login`** butonundan giriş yaptığınızda tepede i
 - **Academic Archive:** `+ Add Course` / `Remove` (ders ekleme/kaldırma), not onaylama/silme ve tek yorum silme.
 - **Weekly Vocab & Skills:** Tekil soru ekleme (`+ Add Question`) ve silme (`Delete Question`).
 - **Student Q&A / Chat:** Tüm başlığı silme veya altındaki **tek bir cevabı ayrı ayrı silme (`Delete`)**.
+- **`🎙️ Video & Podcast Discussions`:** Onay beklemeden anında video/podcast bağlantısı yayınlama (`+ Post Video / Podcast`), bekleyen öğrenci önerilerini onaylama ve ister tüm gönderiyi ister altındaki **tek bir yorumu ayrı ayrı silme (`Delete`)**. YouTube *(Liste Dışı dahil)*, Google Drive, Spotify, SoundCloud, Vimeo ve `.mp3`/`.mp4` linkleri siteden ayrılmadan sayfa içinde oynatılır; yorum/açılır emoji tepkileri (`😊 React`) oynatmayı kesmez, **0 XP** verir ve ziyaretçilere kilitlidir.
 - **Announcements & Jobs:** Onay beklemeden anında duyuru/ilan yayınlama, öneri onaylama ve silme.
 - **Leaderboard:** Tek bir satır silme *(hesabın tamamını silmek için `Members & Passwords → Delete` kullanın)*.
 
