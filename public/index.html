@@ -64,6 +64,44 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+    /* Watch & Chat Theater Overlay (YouTube Live / Twitch style) */
+    .media-theater-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(10, 20, 38, 0.72);
+      backdrop-filter: blur(4px);
+    }
+    .media-theater-shell {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .media-theater-player-wrap .aspect-video {
+      max-height: 34vh;
+      max-height: 34dvh;
+    }
+    @media (min-width: 1024px) {
+      .media-theater-backdrop {
+        padding: 1.25rem;
+      }
+      .media-theater-shell {
+        max-width: 72rem;
+        height: min(88vh, 780px);
+        border-radius: 1rem;
+      }
+      .media-theater-player-wrap .aspect-video {
+        max-height: none;
+      }
+    }
+
     /* Collegiate Dark Mode */
     html.dark body { background-color: #0B1220; color: #E2E8F0; }
     html.dark header { background-color: rgba(13, 22, 38, 0.95) !important; border-color: #1E2D45 !important; }
@@ -1049,9 +1087,6 @@
         <input type="text" id="mediaSearchInput" oninput="onMediaSearchChange()" placeholder="Search title, speaker, or course..." class="w-full sm:w-64 px-3 py-1.5 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
       </div>
 
-      <!-- Active Media Spotlight (Opens when a member clicks a video/podcast; closes with ✕) -->
-      <div id="activeMediaStage" class="hidden scroll-mt-20"></div>
-
       <!-- Compact Catalog List (0 iframes loaded, 6 items per page + Show More) -->
       <div id="mediaPostsList" class="space-y-3"></div>
     </section>
@@ -1980,6 +2015,9 @@
       </div>
     </div>
   </div>
+
+  <!-- Watch & Chat Theater Overlay (Direct child of body for true 100dvh fixed positioning on mobile & desktop) -->
+  <div id="activeMediaStage" class="hidden" role="dialog" aria-modal="true" aria-label="Video and Podcast Discussion" onclick="if(event.target===this) closeActiveMediaPost()"></div>
 
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50"></div>
@@ -3139,6 +3177,9 @@
 
     function switchTab(tabName) {
       const target = document.getElementById(`section-${tabName}`) ? tabName : 'home';
+      if (target !== 'media' && activeMediaPostId !== null) {
+        closeActiveMediaPost();
+      }
       activeTabName = target;
       closeNavDrawer();
 
@@ -5616,6 +5657,13 @@
       activeMediaPostId = null;
       activeMediaPlayerLoadedId = null;
       mediaVisibleLimit = MEDIA_PAGE_SIZE;
+      const stageEl = document.getElementById('activeMediaStage');
+      if (stageEl) {
+        stageEl.innerHTML = '';
+        stageEl.dataset.stageSig = '';
+        stageEl.className = 'hidden';
+      }
+      document.body.classList.remove('overflow-hidden');
       saveLocalOnly();
       updateProfileUI();
       closeModal('profileModal');
@@ -6687,15 +6735,11 @@
 
     function openMediaPost(postId) {
       if (!isAdmin && !requireStudentSignIn('Please sign in via Student Sign In to watch videos, listen to podcasts, and join discussions.')) return;
-      if (activeMediaPostId === postId) {
-        document.getElementById('activeMediaStage')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        return;
-      }
+      if (activeMediaPostId === postId) return;
       activeMediaPostId = postId;
       activeMediaPlayerLoadedId = null;
       openMediaPickerKey = null;
       renderMediaPosts(true);
-      document.getElementById('activeMediaStage')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function closeActiveMediaPost() {
@@ -6706,10 +6750,17 @@
       if (stage) {
         stage.innerHTML = '';
         stage.dataset.stageSig = '';
-        stage.classList.add('hidden');
+        stage.className = 'hidden';
       }
+      document.body.classList.remove('overflow-hidden');
       renderMediaPosts(true);
     }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && activeMediaPostId !== null && document.getElementById('confirmModal')?.classList.contains('hidden')) {
+        closeActiveMediaPost();
+      }
+    });
 
     function onMediaSearchChange() {
       mediaVisibleLimit = MEDIA_PAGE_SIZE;
@@ -6879,6 +6930,8 @@
       input.value = '';
       openMediaPickerKey = null;
       refreshMediaCommentsSection(postId);
+      const sc = document.getElementById(`media-comments-scroll-${postId}`);
+      if (sc) sc.scrollTop = sc.scrollHeight;
       saveAllState();
       showToast('💬 Comment posted!');
     }
@@ -6920,12 +6973,14 @@
       if (!post) {
         stage.innerHTML = '';
         stage.dataset.stageSig = '';
-        stage.classList.add('hidden');
+        stage.className = 'hidden';
+        document.body.classList.remove('overflow-hidden');
         return;
       }
 
       const stageSig = `${isAdmin ? 'A' : 'S'}|${post.id}:${post.status}:${post.type}:${post.title}:${post.link}`;
-      stage.classList.remove('hidden');
+      stage.className = 'media-theater-backdrop';
+      document.body.classList.add('overflow-hidden');
       if (!forceRebuild && stage.dataset.stageSig === stageSig) {
         // Keep the currently playing iframe completely untouched while syncing comments!
         refreshMediaCommentsSection(post.id);
@@ -6935,80 +6990,81 @@
       const isPending = post.status === 'pending';
       const isPodcast = post.type === 'podcast';
       const src = parseMediaSource(post.link, post.type);
-      const platformBadge = src?.platformLabel
-        ? `<span class="px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-[10px] font-semibold">${escapeHtml(src.platformLabel)}</span>`
-        : '';
       const typePill = isPodcast
-        ? '<span class="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold">🎧 Podcast</span>'
-        : '<span class="px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-900 text-[10px] font-bold">🎬 Video</span>';
+        ? '<span class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold shrink-0">🎧 Podcast</span>'
+        : '<span class="px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-900 text-[10px] font-bold shrink-0">🎬 Video</span>';
       const safeLink = (post.link || '').trim();
       const hasLink = /^https?:\/\//i.test(safeLink);
       const dateLabel = formatShortDate(post.publishedAt || post.createdAt);
       const playerHtml = activeMediaPlayerLoadedId === post.id
         ? buildActiveMediaIframeHtml(post)
         : buildMediaPlayerCoverHtml(post);
+      const metaParts = [
+        src?.platformLabel ? escapeHtml(src.platformLabel) : '',
+        post.courseTag ? escapeHtml(post.courseTag) : '',
+        post.speaker ? escapeHtml(post.speaker) : '',
+        `Shared by ${escapeHtml(formatDisplayAuthor(post.author))}`,
+        dateLabel && dateLabel !== '—' ? escapeHtml(dateLabel) : ''
+      ].filter(Boolean).join(' • ');
 
       stage.dataset.stageSig = stageSig;
       stage.innerHTML = `
-        <article class="bg-white border-2 ${isPending ? 'border-amber-300' : 'border-blue-900/20'} rounded-2xl shadow-md overflow-hidden">
-          <div class="p-4 sm:p-5 space-y-3.5">
-            <!-- Spotlight Header with ✕ Close Button -->
-            <div class="flex items-start justify-between gap-3">
-              <div class="space-y-1 min-w-0 flex-1">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  ${typePill}
-                  ${platformBadge}
-                  ${post.courseTag ? `<span class="px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-[10px] font-semibold">${escapeHtml(post.courseTag)}</span>` : ''}
-                  ${isPending ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[10px] font-extrabold">⏳ Pending Approval</span>' : ''}
-                </div>
-                <h3 class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">${escapeHtml(post.title || 'Untitled Media')}</h3>
-                <div class="text-[11px] text-slate-500 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                  ${post.speaker ? `<span>Speaker: <strong class="text-slate-700">${escapeHtml(post.speaker)}</strong></span><span>•</span>` : ''}
-                  <span>Shared by <strong class="text-slate-700">${escapeHtml(formatDisplayAuthor(post.author))}</strong></span>
-                  ${dateLabel && dateLabel !== '—' ? `<span>• ${escapeHtml(dateLabel)}</span>` : ''}
-                </div>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                ${isPending && isAdmin ? `<button type="button" onclick="approvePendingMediaPost(${post.id})" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">Approve</button>` : ''}
-                ${isAdmin ? `<button type="button" onclick="confirmDeleteMediaPost(${post.id})" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-[11px] font-bold transition">Delete Post</button>` : ''}
-                <button type="button" onclick="closeActiveMediaPost()" aria-label="Close video and comments" title="Close" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 hover:text-slate-950 font-extrabold text-sm flex items-center justify-center transition">✕</button>
-              </div>
+        <div class="media-theater-shell bg-white border border-slate-200 shadow-2xl">
+          <!-- Compact Pinned Top Bar -->
+          <div class="shrink-0 px-3.5 py-2.5 sm:px-5 sm:py-3 border-b border-slate-200 bg-white flex items-center justify-between gap-2">
+            <div class="min-w-0 flex-1 flex items-center gap-2">
+              ${typePill}
+              ${isPending ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[10px] font-extrabold shrink-0">⏳ Pending</span>' : ''}
+              <h3 class="text-xs sm:text-base font-extrabold text-slate-900 truncate">${escapeHtml(post.title || 'Untitled Media')}</h3>
             </div>
-            ${isAdmin ? `
-              <div class="flex sm:hidden items-center gap-1.5">
-                ${isPending ? `<button type="button" onclick="approvePendingMediaPost(${post.id})" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">Approve</button>` : ''}
-                <button type="button" onclick="confirmDeleteMediaPost(${post.id})" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-[11px] font-bold transition">Delete Post</button>
-              </div>
-            ` : ''}
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${isPending && isAdmin ? `<button type="button" onclick="approvePendingMediaPost(${post.id})" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10.5px] font-bold transition">Approve</button>` : ''}
+              ${isAdmin ? `<button type="button" onclick="confirmDeleteMediaPost(${post.id})" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-[10.5px] font-bold transition">Delete</button>` : ''}
+              <button type="button" onclick="closeActiveMediaPost()" aria-label="Close video and comments" title="Close" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 hover:text-slate-950 font-extrabold text-sm flex items-center justify-center transition">✕</button>
+            </div>
+          </div>
 
-            <!-- Click-to-Play Media Slot -->
-            <div class="space-y-1.5">
-              <div id="media-player-slot-${post.id}">${playerHtml}</div>
-              ${hasLink ? `<div class="flex justify-end"><a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" class="text-[10.5px] font-semibold text-slate-500 hover:text-blue-900 underline transition">Open original link ↗</a></div>` : ''}
+          <!-- Split Body: Pinned Player (top on mobile, left on desktop) + Scrollable Chat (bottom on mobile, right on desktop) -->
+          <div class="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
+            <!-- Left / Top Pane: Pinned Video / Podcast -->
+            <div class="shrink-0 lg:shrink lg:w-[60%] lg:overflow-y-auto border-b lg:border-b-0 lg:border-r border-slate-200 bg-slate-50/80 p-2.5 sm:p-4 space-y-2">
+              <div class="media-theater-player-wrap" id="media-player-slot-${post.id}">${playerHtml}</div>
+              <div class="flex items-center justify-between gap-2 text-[10.5px] text-slate-500">
+                <span class="min-w-0 truncate lg:whitespace-normal">${metaParts}</span>
+                ${hasLink ? `<a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-blue-900 hover:underline whitespace-nowrap shrink-0">Open original link ↗</a>` : ''}
+              </div>
+              ${post.discussionPrompt ? `
+                <div class="hidden lg:block p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-950 leading-relaxed">
+                  <div class="text-[10px] font-extrabold uppercase tracking-wide text-blue-700 mb-0.5">💭 Discussion Prompt</div>
+                  ${linkifyText(post.discussionPrompt)}
+                </div>
+              ` : ''}
             </div>
 
-            <!-- Discussion Prompt -->
-            ${post.discussionPrompt ? `
-              <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-950 leading-relaxed">
-                <div class="text-[10px] font-extrabold uppercase tracking-wide text-blue-700 mb-0.5">💭 Discussion Prompt</div>
-                ${linkifyText(post.discussionPrompt)}
-              </div>
-            ` : ''}
-
-            <!-- Live Comments (independently refreshed so playback never interrupts) -->
-            <div class="pt-3 border-t border-slate-200 space-y-2.5">
-              <div id="media-comments-wrap-${post.id}" class="space-y-2">
-                ${renderMediaCommentsHtml(post)}
+            <!-- Right / Bottom Pane: Independent Scrollable Chat + Pinned Input -->
+            <div class="flex-1 min-h-0 flex flex-col bg-white">
+              <div id="media-comments-scroll-${post.id}" class="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 space-y-2.5">
+                ${post.discussionPrompt ? `
+                  <div class="lg:hidden p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-[11.5px] text-blue-950 leading-relaxed">
+                    <div class="text-[9.5px] font-extrabold uppercase tracking-wide text-blue-700 mb-0.5">💭 Discussion Prompt</div>
+                    ${linkifyText(post.discussionPrompt)}
+                  </div>
+                ` : ''}
+                <div id="media-comments-wrap-${post.id}" class="space-y-2">
+                  ${renderMediaCommentsHtml(post)}
+                </div>
               </div>
               ${!isPending ? `
-                <div class="flex items-center gap-2 pt-1">
-                  <input type="text" id="media-comment-input-${post.id}" placeholder="Write a comment or reply while watching..." onkeydown="if(event.key==='Enter') addMediaComment(${post.id})" class="flex-1 px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
-                  <button type="button" onclick="addMediaComment(${post.id})" class="px-3.5 py-2 rounded-xl navy-gradient text-white text-xs font-bold hover:opacity-95 transition shrink-0">Post</button>
+                <div class="shrink-0 p-2.5 sm:p-3 border-t border-slate-200 bg-slate-50">
+                  <div class="flex items-center gap-2">
+                    <input type="text" id="media-comment-input-${post.id}" placeholder="Write a comment while watching..." onkeydown="if(event.key==='Enter') addMediaComment(${post.id})" class="flex-1 px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+                    <button type="button" onclick="addMediaComment(${post.id})" class="px-3.5 py-2 rounded-xl navy-gradient text-white text-xs font-bold hover:opacity-95 transition shrink-0">Post</button>
+                  </div>
                 </div>
               ` : ''}
             </div>
           </div>
-        </article>
+        </div>
       `;
     }
 
@@ -7028,8 +7084,9 @@
         if (stage) {
           stage.innerHTML = '';
           stage.dataset.stageSig = '';
-          stage.classList.add('hidden');
+          stage.className = 'hidden';
         }
+        document.body.classList.remove('overflow-hidden');
         list.dataset.mediaSig = '';
         list.innerHTML = renderVisitorLockCard(
           'Video & Podcast Lounge Is for Registered NEF ELT Members',
