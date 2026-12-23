@@ -85,7 +85,7 @@
     html.dark .bg-sky-50 { background-color: #11263B !important; }
     html.dark .border-slate-200, html.dark .border-slate-200\/80, html.dark .border-slate-200\/70, html.dark .border-slate-100 { border-color: #24344D !important; }
     html.dark .border-slate-300 { border-color: #334766 !important; }
-    html.dark .border-blue-200, html.dark .border-blue-100 { border-color: #25467A !important; }
+    html.dark .border-blue-200, html.dark .border-blue-100, html.dark .border-indigo-200, html.dark .border-sky-200 { border-color: #25467A !important; }
     html.dark .border-amber-200, html.dark .border-amber-300 { border-color: #704E17 !important; }
     html.dark .border-emerald-200, html.dark .border-emerald-100 { border-color: #1D5E4C !important; }
     html.dark .border-red-200 { border-color: #7A2B36 !important; }
@@ -112,7 +112,7 @@
     html.dark #navDrawer .border-t { border-color: #1E2D45 !important; }
     html.dark #navDrawer .bg-slate-50 { background-color: #0B1220 !important; }
     html.dark .navy-gradient, html.dark .gold-badge, html.dark .bg-emerald-600, html.dark .bg-emerald-700, html.dark .bg-amber-600, html.dark .bg-indigo-700, html.dark .bg-red-600, html.dark .bg-red-700, html.dark .bg-blue-900, html.dark .bg-slate-800 { color: #FFFFFF !important; }
-    html.dark #adminBanner .bg-white { background-color: #FFFFFF !important; color: #92400E !important; }
+    html.dark #adminBanner .admin-pill-badge { color: #FFFFFF !important; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -242,33 +242,64 @@
     </div>
 
     <!-- Admin Control Bar (visible only in Admin Mode) -->
-    <div id="adminBanner" class="hidden max-w-6xl mx-auto px-4 pb-3">
-      <div class="bg-amber-50 border border-amber-300 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 flex-wrap">
-          <span class="px-2 py-1 rounded-md bg-amber-600 text-white text-[10px] font-extrabold uppercase">Admin Access Active</span>
-          <span class="text-xs text-slate-700">Manage pending notes, flagged questions, announcements, job posts, courses, users, and chat.</span>
+    <div id="adminBanner" class="hidden max-w-6xl mx-auto px-4 pb-2.5">
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
+        <!-- Slim Single-Row Bar -->
+        <div class="px-3 py-2 flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+            <span class="admin-pill-badge inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-600 text-white text-[10px] font-extrabold uppercase tracking-wide whitespace-nowrap">
+              🛡️ Admin
+            </span>
+            <button type="button" onclick="openPendingNotesModal()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-[11px] font-bold transition whitespace-nowrap" title="Pending Approvals">
+              <span>📋</span>
+              <span class="hidden sm:inline">Pending</span>
+              <span id="pendingNotesBadge" class="px-1.5 rounded-full bg-amber-600 text-white text-[10px] font-extrabold">0</span>
+            </button>
+            <button type="button" onclick="openAdminUsersModal()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-[11px] font-bold transition whitespace-nowrap" title="Registered Members & Passwords">
+              <span>👥</span>
+              <span class="hidden sm:inline">Members</span>
+              <span id="adminUsersCountBadge" class="px-1.5 rounded-full bg-indigo-700 text-white text-[10px] font-extrabold">—</span>
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="adminToolsToggleBtn" onclick="toggleAdminToolsPanel()" aria-expanded="false" aria-controls="adminToolsPanel" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-[11px] font-bold transition whitespace-nowrap">
+              <span>⚙️ Tools</span>
+              <span id="adminToolsChevron" class="inline-block text-[10px] transition-transform duration-150">▾</span>
+            </button>
+            <button type="button" onclick="logoutAdmin()" class="text-[11px] font-bold text-slate-500 hover:text-red-600 underline transition whitespace-nowrap">
+              Sign Out
+            </button>
+          </div>
         </div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <button onclick="openPendingNotesModal()" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-[11px] font-bold hover:opacity-95 flex items-center gap-1.5">
-            <span>📋 Pending Approvals</span>
-            <span id="pendingNotesBadge" class="px-1.5 py-0.2 rounded-full bg-white text-amber-800 text-[10px] font-extrabold">0</span>
-          </button>
-          <button onclick="openAdminUsersModal()" class="px-2.5 py-1 rounded-lg bg-indigo-700 text-white text-[11px] font-bold hover:opacity-95">
-            👥 Users & Passwords
-          </button>
-          <button onclick="openEventPhotosModal()" class="px-2.5 py-1 rounded-lg bg-sky-700 text-white text-[11px] font-bold hover:opacity-95">
-            📸 Event Photos
-          </button>
-          <button onclick="openResetLeaderboardModal()" class="px-2.5 py-1 rounded-lg bg-red-700 text-white text-[11px] font-bold hover:opacity-95">
-            🔄 Reset Leaderboard
-          </button>
-          <button onclick="openBulkYdsModal()" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-[11px] font-bold hover:opacity-95">
-            📥 Weekly Pool
-          </button>
-          <button onclick="openCloudModal()" class="px-2.5 py-1 rounded-lg bg-blue-900 text-white text-[11px] font-bold hover:opacity-95">
-            ☁️ Cloud
-          </button>
-          <button onclick="logoutAdmin()" class="text-xs font-bold text-amber-800 underline hover:text-amber-950 ml-1">Sign Out</button>
+
+        <!-- Collapsible Spacious Tools Grid -->
+        <div id="adminToolsPanel" class="hidden border-t border-slate-200 bg-white p-3">
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <button type="button" onclick="closeAdminToolsPanel(); openPendingNotesModal();" class="text-left p-2.5 rounded-xl bg-amber-50/70 hover:bg-amber-100 border border-amber-200 transition">
+              <div class="text-xs font-extrabold text-amber-900">📋 Pending Approvals</div>
+              <div class="text-[10px] text-amber-800 mt-0.5"><span id="pendingNotesBadgePanel" class="font-bold">0</span> waiting review</div>
+            </button>
+            <button type="button" onclick="closeAdminToolsPanel(); openAdminUsersModal();" class="text-left p-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition">
+              <div class="text-xs font-extrabold text-indigo-800">👥 Members &amp; Passwords</div>
+              <div class="text-[10px] text-slate-600 mt-0.5"><span id="adminUsersCountPanel" class="font-bold">—</span> registered members</div>
+            </button>
+            <button type="button" onclick="closeAdminToolsPanel(); openEventPhotosModal();" class="text-left p-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 transition">
+              <div class="text-xs font-extrabold text-blue-900">📸 Event Photos</div>
+              <div class="text-[10px] text-slate-600 mt-0.5">Up to 12 highlights</div>
+            </button>
+            <button type="button" onclick="closeAdminToolsPanel(); openBulkYdsModal();" class="text-left p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition">
+              <div class="text-xs font-extrabold text-emerald-800">📥 Weekly YDS Pool</div>
+              <div class="text-[10px] text-slate-600 mt-0.5">50 Vocab + 50 Skills</div>
+            </button>
+            <button type="button" onclick="closeAdminToolsPanel(); openCloudModal();" class="text-left p-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 transition">
+              <div class="text-xs font-extrabold text-blue-900">☁️ Cloud &amp; Sync</div>
+              <div class="text-[10px] text-slate-600 mt-0.5">Database status</div>
+            </button>
+            <button type="button" onclick="closeAdminToolsPanel(); openResetLeaderboardModal();" class="text-left p-2.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 transition">
+              <div class="text-xs font-extrabold text-red-700">🔄 Reset Leaderboard</div>
+              <div class="text-[10px] text-slate-600 mt-0.5">Fresh term launch</div>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -1449,19 +1480,39 @@
 
   <!-- MODAL: ADMIN USERS & TEMP PASSWORDS -->
   <div id="adminUsersModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-indigo-200 max-h-[90vh] overflow-y-auto space-y-4">
-      <div class="flex items-center justify-between gap-2">
+    <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl border border-indigo-200 max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-start justify-between gap-2">
         <div>
-          <h3 class="text-base font-extrabold text-slate-900">👥 Registered Students & Password Support</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Students register automatically with zero admin approval needed. Passwords are encrypted (never visible). Use <strong>Temp Password</strong> only if a student cannot reset theirs.</p>
+          <h3 class="text-base font-extrabold text-slate-900">👥 Registered Members &amp; Activity Overview</h3>
+          <p class="text-xs text-slate-500 mt-0.5">See total members and Year 1–4 distribution at a glance. Passwords are encrypted (never visible). Only Admin can view this directory.</p>
         </div>
         <button onclick="closeModal('adminUsersModal')" class="text-xs font-bold text-slate-400 hover:text-slate-700 px-2 py-1">✕</button>
       </div>
+
+      <!-- Summary Stats Strip: Total + Year 1-4 -->
+      <div id="adminUsersStatsStrip" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+
+      <!-- View Switcher & Search -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1">
+        <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 gap-1 self-start">
+          <button type="button" id="adminUsersView-all" onclick="setAdminUsersViewMode('all')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-white text-blue-900 shadow-xs transition">
+            📋 All Members
+          </button>
+          <button type="button" id="adminUsersView-byYear" onclick="setAdminUsersViewMode('byYear')" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition">
+            🎓 By Academic Year
+          </button>
+        </div>
+        <input type="text" id="adminUsersSearchInput" oninput="renderAdminUsersDirectory()" placeholder="Search by name, email, or year..." class="w-full sm:w-64 px-3 py-1.5 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+      </div>
+
+      <!-- Year Filter Pills (for All Members view) -->
+      <div id="adminUsersYearFilterRow" class="flex flex-wrap items-center gap-1.5"></div>
+
       <div id="adminTempPasswordBox" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-xs space-y-1">
         <div class="font-extrabold text-amber-900">🔑 Temporary Password Issued</div>
         <p class="text-amber-900" id="adminTempPasswordText"></p>
       </div>
-      <div id="adminUsersListContainer" class="space-y-2"></div>
+      <div id="adminUsersListContainer" class="space-y-3"></div>
       <div class="flex justify-end">
         <button onclick="closeModal('adminUsersModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">Close</button>
       </div>
@@ -2947,6 +2998,8 @@
       const totalPending = pendingNotesCount + pendingAnnCount + pendingJobsCount + flaggedCount;
       const badge = document.getElementById('pendingNotesBadge');
       if (badge) badge.textContent = totalPending;
+      const badgePanel = document.getElementById('pendingNotesBadgePanel');
+      if (badgePanel) badgePanel.textContent = totalPending;
     }
 
     function openPendingNotesModal() {
@@ -5383,12 +5436,232 @@
     }
 
     let adminUsersById = new Map();
+    let adminUsersCache = [];
+    let adminUsersViewMode = 'all';
+    let adminUsersYearFilter = 'ALL';
+
+    function toggleAdminToolsPanel() {
+      const panel = document.getElementById('adminToolsPanel');
+      const btn = document.getElementById('adminToolsToggleBtn');
+      const chev = document.getElementById('adminToolsChevron');
+      if (!panel) return;
+      const isOpening = panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !isOpening);
+      if (btn) btn.setAttribute('aria-expanded', isOpening ? 'true' : 'false');
+      if (chev) chev.style.transform = isOpening ? 'rotate(180deg)' : '';
+    }
+
+    function closeAdminToolsPanel() {
+      const panel = document.getElementById('adminToolsPanel');
+      const btn = document.getElementById('adminToolsToggleBtn');
+      const chev = document.getElementById('adminToolsChevron');
+      if (panel) panel.classList.add('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+      if (chev) chev.style.transform = '';
+    }
+
+    function updateAdminUsersCountBadges(count) {
+      const label = typeof count === 'number' ? String(count) : '—';
+      const b1 = document.getElementById('adminUsersCountBadge');
+      const b2 = document.getElementById('adminUsersCountPanel');
+      if (b1) b1.textContent = label;
+      if (b2) b2.textContent = label;
+    }
+
+    async function refreshAdminUsersCount() {
+      if (!isAdmin) return;
+      try {
+        const res = await fetch('/api/admin/users', {
+          headers: getAuthHeaders(),
+          cache: 'no-store'
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok && Array.isArray(data.users)) {
+          adminUsersCache = data.users;
+          adminUsersById = new Map(data.users.map(u => [Number(u.id), u]));
+          updateAdminUsersCountBadges(data.users.length);
+        }
+      } catch {
+        // Silent background count refresh
+      }
+    }
+
+    function formatShortDate(ms) {
+      const num = Number(ms);
+      if (!num || !Number.isFinite(num)) return '—';
+      try {
+        return new Date(num).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+      } catch {
+        return '—';
+      }
+    }
+
+    function setAdminUsersViewMode(mode) {
+      adminUsersViewMode = mode === 'byYear' ? 'byYear' : 'all';
+      const allBtn = document.getElementById('adminUsersView-all');
+      const yrBtn = document.getElementById('adminUsersView-byYear');
+      const activeCls = 'px-3 py-1.5 rounded-lg text-[11px] font-bold bg-white text-blue-900 shadow-xs transition';
+      const idleCls = 'px-3 py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition';
+      if (allBtn) allBtn.className = adminUsersViewMode === 'all' ? activeCls : idleCls;
+      if (yrBtn) yrBtn.className = adminUsersViewMode === 'byYear' ? activeCls : idleCls;
+      renderAdminUsersDirectory();
+    }
+
+    function setAdminUsersYearFilter(year) {
+      adminUsersYearFilter = year;
+      if (adminUsersViewMode === 'byYear' && year !== 'ALL') {
+        adminUsersViewMode = 'all';
+        const allBtn = document.getElementById('adminUsersView-all');
+        const yrBtn = document.getElementById('adminUsersView-byYear');
+        if (allBtn) allBtn.className = 'px-3 py-1.5 rounded-lg text-[11px] font-bold bg-white text-blue-900 shadow-xs transition';
+        if (yrBtn) yrBtn.className = 'px-3 py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition';
+      }
+      renderAdminUsersDirectory();
+    }
+
+    function renderAdminUserCard(u) {
+      const yrLabel = formatGradeLabel(u.grade);
+      const used = Number(u.gradeChangesUsed) || 0;
+      const joined = formatShortDate(u.created_at);
+      return `
+        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-bold text-slate-900">${escapeHtml(u.name)}</span>
+              <span class="px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-900 text-[10px] font-bold">${escapeHtml(yrLabel)}</span>
+              <span class="text-[10px] text-slate-500">• Joined ${escapeHtml(joined)}</span>
+            </div>
+            <div class="text-[11px] text-slate-600 mt-0.5 break-all">${escapeHtml(u.email)} <span class="text-slate-400">• ${used}/5 year changes used</span></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <select id="adminUserGrade-${u.id}" class="px-2 py-1 text-[11px] rounded-lg border border-slate-300 bg-white">
+              ${['Year 1','Year 2','Year 3','Year 4'].map(g => `<option value="${g}" ${yrLabel === g ? 'selected' : ''}>${g}</option>`).join('')}
+            </select>
+            <button onclick="adminUpdateUserGrade(${u.id})" class="px-2.5 py-1.5 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-[11px] font-bold transition" title="Update year & reset 5-change limit">
+              Save Year &amp; Reset 5/5
+            </button>
+            <button onclick="issueTempPassword(${u.id})" class="px-2.5 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-[11px] font-bold transition">
+              🔑 Temp Password
+            </button>
+            <button onclick="adminDeleteUser(${u.id})" class="px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold transition" title="Permanently delete user and personal data">
+              🗑️ Delete
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminUsersDirectory() {
+      const strip = document.getElementById('adminUsersStatsStrip');
+      const filterRow = document.getElementById('adminUsersYearFilterRow');
+      const container = document.getElementById('adminUsersListContainer');
+      if (!container) return;
+
+      const years = ['Year 1', 'Year 2', 'Year 3', 'Year 4'];
+      const total = adminUsersCache.length;
+      const counts = { 'Year 1': 0, 'Year 2': 0, 'Year 3': 0, 'Year 4': 0 };
+      adminUsersCache.forEach(u => {
+        const y = formatGradeLabel(u.grade);
+        if (counts[y] !== undefined) counts[y] += 1;
+      });
+
+      if (strip) {
+        const cardBase = 'p-2.5 rounded-xl border text-left transition cursor-pointer';
+        const isAllSel = adminUsersViewMode === 'all' && adminUsersYearFilter === 'ALL';
+        strip.innerHTML = `
+          <button type="button" onclick="setAdminUsersYearFilter('ALL')" class="${cardBase} ${isAllSel ? 'bg-blue-50 border-blue-200 ring-1 ring-blue-300' : 'bg-slate-50 border-slate-200 hover:bg-slate-100'}">
+            <div class="text-[10px] font-bold uppercase text-slate-500">Total</div>
+            <div class="text-lg font-extrabold text-slate-900 leading-tight mt-0.5">${total}</div>
+            <div class="text-[10px] text-slate-500">Registered</div>
+          </button>
+          ${years.map(y => {
+            const c = counts[y];
+            const pct = total > 0 ? Math.round((c / total) * 100) : 0;
+            const sel = adminUsersViewMode === 'all' && adminUsersYearFilter === y;
+            return `
+              <button type="button" onclick="setAdminUsersYearFilter('${y}')" class="${cardBase} ${sel ? 'bg-indigo-50 border-indigo-200 ring-1 ring-indigo-300' : 'bg-slate-50 border-slate-200 hover:bg-slate-100'}">
+                <div class="text-[10px] font-bold uppercase text-slate-500">${y}</div>
+                <div class="text-lg font-extrabold text-indigo-800 leading-tight mt-0.5">${c}</div>
+                <div class="text-[10px] text-slate-500">${pct}% of total</div>
+              </button>
+            `;
+          }).join('')}
+        `;
+      }
+
+      if (filterRow) {
+        if (adminUsersViewMode === 'byYear') {
+          filterRow.innerHTML = '';
+          filterRow.classList.add('hidden');
+        } else {
+          filterRow.classList.remove('hidden');
+          filterRow.innerHTML = ['ALL', ...years].map(y => {
+            const active = adminUsersYearFilter === y;
+            const lbl = y === 'ALL' ? `All (${total})` : `${y} (${counts[y]})`;
+            return `<button type="button" onclick="setAdminUsersYearFilter('${y}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${active ? 'bg-blue-900 text-white border-blue-900' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">${lbl}</button>`;
+          }).join('');
+        }
+      }
+
+      if (total === 0) {
+        container.innerHTML = '<div class="p-6 text-center rounded-xl bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-500">No students have registered with email &amp; password yet.</div>';
+        return;
+      }
+
+      const q = (document.getElementById('adminUsersSearchInput')?.value || '').trim().toLocaleLowerCase('tr-TR');
+      const matchesQuery = (u) => {
+        if (!q) return true;
+        const name = String(u.name || '').toLocaleLowerCase('tr-TR');
+        const email = String(u.email || '').toLocaleLowerCase('tr-TR');
+        const yr = formatGradeLabel(u.grade).toLocaleLowerCase('tr-TR');
+        return name.includes(q) || email.includes(q) || yr.includes(q);
+      };
+
+      if (adminUsersViewMode === 'byYear') {
+        const filtered = adminUsersCache.filter(matchesQuery);
+        container.innerHTML = years.map(y => {
+          const list = filtered.filter(u => formatGradeLabel(u.grade) === y);
+          const countLabel = `${list.length} ${list.length === 1 ? 'member' : 'members'}`;
+          return `
+            <div class="rounded-xl border border-slate-200 bg-white overflow-hidden">
+              <div class="px-3.5 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-slate-900">🎓 ${y}</span>
+                <span class="px-2 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-800 text-[10px] font-bold">${countLabel}</span>
+              </div>
+              <div class="p-2.5 space-y-2">
+                ${list.length > 0
+                  ? list.map(renderAdminUserCard).join('')
+                  : `<p class="text-[11px] text-slate-400 text-center py-2">${q ? `No matching members in ${y}.` : `No registered members in ${y} yet.`}</p>`}
+              </div>
+            </div>
+          `;
+        }).join('');
+        return;
+      }
+
+      const filtered = adminUsersCache.filter(u => {
+        if (adminUsersYearFilter !== 'ALL' && formatGradeLabel(u.grade) !== adminUsersYearFilter) return false;
+        return matchesQuery(u);
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="p-5 text-center rounded-xl bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-500">No members match your filter or search.</div>';
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="text-[11px] font-semibold text-slate-500">Showing <strong class="text-slate-900">${filtered.length}</strong> of <strong class="text-slate-900">${total}</strong> registered ${total === 1 ? 'member' : 'members'}</div>
+        <div class="space-y-2">${filtered.map(renderAdminUserCard).join('')}</div>
+      `;
+    }
 
     async function openAdminUsersModal() {
       if (!isAdmin) return;
       document.getElementById('adminTempPasswordBox').classList.add('hidden');
+      const searchEl = document.getElementById('adminUsersSearchInput');
+      if (searchEl) searchEl.value = '';
       const container = document.getElementById('adminUsersListContainer');
-      container.innerHTML = '<p class="text-xs text-slate-400">Loading registered users...</p>';
+      container.innerHTML = '<p class="text-xs text-slate-400">Loading registered members...</p>';
       document.getElementById('adminUsersModal').classList.remove('hidden');
       try {
         const res = await fetch('/api/admin/users', {
@@ -5400,34 +5673,10 @@
           container.innerHTML = '<p class="text-xs text-red-600">Could not load users.</p>';
           return;
         }
-        if (!data.users || data.users.length === 0) {
-          adminUsersById = new Map();
-          container.innerHTML = '<div class="p-6 text-center rounded-xl bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-500">No students have registered with email & password yet.</div>';
-          return;
-        }
-        adminUsersById = new Map(data.users.map(u => [Number(u.id), u]));
-        container.innerHTML = data.users.map(u => `
-          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
-            <div>
-              <div class="font-bold text-slate-900">${escapeHtml(u.name)} <span class="font-normal text-slate-500">(${escapeHtml(formatGradeLabel(u.grade))} • ${Number(u.gradeChangesUsed) || 0}/5 changes used)</span></div>
-              <div class="text-[11px] text-slate-600">${escapeHtml(u.email)}</div>
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <select id="adminUserGrade-${u.id}" class="px-2 py-1 text-[11px] rounded-lg border border-slate-300 bg-white">
-                ${['Year 1','Year 2','Year 3','Year 4'].map(g => `<option value="${g}" ${formatGradeLabel(u.grade) === g ? 'selected' : ''}>${g}</option>`).join('')}
-              </select>
-              <button onclick="adminUpdateUserGrade(${u.id})" class="px-2.5 py-1.5 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-[11px] font-bold transition" title="Update year & reset 5-change limit">
-                Save Year & Reset 5/5
-              </button>
-              <button onclick="issueTempPassword(${u.id})" class="px-2.5 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-[11px] font-bold transition">
-                🔑 Temp Password
-              </button>
-              <button onclick="adminDeleteUser(${u.id})" class="px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold transition" title="Permanently delete user and personal data">
-                🗑️ Delete
-              </button>
-            </div>
-          </div>
-        `).join('');
+        adminUsersCache = Array.isArray(data.users) ? data.users : [];
+        adminUsersById = new Map(adminUsersCache.map(u => [Number(u.id), u]));
+        updateAdminUsersCountBadges(adminUsersCache.length);
+        setAdminUsersViewMode(adminUsersViewMode);
       } catch {
         container.innerHTML = '<p class="text-xs text-red-600">Network error loading users.</p>';
       }
@@ -5543,10 +5792,13 @@
         document.getElementById('addCourseBtn').classList.remove('hidden');
         document.getElementById('addYdsBtn').classList.remove('hidden');
         document.getElementById('deleteYdsBtn').classList.remove('hidden');
+        refreshAdminUsersCount();
       } else {
         document.getElementById('adminStatusIcon').textContent = '🔒';
         document.getElementById('adminBtnText').textContent = 'Admin Login';
         document.getElementById('adminBtn').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 flex items-center gap-1.5 transition';
+        closeAdminToolsPanel();
+        updateAdminUsersCountBadges(null);
         document.getElementById('adminBanner').classList.add('hidden');
         document.getElementById('addCourseBtn').classList.add('hidden');
         document.getElementById('addYdsBtn').classList.add('hidden');
