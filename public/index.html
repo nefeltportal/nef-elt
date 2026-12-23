@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
   <title>NEF ELT | Official Academic Sharing & Gamification Portal</title>
   <meta name="description" content="Balıkesir University Necatibey Faculty of Education — NEF ELT Academic Sharing & Gamification Portal. Course archive, weekly YDS Vocab & Skills practice, peer Q&A, leaderboard, announcements, and career board." />
   <meta name="theme-color" content="#0D1F3C" />
@@ -64,13 +64,15 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Watch & Chat Theater Overlay (YouTube Live / Twitch style) */
+    /* Watch & Chat Theater Overlay (Mobile Portrait + Keyboard-Aware + Mobile Landscape + Desktop) */
     .media-theater-backdrop {
       position: fixed;
-      inset: 0;
+      top: var(--theater-top, 0px);
+      left: 0;
+      right: 0;
       z-index: 40;
-      height: 100vh;
-      height: 100dvh;
+      height: var(--theater-vh, 100vh);
+      height: var(--theater-vh, 100dvh);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -84,10 +86,82 @@
       flex-direction: column;
       overflow: hidden;
     }
-    .media-theater-player-wrap .aspect-video {
-      max-height: 34vh;
-      max-height: 34dvh;
+    .media-theater-body {
+      flex: 1 1 0%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
+    .media-theater-media-pane {
+      flex-shrink: 0;
+      border-bottom: 1px solid #E2E8F0;
+      padding: 0.625rem;
+    }
+    .media-theater-chat-pane {
+      flex: 1 1 0%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .media-theater-player-wrap .aspect-video {
+      max-height: 32vh;
+      max-height: 32dvh;
+    }
+    /* When virtual keyboard opens on portrait phones, keep video visible right above comments + input */
+    .media-theater-backdrop.is-kb-open .media-theater-topbar {
+      padding-top: 0.375rem;
+      padding-bottom: 0.375rem;
+    }
+    .media-theater-backdrop.is-kb-open .media-theater-media-pane {
+      padding: 0.375rem 0.625rem;
+    }
+    .media-theater-backdrop.is-kb-open .media-theater-meta-row {
+      display: none;
+    }
+    .media-theater-backdrop.is-kb-open .media-theater-player-wrap .aspect-video {
+      aspect-ratio: auto !important;
+      height: 148px !important;
+      max-height: 36% !important;
+    }
+    .media-theater-backdrop.is-kb-open .media-theater-player-wrap .h-\[152px\],
+    .media-theater-backdrop.is-kb-open .media-theater-player-wrap .h-\[156px\],
+    .media-theater-backdrop.is-kb-open .media-theater-player-wrap .h-\[166px\] {
+      height: 108px !important;
+    }
+    /* Mobile Landscape (phones turned sideways, width >= 560px) -> side-by-side Watch & Chat! */
+    @media (orientation: landscape) and (min-width: 560px) and (max-width: 1023px) {
+      .media-theater-topbar {
+        padding: 0.35rem 0.75rem !important;
+      }
+      .media-theater-body {
+        flex-direction: row;
+      }
+      .media-theater-media-pane {
+        width: 54%;
+        flex-shrink: 0;
+        overflow-y: auto;
+        border-bottom: 0;
+        border-right: 1px solid #E2E8F0;
+        padding: 0.5rem 0.625rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .media-theater-player-wrap .aspect-video {
+        aspect-ratio: 16 / 9 !important;
+        height: auto !important;
+        max-height: calc(var(--theater-vh, 100dvh) - 82px) !important;
+      }
+      .media-theater-backdrop.is-kb-open .media-theater-media-pane {
+        padding: 0.35rem 0.5rem;
+      }
+      .media-theater-backdrop.is-kb-open .media-theater-meta-row {
+        display: none;
+      }
+    }
+    /* Desktop (>= 1024px) -> spacious centered side-by-side Watch & Chat Studio */
     @media (min-width: 1024px) {
       .media-theater-backdrop {
         padding: 1.25rem;
@@ -97,9 +171,23 @@
         height: min(88vh, 780px);
         border-radius: 1rem;
       }
+      .media-theater-body {
+        flex-direction: row;
+      }
+      .media-theater-media-pane {
+        width: 60%;
+        flex-shrink: 0;
+        overflow-y: auto;
+        border-bottom: 0;
+        border-right: 1px solid #E2E8F0;
+        padding: 1rem;
+      }
       .media-theater-player-wrap .aspect-video {
         max-height: none;
       }
+    }
+    html.dark .media-theater-media-pane {
+      border-color: #24344D !important;
     }
 
     /* Collegiate Dark Mode */
@@ -5661,6 +5749,8 @@
       if (stageEl) {
         stageEl.innerHTML = '';
         stageEl.dataset.stageSig = '';
+        stageEl.style.removeProperty('--theater-vh');
+        stageEl.style.removeProperty('--theater-top');
         stageEl.className = 'hidden';
       }
       document.body.classList.remove('overflow-hidden');
@@ -6733,13 +6823,48 @@
       setTimeout(() => document.getElementById(`media-loader-${postId}`)?.remove(), 7000);
     }
 
+    let theaterBaselineHeight = window.innerHeight || 0;
+
+    function syncMediaTheaterViewport() {
+      const stage = document.getElementById('activeMediaStage');
+      if (!stage || activeMediaPostId === null || stage.className === 'hidden') return;
+      const vv = window.visualViewport;
+      const vh = vv ? Math.round(vv.height) : window.innerHeight;
+      const vTop = vv ? Math.max(0, Math.round(vv.offsetTop)) : 0;
+      const vw = vv ? Math.round(vv.width) : window.innerWidth;
+      stage.style.setProperty('--theater-vh', `${vh}px`);
+      stage.style.setProperty('--theater-top', `${vTop}px`);
+      const isPortrait = vh >= vw || vw < 560;
+      if (vh > theaterBaselineHeight) theaterBaselineHeight = vh;
+      // Detect virtual keyboard open on mobile (viewport shrunk significantly or tight portrait height)
+      const kbOpen = (vw < 1024) && ((theaterBaselineHeight - vh > 130) || (isPortrait && vh < 520));
+      stage.classList.toggle('is-kb-open', kbOpen);
+    }
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', syncMediaTheaterViewport);
+      window.visualViewport.addEventListener('scroll', syncMediaTheaterViewport);
+    }
+    window.addEventListener('resize', () => {
+      if (activeMediaPostId === null) theaterBaselineHeight = window.innerHeight || 0;
+      syncMediaTheaterViewport();
+    });
+    window.addEventListener('orientationchange', () => {
+      setTimeout(() => {
+        theaterBaselineHeight = window.innerHeight || 0;
+        syncMediaTheaterViewport();
+      }, 150);
+    });
+
     function openMediaPost(postId) {
       if (!isAdmin && !requireStudentSignIn('Please sign in via Student Sign In to watch videos, listen to podcasts, and join discussions.')) return;
       if (activeMediaPostId === postId) return;
+      theaterBaselineHeight = window.visualViewport ? Math.round(window.visualViewport.height) : (window.innerHeight || 0);
       activeMediaPostId = postId;
       activeMediaPlayerLoadedId = null;
       openMediaPickerKey = null;
       renderMediaPosts(true);
+      syncMediaTheaterViewport();
     }
 
     function closeActiveMediaPost() {
@@ -6750,6 +6875,8 @@
       if (stage) {
         stage.innerHTML = '';
         stage.dataset.stageSig = '';
+        stage.style.removeProperty('--theater-vh');
+        stage.style.removeProperty('--theater-top');
         stage.className = 'hidden';
       }
       document.body.classList.remove('overflow-hidden');
@@ -6973,6 +7100,8 @@
       if (!post) {
         stage.innerHTML = '';
         stage.dataset.stageSig = '';
+        stage.style.removeProperty('--theater-vh');
+        stage.style.removeProperty('--theater-top');
         stage.className = 'hidden';
         document.body.classList.remove('overflow-hidden');
         return;
@@ -6981,6 +7110,7 @@
       const stageSig = `${isAdmin ? 'A' : 'S'}|${post.id}:${post.status}:${post.type}:${post.title}:${post.link}`;
       stage.className = 'media-theater-backdrop';
       document.body.classList.add('overflow-hidden');
+      syncMediaTheaterViewport();
       if (!forceRebuild && stage.dataset.stageSig === stageSig) {
         // Keep the currently playing iframe completely untouched while syncing comments!
         refreshMediaCommentsSection(post.id);
@@ -7011,7 +7141,7 @@
       stage.innerHTML = `
         <div class="media-theater-shell bg-white border border-slate-200 shadow-2xl">
           <!-- Compact Pinned Top Bar -->
-          <div class="shrink-0 px-3.5 py-2.5 sm:px-5 sm:py-3 border-b border-slate-200 bg-white flex items-center justify-between gap-2">
+          <div class="media-theater-topbar shrink-0 px-3.5 py-2.5 sm:px-5 sm:py-3 border-b border-slate-200 bg-white flex items-center justify-between gap-2">
             <div class="min-w-0 flex-1 flex items-center gap-2">
               ${typePill}
               ${isPending ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[10px] font-extrabold shrink-0">⏳ Pending</span>' : ''}
@@ -7024,12 +7154,12 @@
             </div>
           </div>
 
-          <!-- Split Body: Pinned Player (top on mobile, left on desktop) + Scrollable Chat (bottom on mobile, right on desktop) -->
-          <div class="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
+          <!-- Split Body: Pinned Player (top on mobile portrait, left on mobile landscape & desktop) + Scrollable Chat -->
+          <div class="media-theater-body">
             <!-- Left / Top Pane: Pinned Video / Podcast -->
-            <div class="shrink-0 lg:shrink lg:w-[60%] lg:overflow-y-auto border-b lg:border-b-0 lg:border-r border-slate-200 bg-slate-50/80 p-2.5 sm:p-4 space-y-2">
+            <div class="media-theater-media-pane bg-slate-50/80 space-y-2">
               <div class="media-theater-player-wrap" id="media-player-slot-${post.id}">${playerHtml}</div>
-              <div class="flex items-center justify-between gap-2 text-[10.5px] text-slate-500">
+              <div class="media-theater-meta-row flex items-center justify-between gap-2 text-[10.5px] text-slate-500">
                 <span class="min-w-0 truncate lg:whitespace-normal">${metaParts}</span>
                 ${hasLink ? `<a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-blue-900 hover:underline whitespace-nowrap shrink-0">Open original link ↗</a>` : ''}
               </div>
@@ -7042,7 +7172,7 @@
             </div>
 
             <!-- Right / Bottom Pane: Independent Scrollable Chat + Pinned Input -->
-            <div class="flex-1 min-h-0 flex flex-col bg-white">
+            <div class="media-theater-chat-pane bg-white">
               <div id="media-comments-scroll-${post.id}" class="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 space-y-2.5">
                 ${post.discussionPrompt ? `
                   <div class="lg:hidden p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-[11.5px] text-blue-950 leading-relaxed">
@@ -7057,7 +7187,7 @@
               ${!isPending ? `
                 <div class="shrink-0 p-2.5 sm:p-3 border-t border-slate-200 bg-slate-50">
                   <div class="flex items-center gap-2">
-                    <input type="text" id="media-comment-input-${post.id}" placeholder="Write a comment while watching..." onkeydown="if(event.key==='Enter') addMediaComment(${post.id})" class="flex-1 px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+                    <input type="text" id="media-comment-input-${post.id}" placeholder="Write a comment while watching..." onfocus="setTimeout(syncMediaTheaterViewport, 120)" onblur="setTimeout(syncMediaTheaterViewport, 120)" onkeydown="if(event.key==='Enter') addMediaComment(${post.id})" class="flex-1 px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
                     <button type="button" onclick="addMediaComment(${post.id})" class="px-3.5 py-2 rounded-xl navy-gradient text-white text-xs font-bold hover:opacity-95 transition shrink-0">Post</button>
                   </div>
                 </div>
@@ -7084,6 +7214,8 @@
         if (stage) {
           stage.innerHTML = '';
           stage.dataset.stageSig = '';
+          stage.style.removeProperty('--theater-vh');
+          stage.style.removeProperty('--theater-top');
           stage.className = 'hidden';
         }
         document.body.classList.remove('overflow-hidden');
