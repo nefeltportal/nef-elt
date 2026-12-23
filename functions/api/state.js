@@ -11,6 +11,7 @@ const ALL_KEYS = [
   "chatMessages",
   "announcements",
   "jobs",
+  "mediaPosts",
 ];
 
 const ADMIN_ONLY_KEYS = ["faculty", "courses", "ydsQuestions", "ydsSkills"];
@@ -195,6 +196,79 @@ function mergePendingItems(existing, incoming) {
     }
   }
   return [...newItems, ...existing];
+}
+
+function mergeMediaPosts(existing, incoming, actorKey) {
+  const normActor = String(actorKey || "").trim().toLocaleLowerCase("tr-TR");
+  const incomingById = new Map();
+  for (const item of incoming) {
+    if (item && item.id != null) incomingById.set(String(item.id), item);
+  }
+
+  const existingIds = new Set();
+  const merged = existing.map((ex) => {
+    const idStr = String(ex?.id);
+    existingIds.add(idStr);
+    const inc = incomingById.get(idStr);
+    if (!inc) return ex;
+
+    const exComments = Array.isArray(ex.comments) ? ex.comments : [];
+    const incComments = Array.isArray(inc.comments) ? inc.comments : [];
+    const byCommentId = new Map();
+    const order = [];
+
+    for (const c of exComments) {
+      if (!c) continue;
+      const ck = c.id != null ? String(c.id) : `${c.author}|${c.text}|${c.createdAt || ""}`;
+      byCommentId.set(ck, {
+        ...c,
+        reactions: c.reactions && typeof c.reactions === "object" && !Array.isArray(c.reactions) ? { ...c.reactions } : {},
+      });
+      order.push(ck);
+    }
+
+    for (const c of incComments) {
+      if (!c) continue;
+      const ck = c.id != null ? String(c.id) : `${c.author}|${c.text}|${c.createdAt || ""}`;
+      if (byCommentId.has(ck)) {
+        const prev = byCommentId.get(ck);
+        if (normActor && c.reactions && typeof c.reactions === "object" && !Array.isArray(c.reactions)) {
+          const nextReactions = { ...prev.reactions };
+          const allEmojis = new Set([...Object.keys(nextReactions), ...Object.keys(c.reactions)]);
+          for (const emo of allEmojis) {
+            const prevArr = Array.isArray(nextReactions[emo]) ? nextReactions[emo] : [];
+            const incArr = Array.isArray(c.reactions[emo]) ? c.reactions[emo] : [];
+            const incHasActor = incArr.some((v) => String(v || "").trim().toLocaleLowerCase("tr-TR") === normActor);
+            const cleaned = prevArr.filter((v) => String(v || "").trim().toLocaleLowerCase("tr-TR") !== normActor);
+            if (incHasActor) cleaned.push(normActor);
+            if (cleaned.length > 0) {
+              nextReactions[emo] = cleaned;
+            } else {
+              delete nextReactions[emo];
+            }
+          }
+          prev.reactions = nextReactions;
+        }
+        byCommentId.set(ck, prev);
+      } else {
+        byCommentId.set(ck, c);
+        order.push(ck);
+      }
+    }
+
+    return {
+      ...ex,
+      comments: order.map((k) => byCommentId.get(k)),
+    };
+  });
+
+  const newItems = [];
+  for (const inc of incoming) {
+    if (inc && inc.id != null && !existingIds.has(String(inc.id))) {
+      newItems.push({ ...inc, status: "pending" });
+    }
+  }
+  return [...newItems, ...merged];
 }
 
 function mergeChatMessages(existing, incoming) {
@@ -404,6 +478,7 @@ export async function onRequestGet({ request, env }) {
           chatMessages: [],
           announcements: [],
           jobs: [],
+          mediaPosts: [],
           flaggedQuestions: [],
         },
         200
@@ -428,6 +503,7 @@ export async function onRequestGet({ request, env }) {
           chatMessages: state.chatMessages,
           announcements: state.announcements,
           jobs: state.jobs,
+          mediaPosts: state.mediaPosts,
           flaggedQuestions: [],
         },
         200
@@ -451,6 +527,7 @@ export async function onRequestGet({ request, env }) {
         chatMessages: state.chatMessages,
         announcements: state.announcements,
         jobs: state.jobs,
+        mediaPosts: state.mediaPosts,
         flaggedQuestions: state.flaggedQuestions,
       },
       200
@@ -513,6 +590,15 @@ export async function onRequestPost({ request, env }) {
       if (Array.isArray(body.jobs)) {
         statements.push(
           upsertStmt.bind("jobs", JSON.stringify(mergePendingItems(current.jobs, body.jobs)), now)
+        );
+      }
+      if (Array.isArray(body.mediaPosts)) {
+        statements.push(
+          upsertStmt.bind(
+            "mediaPosts",
+            JSON.stringify(mergeMediaPosts(current.mediaPosts, body.mediaPosts, auth.user?.name || "")),
+            now
+          )
         );
       }
       if (Array.isArray(body.chatMessages)) {

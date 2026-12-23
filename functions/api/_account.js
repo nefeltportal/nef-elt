@@ -21,10 +21,9 @@ export async function purgeUserAccount(db, user) {
   await db.prepare("DELETE FROM password_resets WHERE user_id = ?").bind(userId).run();
   await db.prepare("DELETE FROM users WHERE id = ?").bind(userId).run();
 
-  const keys = ["leaderboard", "notes", "chatMessages", "announcements", "jobs"];
   const { results } = await db
     .prepare(
-      "SELECT key, data_json FROM portal_state WHERE key IN ('leaderboard', 'notes', 'chatMessages', 'announcements', 'jobs')"
+      "SELECT key, data_json FROM portal_state WHERE key IN ('leaderboard', 'notes', 'chatMessages', 'announcements', 'jobs', 'mediaPosts')"
     )
     .all();
 
@@ -171,6 +170,55 @@ export async function purgeUserAccount(db, user) {
             "ON CONFLICT(key) DO UPDATE SET data_json=excluded.data_json, updated_at=excluded.updated_at"
         )
         .bind(key, JSON.stringify(nextItems), now)
+        .run();
+    }
+  }
+
+  // 5. Anonymize mediaPosts, comments & reactions
+  if (targetNorm && stateMap.has("mediaPosts")) {
+    let changed = false;
+    const nextMedia = stateMap.get("mediaPosts").map((post) => {
+      if (!post || typeof post !== "object") return post;
+      let updated = { ...post };
+      if (norm(updated.author) === targetNorm) {
+        updated.author = DELETED_LABEL;
+        changed = true;
+      }
+      if (Array.isArray(updated.comments)) {
+        updated.comments = updated.comments.map((c) => {
+          if (!c || typeof c !== "object") return c;
+          let cu = { ...c };
+          if (norm(cu.author) === targetNorm) {
+            cu.author = DELETED_LABEL;
+            changed = true;
+          }
+          if (cu.reactions && typeof cu.reactions === "object" && !Array.isArray(cu.reactions)) {
+            const nextReactions = { ...cu.reactions };
+            for (const [emoji, voters] of Object.entries(nextReactions)) {
+              if (Array.isArray(voters)) {
+                const filtered = voters.filter((v) => norm(v) !== targetNorm);
+                if (filtered.length !== voters.length) {
+                  if (filtered.length > 0) nextReactions[emoji] = filtered;
+                  else delete nextReactions[emoji];
+                  changed = true;
+                }
+              }
+            }
+            cu.reactions = nextReactions;
+          }
+          return cu;
+        });
+      }
+      return updated;
+    });
+    if (changed) {
+      anonymizedCollections.push("mediaPosts");
+      await db
+        .prepare(
+          "INSERT INTO portal_state (key, data_json, updated_at) VALUES ('mediaPosts', ?, ?) " +
+            "ON CONFLICT(key) DO UPDATE SET data_json=excluded.data_json, updated_at=excluded.updated_at"
+        )
+        .bind(JSON.stringify(nextMedia), now)
         .run();
     }
   }

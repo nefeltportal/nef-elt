@@ -150,6 +150,10 @@
         <span class="flex items-center gap-2.5"><span class="text-sm">💬</span> <span>Chat & Q&A</span></span>
         <span id="chatUnreadDot" class="hidden w-2.5 h-2.5 rounded-full bg-red-600 ring-2 ring-white animate-pulse" title="Unread messages available"></span>
       </button>
+      <button type="button" onclick="switchTab('media')" id="tab-media" class="tab-btn w-full px-3.5 py-2.5 rounded-xl text-xs font-bold text-left flex items-center justify-between gap-2 text-slate-700 hover:bg-slate-100 transition">
+        <span class="flex items-center gap-2.5"><span class="text-sm">🎙️</span> <span>Video &amp; Podcast</span></span>
+        <span id="mediaUnreadDot" class="hidden w-2.5 h-2.5 rounded-full bg-red-600 ring-2 ring-white animate-pulse" title="New video or podcast posted"></span>
+      </button>
       <button type="button" onclick="switchTab('yds')" id="tab-yds" class="tab-btn w-full px-3.5 py-2.5 rounded-xl text-xs font-bold text-left flex items-center gap-2.5 text-slate-700 hover:bg-slate-100 transition">
         <span class="text-sm">🎯</span> <span>Vocab & Skills Arena</span>
       </button>
@@ -533,6 +537,23 @@
             <div class="text-xs font-bold text-purple-800 mt-auto">Browse Listings →</div>
           </button>
         </div>
+
+        <!-- Full-Width Feature Card: Video & Podcast Lounge -->
+        <button type="button" onclick="switchTab('media')" class="portal-card w-full text-left bg-white border border-slate-200 hover:border-amber-300 rounded-2xl p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-start gap-3.5 min-w-0">
+            <div class="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200 text-2xl flex items-center justify-center shrink-0">🎙️</div>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-extrabold text-slate-900 text-sm">Video &amp; Podcast Discussion Lounge</span>
+                <span id="homeCardMediaMeta" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">🔒 Members Only</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                Watch instructor videos and listen to ELT podcasts right inside the portal without leaving the page—share thoughts and reactions directly underneath.
+              </p>
+            </div>
+          </div>
+          <div class="text-xs font-extrabold text-blue-900 whitespace-nowrap shrink-0">Open Lounge →</div>
+        </button>
       </div>
 
       <!-- Guide & Contact Grid -->
@@ -981,6 +1002,55 @@
         </button>
       </div>
       <div id="jobsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- TAB 7: VIDEO & PODCAST DISCUSSION LOUNGE -->
+    <section id="section-media" class="tab-section hidden space-y-5">
+      <!-- Studio Collegiate Header -->
+      <div class="hero-gradient rounded-2xl p-5 sm:p-7 text-white shadow-md relative overflow-hidden">
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-2 max-w-2xl">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 border border-white/20 text-[10px] font-bold uppercase tracking-wider text-amber-300">
+              <span>🎙️ In-Page Media &amp; Discussion Lounge</span>
+            </div>
+            <h2 class="font-editorial text-2xl sm:text-3xl font-semibold tracking-tight leading-tight">
+              Video &amp; Podcast Discussions
+            </h2>
+            <p class="text-xs sm:text-sm text-blue-100/90 leading-relaxed">
+              Watch instructor videos and listen to ELT podcasts right inside the portal without leaving the page. Share thoughts, reply to peers, and react with emojis right beneath what you are watching.
+            </p>
+            <div class="flex flex-wrap items-center gap-2 pt-0.5 text-[10px] font-semibold text-blue-100">
+              <span class="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15">Link-Based &amp; 100% Free</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15">Plays In-Page</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15">Pure Discussion · No XP Pressure</span>
+            </div>
+          </div>
+          <div class="shrink-0">
+            <button type="button" onclick="openMediaModal()" id="addMediaBtn" class="px-4 py-2.5 rounded-xl gold-badge text-white text-xs font-extrabold shadow-lg hover:opacity-95 transition whitespace-nowrap">
+              + Suggest Video / Podcast
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Pills & Search -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" id="mediaFilter-all" onclick="setMediaFilter('all')" class="px-3 py-1.5 rounded-full text-xs font-bold border border-blue-900 bg-blue-900 text-white transition">
+            All Media
+          </button>
+          <button type="button" id="mediaFilter-video" onclick="setMediaFilter('video')" class="px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition">
+            🎬 Videos
+          </button>
+          <button type="button" id="mediaFilter-podcast" onclick="setMediaFilter('podcast')" class="px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition">
+            🎧 Podcasts
+          </button>
+        </div>
+        <input type="text" id="mediaSearchInput" oninput="renderMediaPosts()" placeholder="Search title, speaker, or course..." class="w-full sm:w-64 px-3 py-1.5 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+      </div>
+
+      <!-- Feed -->
+      <div id="mediaPostsList" class="space-y-5"></div>
     </section>
 
   </main>
@@ -1853,6 +1923,61 @@
     </div>
   </div>
 
+  <!-- MODAL: POST OR SUGGEST VIDEO / PODCAST -->
+  <div id="mediaModal" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 id="mediaModalTitle" class="text-base font-extrabold text-slate-900">🎙️ Suggest Video / Podcast</h3>
+          <p id="mediaModalSubtitle" class="text-[11px] text-slate-500 mt-0.5">
+            Share a link only (100% free). Once approved, it plays right inside the portal with a live discussion area underneath.
+          </p>
+        </div>
+        <button type="button" onclick="closeModal('mediaModal')" class="text-xs font-bold text-slate-400 hover:text-slate-700 px-1.5 py-0.5">✕</button>
+      </div>
+
+      <div class="space-y-3 mt-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Title *</label>
+          <input type="text" id="mediaTitleInput" placeholder="e.g., Communicative Language Teaching Micro-Lecture" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Format *</label>
+            <select id="mediaTypeSelect" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800">
+              <option value="video">🎬 Video</option>
+              <option value="podcast">🎧 Podcast / Audio</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Course / Topic (Optional)</label>
+            <input type="text" id="mediaCourseTagInput" placeholder="e.g., ELT Methodology / Year 3" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Instructor / Speaker (Optional)</label>
+          <input type="text" id="mediaSpeakerInput" placeholder="e.g., Dr. Name Surname / BBC Learning English" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Video or Podcast Link *</label>
+          <input type="url" id="mediaLinkInput" placeholder="https://youtu.be/... or Spotify / Drive / MP3 link" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+          <div class="mt-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 leading-snug">
+            <strong>Supported In-Page Links:</strong> YouTube (incl. <em>Unlisted / Liste Dışı</em>), Spotify, SoundCloud, Vimeo, direct <code>.mp3</code> / <code>.mp4</code>, or Google Drive <em>(set Share → Anyone with the link · Viewer)</em>.
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Discussion Prompt (Optional)</label>
+          <textarea id="mediaPromptInput" rows="2" placeholder="e.g., Which classroom technique stood out most? How would you adapt it for Year 6 learners?" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800"></textarea>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 mt-5">
+        <button type="button" onclick="closeModal('mediaModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">Cancel</button>
+        <button type="button" onclick="addMediaPost()" id="mediaSubmitBtn" class="px-4 py-2 rounded-xl text-xs font-bold navy-gradient text-white hover:opacity-95 transition">Submit for Review</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50"></div>
 
@@ -2226,6 +2351,11 @@
     let lastChatSeenAt = Number(localStorage.getItem('nef_elt_v3_chat_seen_at')) || 0;
     let lastAnnouncementsSeenAt = Number(localStorage.getItem('nef_elt_v3_announcements_seen_at')) || 0;
     let lastJobsSeenAt = Number(localStorage.getItem('nef_elt_v3_jobs_seen_at')) || 0;
+    let lastMediaSeenAt = Number(localStorage.getItem('nef_elt_v3_media_seen_at')) || 0;
+    let mediaPostsData = JSON.parse(localStorage.getItem('nef_elt_v3_media')) || [];
+    let activeMediaFilter = 'all';
+    let openMediaPickerKey = null;
+    const MEDIA_REACTION_EMOJIS = ['👍', '💡', '👏', '❤️', '❓'];
 
     const todayKey = new Date().toDateString();
 
@@ -2465,13 +2595,47 @@
       }
     }
 
+    function getLatestApprovedMediaTimestamp() {
+      let latest = 0;
+      (Array.isArray(mediaPostsData) ? mediaPostsData : []).forEach(m => {
+        if (m && m.status !== 'pending') {
+          const ts = Number(m.publishedAt || m.createdAt) || 0;
+          if (ts > latest) latest = ts;
+        }
+      });
+      return latest;
+    }
+
+    function updateMediaUnreadBadge() {
+      const dot = document.getElementById('mediaUnreadDot');
+      if (!dot) return;
+      if (!isMemberOrAdmin()) {
+        dot.classList.add('hidden');
+        return;
+      }
+      const latest = getLatestApprovedMediaTimestamp();
+      const hasApproved = mediaPostsData.some(m => m && m.status !== 'pending');
+      if (activeTabName === 'media') {
+        if (latest > lastMediaSeenAt) {
+          lastMediaSeenAt = latest;
+          localStorage.setItem('nef_elt_v3_media_seen_at', String(lastMediaSeenAt));
+        }
+        dot.classList.add('hidden');
+      } else if (latest > lastMediaSeenAt && hasApproved) {
+        dot.classList.remove('hidden');
+      } else {
+        dot.classList.add('hidden');
+      }
+    }
+
     function updateAllUnreadBadges() {
       updateChatUnreadBadge();
       updateAnnouncementsUnreadBadge();
       updateJobsUnreadBadge();
+      updateMediaUnreadBadge();
       const menuDot = document.getElementById('menuUnreadDot');
       if (menuDot) {
-        const hasAny = ['chatUnreadDot', 'announcementsUnreadDot', 'jobsUnreadDot'].some(id => {
+        const hasAny = ['chatUnreadDot', 'mediaUnreadDot', 'announcementsUnreadDot', 'jobsUnreadDot'].some(id => {
           const el = document.getElementById(id);
           return el && !el.classList.contains('hidden');
         });
@@ -2642,6 +2806,7 @@
           }
           if (Array.isArray(data.announcements)) announcementsData = data.announcements;
           if (Array.isArray(data.jobs)) jobsData = data.jobs;
+          if (Array.isArray(data.mediaPosts)) mediaPostsData = data.mediaPosts;
           if (data.weeklyMeta) weeklyMeta = data.weeklyMeta;
           if (data.totalVocabCount) totalVocabCount = Number(data.totalVocabCount);
           if (data.totalSkillsCount) totalSkillsCount = Number(data.totalSkillsCount);
@@ -2723,7 +2888,8 @@
             notes: notesData,
             chatMessages: chatMessagesData,
             announcements: announcementsData,
-            jobs: jobsData
+            jobs: jobsData,
+            mediaPosts: mediaPostsData
           })
         });
         if (!res.ok) {
@@ -2761,6 +2927,7 @@
       localStorage.setItem('nef_elt_v3_chat', JSON.stringify(chatMessagesData));
       localStorage.setItem('nef_elt_v3_announcements', JSON.stringify(announcementsData));
       localStorage.setItem('nef_elt_v3_jobs', JSON.stringify(jobsData));
+      localStorage.setItem('nef_elt_v3_media', JSON.stringify(mediaPostsData));
     }
 
     function saveAllState() {
@@ -2855,12 +3022,17 @@
       if (jobBtn) {
         jobBtn.textContent = isAdmin ? '+ Post Listing' : '+ Suggest Listing';
       }
+      const mediaBtn = document.getElementById('addMediaBtn');
+      if (mediaBtn) {
+        mediaBtn.textContent = isAdmin ? '+ Post Video / Podcast' : '+ Suggest Video / Podcast';
+      }
     }
 
     const SECTION_TITLES = {
       home: 'Home',
       archive: '📚 Academic Archive & Course Notes',
       chat: '💬 Live Chat & Q&A Space',
+      media: '🎙️ Video & Podcast Lounge',
       yds: '🎯 Weekly Vocab & Skills Arena',
       leaderboard: '🏆 Leaderboard & Mastery Badges',
       announcements: '📢 Announcements & Events',
@@ -2945,13 +3117,16 @@
       setPill('homeCardYdsMeta', member ? `${totalVocabCount} + ${totalSkillsCount} Weekly` : '1 Sample Preview', 'bg-emerald-50 text-emerald-800');
       setPill('homeCardLbMeta', `${(leaderboardData || []).length} Scholars`, 'bg-amber-50 text-amber-800');
       if (member) {
+        const mediaCount = (mediaPostsData || []).filter(m => m && m.status !== 'pending').length;
         setPill('homeCardChatMeta', `${(chatMessagesData || []).length} Active`, 'bg-indigo-50 text-indigo-800');
         setPill('homeCardAnnMeta', `${(announcementsData || []).filter(a => a.status !== 'pending').length} Notices`, 'bg-rose-50 text-rose-800');
         setPill('homeCardJobsMeta', `${(jobsData || []).filter(j => j.status !== 'pending').length} Listings`, 'bg-purple-50 text-purple-800');
+        setPill('homeCardMediaMeta', `${mediaCount} ${mediaCount === 1 ? 'Episode' : 'Episodes'}`, 'bg-amber-50 text-amber-800');
       } else {
         setPill('homeCardChatMeta', '🔒 Members Only', 'bg-slate-100 text-slate-600');
         setPill('homeCardAnnMeta', '🔒 Members Only', 'bg-slate-100 text-slate-600');
         setPill('homeCardJobsMeta', '🔒 Members Only', 'bg-slate-100 text-slate-600');
+        setPill('homeCardMediaMeta', '🔒 Members Only', 'bg-slate-100 text-slate-600');
       }
     }
 
@@ -2984,6 +3159,11 @@
         localStorage.setItem('nef_elt_v3_chat_seen_at', String(lastChatSeenAt));
         renderChatMessages();
       }
+      if (target === 'media') {
+        lastMediaSeenAt = Math.max(Date.now(), getLatestApprovedMediaTimestamp());
+        localStorage.setItem('nef_elt_v3_media_seen_at', String(lastMediaSeenAt));
+        renderMediaPosts();
+      }
       if (target === 'announcements') {
         lastAnnouncementsSeenAt = Math.max(Date.now(), getLatestApprovedAnnouncementTimestamp());
         localStorage.setItem('nef_elt_v3_announcements_seen_at', String(lastAnnouncementsSeenAt));
@@ -3006,8 +3186,9 @@
       const pendingNotesCount = notesData.filter(n => n.status === 'pending').length;
       const pendingAnnCount = announcementsData.filter(a => a.status === 'pending').length;
       const pendingJobsCount = jobsData.filter(j => j.status === 'pending').length;
+      const pendingMediaCount = (Array.isArray(mediaPostsData) ? mediaPostsData : []).filter(m => m && m.status === 'pending').length;
       const flaggedCount = Array.isArray(flaggedQuestionsData) ? flaggedQuestionsData.length : 0;
-      const totalPending = pendingNotesCount + pendingAnnCount + pendingJobsCount + flaggedCount;
+      const totalPending = pendingNotesCount + pendingAnnCount + pendingJobsCount + pendingMediaCount + flaggedCount;
       const badge = document.getElementById('pendingNotesBadge');
       if (badge) badge.textContent = totalPending;
       const badgePanel = document.getElementById('pendingNotesBadgePanel');
@@ -3024,12 +3205,13 @@
       const pendingNotes = notesData.filter(n => n.status === 'pending');
       const pendingAnns = announcementsData.filter(a => a.status === 'pending');
       const pendingJobs = jobsData.filter(j => j.status === 'pending');
+      const pendingMedia = (Array.isArray(mediaPostsData) ? mediaPostsData : []).filter(m => m && m.status === 'pending');
       const flaggedItems = Array.isArray(flaggedQuestionsData) ? flaggedQuestionsData : [];
 
-      if (pendingNotes.length === 0 && pendingAnns.length === 0 && pendingJobs.length === 0 && flaggedItems.length === 0) {
+      if (pendingNotes.length === 0 && pendingAnns.length === 0 && pendingJobs.length === 0 && pendingMedia.length === 0 && flaggedItems.length === 0) {
         container.innerHTML = `
           <div class="text-center py-8 bg-slate-50 rounded-xl border border-dashed border-slate-300">
-            <p class="text-xs font-bold text-slate-600">There are no pending notes, flagged questions, announcements, or job listings right now.</p>
+            <p class="text-xs font-bold text-slate-600">There are no pending notes, media suggestions, flagged questions, announcements, or job listings right now.</p>
           </div>
         `;
         return;
@@ -3210,7 +3392,71 @@
         html += `</div>`;
       }
 
+      if (pendingMedia.length > 0) {
+        html += `<div class="space-y-2.5"><h4 class="text-xs font-extrabold text-blue-900 uppercase tracking-wide">🎙️ Pending Video &amp; Podcast Suggestions (${pendingMedia.length})</h4>`;
+        html += pendingMedia.map(m => {
+          const safeMediaLink = (m.link || '').trim();
+          const hasMediaLink = /^https?:\/\//i.test(safeMediaLink);
+          const typeBadge = m.type === 'podcast' ? '🎧 Podcast' : '🎬 Video';
+          return `
+            <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/40 space-y-2.5">
+              <div class="flex items-start justify-between gap-2 flex-wrap">
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-900 text-[10px] font-bold">${typeBadge}</span>
+                    <span class="text-xs font-extrabold text-slate-900">${escapeHtml(m.title || '-')}</span>
+                  </div>
+                  <div class="text-[11px] text-slate-600">
+                    Suggested by: <strong>${escapeHtml(formatDisplayAuthor(m.author))}</strong>${m.speaker ? ` • Speaker: <strong>${escapeHtml(m.speaker)}</strong>` : ''}${m.courseTag ? ` • ${escapeHtml(m.courseTag)}` : ''}
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="approvePendingMediaPost(${m.id})" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-xs">
+                    ✅ Approve &amp; Publish
+                  </button>
+                  <button onclick="rejectPendingMediaPost(${m.id})" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold shadow-xs">
+                    ✕ Reject
+                  </button>
+                </div>
+              </div>
+              <div class="text-xs text-slate-700 bg-white border border-slate-200 rounded-lg px-3 py-2 space-y-1.5">
+                ${m.discussionPrompt ? `<div><strong>💭 Discussion Prompt:</strong> ${escapeHtml(m.discussionPrompt)}</div>` : ''}
+                ${hasMediaLink ? `<div><a href="${escapeHtml(safeMediaLink)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-blue-900 font-bold underline break-all">🔗 Preview Link: ${escapeHtml(safeMediaLink)}</a></div>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+        html += `</div>`;
+      }
+
       container.innerHTML = html;
+    }
+
+    function approvePendingMediaPost(postId) {
+      const post = mediaPostsData.find(m => m.id === postId);
+      if (!post) return;
+      post.status = 'approved';
+      post.publishedAt = Date.now();
+      saveAllState();
+      updatePendingNotesBadge();
+      renderPendingNotesModal();
+      renderMediaPosts();
+      updateAllUnreadBadges();
+      updateHomeDashboard();
+      showToast(`✅ Published "${post.title}" to Video & Podcast Lounge!`);
+    }
+
+    function rejectPendingMediaPost(postId) {
+      askConfirmation('Reject and permanently remove this Video / Podcast suggestion?', () => {
+        mediaPostsData = mediaPostsData.filter(m => m.id !== postId);
+        saveAllState();
+        updatePendingNotesBadge();
+        renderPendingNotesModal();
+        renderMediaPosts();
+        updateAllUnreadBadges();
+        updateHomeDashboard();
+        showToast('Media suggestion rejected.');
+      });
     }
 
     function approvePendingNote(noteId) {
@@ -5354,6 +5600,8 @@
       chatMessagesData = [];
       announcementsData = [];
       jobsData = [];
+      mediaPostsData = [];
+      openMediaPickerKey = null;
       saveLocalOnly();
       updateProfileUI();
       closeModal('profileModal');
@@ -6162,6 +6410,534 @@
       });
     }
 
+    // ==============================
+    // VIDEO & PODCAST LOUNGE (0 XP)
+    // ==============================
+    function normalizeReactionKey(name) {
+      return String(name || '').trim().toLocaleLowerCase('tr-TR');
+    }
+
+    function getCurrentReactionActorKey() {
+      if (userProfile && userProfile.isRegistered && userProfile.name) {
+        return normalizeReactionKey(userProfile.name);
+      }
+      if (isAdmin) return 'admin';
+      return '';
+    }
+
+    function buildMediaEmbedHtml(rawUrl, type) {
+      const trimmed = String(rawUrl || '').trim();
+      let parsed;
+      try {
+        parsed = new URL(trimmed);
+      } catch {
+        return '';
+      }
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return '';
+
+      const host = parsed.hostname.toLowerCase().replace(/^www\./, '');
+      const path = parsed.pathname;
+
+      // YouTube (watch?v=, youtu.be/, shorts/, embed/)
+      let ytId = '';
+      if (host === 'youtu.be') {
+        ytId = path.split('/').filter(Boolean)[0] || '';
+      } else if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
+        if (path === '/watch') ytId = parsed.searchParams.get('v') || '';
+        else if (path.startsWith('/shorts/')) ytId = path.split('/')[2] || '';
+        else if (path.startsWith('/embed/')) ytId = path.split('/')[2] || '';
+        else if (path.startsWith('/live/')) ytId = path.split('/')[2] || '';
+      }
+      if (/^[A-Za-z0-9_-]{11}$/.test(ytId)) {
+        return `
+          <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-slate-950 border border-slate-200">
+            <iframe
+              src="https://www.youtube-nocookie.com/embed/${ytId}?rel=0"
+              title="YouTube video player"
+              class="w-full h-full border-0"
+              loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen></iframe>
+          </div>
+        `;
+      }
+
+      // Google Drive (file/d/<id> or ?id=<id>)
+      if (host === 'drive.google.com') {
+        const m = path.match(/\/file\/d\/([A-Za-z0-9_-]+)/);
+        const driveId = m ? m[1] : (parsed.searchParams.get('id') || '');
+        if (/^[A-Za-z0-9_-]{10,}$/.test(driveId)) {
+          const frameClass = type === 'podcast'
+            ? 'w-full h-[140px] sm:h-[160px] rounded-xl border border-slate-200 bg-slate-950'
+            : 'w-full aspect-video rounded-xl border border-slate-200 bg-slate-950';
+          return `
+            <div class="overflow-hidden rounded-xl">
+              <iframe
+                src="https://drive.google.com/file/d/${driveId}/preview"
+                title="Google Drive media player"
+                class="${frameClass}"
+                loading="lazy"
+                allow="autoplay; fullscreen"></iframe>
+            </div>
+          `;
+        }
+      }
+
+      // Spotify (episode, show, track, playlist)
+      if (host === 'open.spotify.com') {
+        const sm = path.match(/\/(episode|show|track|playlist)\/([A-Za-z0-9]+)/);
+        if (sm) {
+          return `
+            <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-950">
+              <iframe
+                src="https://open.spotify.com/embed/${sm[1]}/${sm[2]}?utm_source=generator"
+                title="Spotify player"
+                class="w-full h-[152px] border-0 block"
+                loading="lazy"
+                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+            </div>
+          `;
+        }
+      }
+
+      // Vimeo
+      if (host === 'vimeo.com' || host === 'player.vimeo.com') {
+        const vm = path.match(/\/(?:video\/)?(\d+)/);
+        if (vm) {
+          return `
+            <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-slate-950 border border-slate-200">
+              <iframe
+                src="https://player.vimeo.com/video/${vm[1]}"
+                title="Vimeo video player"
+                class="w-full h-full border-0"
+                loading="lazy"
+                allow="autoplay; fullscreen; picture-in-picture"
+                allowfullscreen></iframe>
+            </div>
+          `;
+        }
+      }
+
+      // SoundCloud
+      if (host === 'soundcloud.com' || host.endsWith('.soundcloud.com')) {
+        return `
+          <div class="rounded-xl overflow-hidden border border-slate-200 bg-white">
+            <iframe
+              src="https://w.soundcloud.com/player/?url=${encodeURIComponent(trimmed)}&color=%230D1F3C&auto_play=false&show_teaser=false"
+              title="SoundCloud audio player"
+              class="w-full h-[166px] border-0 block"
+              loading="lazy"
+              allow="autoplay"></iframe>
+          </div>
+        `;
+      }
+
+      // Direct audio file
+      if (/\.(mp3|m4a|wav|ogg)(\?|$)/i.test(trimmed)) {
+        return `
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col gap-2">
+            <div class="text-[11px] font-bold text-slate-600 flex items-center gap-1.5">🎧 Audio Episode Player</div>
+            <audio controls preload="metadata" class="w-full">
+              <source src="${escapeHtml(trimmed)}" />
+              Your browser does not support inline audio playback.
+            </audio>
+          </div>
+        `;
+      }
+
+      // Direct video file
+      if (/\.(mp4|webm)(\?|$)/i.test(trimmed)) {
+        return `
+          <div class="rounded-xl overflow-hidden bg-black border border-slate-200">
+            <video controls playsinline preload="metadata" class="w-full rounded-xl bg-black max-h-[420px]">
+              <source src="${escapeHtml(trimmed)}" />
+              Your browser does not support inline video playback.
+            </video>
+          </div>
+        `;
+      }
+
+      // Fallback link card
+      return `
+        <a href="${escapeHtml(trimmed)}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200 hover:border-blue-300 transition">
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-slate-900">${type === 'podcast' ? '🎧 Open Podcast / Audio Link' : '🎬 Open Video Link'}</div>
+            <div class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHtml(trimmed)}</div>
+          </div>
+          <span class="px-3 py-1.5 rounded-lg navy-gradient text-white text-[11px] font-bold shrink-0">Open ↗</span>
+        </a>
+      `;
+    }
+
+    function setMediaFilter(mode) {
+      activeMediaFilter = ['video', 'podcast'].includes(mode) ? mode : 'all';
+      const activeCls = 'px-3 py-1.5 rounded-full text-xs font-bold border border-blue-900 bg-blue-900 text-white transition';
+      const idleCls = 'px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition';
+      ['all', 'video', 'podcast'].forEach(k => {
+        const el = document.getElementById(`mediaFilter-${k}`);
+        if (el) el.className = activeMediaFilter === k ? activeCls : idleCls;
+      });
+      renderMediaPosts(true);
+    }
+
+    function renderMediaCommentsHtml(post) {
+      const comments = Array.isArray(post.comments) ? post.comments : [];
+      const actorKey = getCurrentReactionActorKey();
+      const countText = `${comments.length} ${comments.length === 1 ? 'Comment' : 'Comments'}`;
+
+      if (comments.length === 0) {
+        return `
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold text-slate-700">💬 Discussion (${countText})</span>
+          </div>
+          <p class="text-[11px] text-slate-400 italic py-1">No comments yet — share your first thought while watching or listening!</p>
+        `;
+      }
+
+      const itemsHtml = comments.map(c => {
+        const reactions = c.reactions && typeof c.reactions === 'object' && !Array.isArray(c.reactions) ? c.reactions : {};
+        const activePills = MEDIA_REACTION_EMOJIS.map(emo => {
+          const voters = Array.isArray(reactions[emo]) ? reactions[emo] : [];
+          if (voters.length === 0) return '';
+          const reacted = actorKey && voters.some(v => normalizeReactionKey(v) === actorKey);
+          return `
+            <button type="button" onclick="toggleMediaCommentReaction(${post.id}, ${c.id}, '${emo}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold border transition ${reacted ? 'bg-blue-50 border-blue-200 text-blue-900' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'}" title="Toggle reaction">
+              <span>${emo}</span><span>${voters.length}</span>
+            </button>
+          `;
+        }).filter(Boolean).join('');
+
+        const pickerKey = `${post.id}:${c.id}`;
+        const pickerOpen = openMediaPickerKey === pickerKey;
+        const pickerTray = pickerOpen ? `
+          <div class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-white border border-slate-300 shadow-sm">
+            ${MEDIA_REACTION_EMOJIS.map(emo => {
+              const voters = Array.isArray(reactions[emo]) ? reactions[emo] : [];
+              const reacted = actorKey && voters.some(v => normalizeReactionKey(v) === actorKey);
+              return `<button type="button" onclick="toggleMediaCommentReaction(${post.id}, ${c.id}, '${emo}')" class="w-6 h-6 rounded-full flex items-center justify-center text-sm hover:bg-slate-100 transition ${reacted ? 'bg-blue-50 ring-1 ring-blue-300' : ''}" title="React with ${emo}">${emo}</button>`;
+            }).join('')}
+          </div>
+        ` : '';
+
+        return `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                <strong class="text-slate-900">${escapeHtml(formatDisplayAuthor(c.author))}</strong>
+                ${c.grade ? `<span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[9.5px] font-semibold text-slate-500">${escapeHtml(formatGradeLabel(c.grade))}</span>` : ''}
+                ${c.date ? `<span class="text-[10px] text-slate-400">• ${escapeHtml(c.date)}</span>` : ''}
+              </div>
+              ${isAdmin ? `<button type="button" onclick="confirmDeleteMediaComment(${post.id}, ${c.id})" class="text-[10px] font-bold text-red-600 hover:underline shrink-0" title="Delete only this comment">Delete</button>` : ''}
+            </div>
+            <p class="text-xs text-slate-700 leading-relaxed whitespace-pre-line">${linkifyText(c.text || '')}</p>
+            <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+              ${activePills}
+              <button type="button" onclick="toggleMediaReactionPicker(${post.id}, ${c.id})" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-semibold border transition ${pickerOpen ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-white border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-100'}" aria-expanded="${pickerOpen ? 'true' : 'false'}" title="Add reaction">
+                <span>😊</span><span>React</span>
+              </button>
+              ${pickerTray}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-extrabold text-slate-700">💬 Discussion (${countText})</span>
+        </div>
+        <div class="space-y-2">${itemsHtml}</div>
+      `;
+    }
+
+    function refreshMediaCommentsSection(postId) {
+      const wrap = document.getElementById(`media-comments-wrap-${postId}`);
+      const post = (Array.isArray(mediaPostsData) ? mediaPostsData : []).find(m => m && m.id === postId);
+      if (!wrap || !post) return;
+      wrap.innerHTML = renderMediaCommentsHtml(post);
+    }
+
+    function toggleMediaReactionPicker(postId, commentId) {
+      const key = `${postId}:${commentId}`;
+      openMediaPickerKey = openMediaPickerKey === key ? null : key;
+      refreshMediaCommentsSection(postId);
+    }
+
+    function toggleMediaCommentReaction(postId, commentId, emoji) {
+      if (!isAdmin && !requireStudentSignIn('Please sign in via Student Sign In to react to comments.')) return;
+      const post = mediaPostsData.find(m => m && m.id === postId);
+      if (!post || !Array.isArray(post.comments)) return;
+      const comment = post.comments.find(c => c && c.id === commentId);
+      if (!comment) return;
+
+      const actorKey = getCurrentReactionActorKey();
+      if (!actorKey) return;
+
+      if (!comment.reactions || typeof comment.reactions !== 'object' || Array.isArray(comment.reactions)) {
+        comment.reactions = {};
+      }
+      const prev = Array.isArray(comment.reactions[emoji]) ? comment.reactions[emoji] : [];
+      const already = prev.some(v => normalizeReactionKey(v) === actorKey);
+      const next = already
+        ? prev.filter(v => normalizeReactionKey(v) !== actorKey)
+        : [...prev, actorKey];
+
+      if (next.length > 0) comment.reactions[emoji] = next;
+      else delete comment.reactions[emoji];
+
+      openMediaPickerKey = null;
+      refreshMediaCommentsSection(postId);
+      saveAllState();
+    }
+
+    function addMediaComment(postId) {
+      if (!isAdmin && !requireStudentSignIn('Please sign in via Student Sign In to comment on videos and podcasts.')) return;
+      const input = document.getElementById(`media-comment-input-${postId}`);
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) {
+        showToast('Please write a comment first.');
+        return;
+      }
+
+      const post = mediaPostsData.find(m => m && m.id === postId);
+      if (!post) return;
+      if (!Array.isArray(post.comments)) post.comments = [];
+
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+      const author = isAdmin && !userProfile.isRegistered ? 'NEF ELT Admin' : userProfile.name;
+      const grade = isAdmin && !userProfile.isRegistered ? 'Department' : (userProfile.grade || '');
+
+      post.comments.push({
+        id: Date.now(),
+        author,
+        grade,
+        text,
+        date: dateStr,
+        createdAt: Date.now(),
+        reactions: {}
+      });
+
+      input.value = '';
+      openMediaPickerKey = null;
+      refreshMediaCommentsSection(postId);
+      saveAllState();
+      showToast('💬 Comment posted!');
+    }
+
+    function confirmDeleteMediaComment(postId, commentId) {
+      if (!isAdmin) return;
+      askConfirmation('Delete only this comment from the discussion?', () => {
+        const post = mediaPostsData.find(m => m && m.id === postId);
+        if (!post || !Array.isArray(post.comments)) return;
+        post.comments = post.comments.filter(c => c.id !== commentId);
+        if (openMediaPickerKey === `${postId}:${commentId}`) openMediaPickerKey = null;
+        refreshMediaCommentsSection(postId);
+        saveAllState();
+        showToast('Comment deleted.');
+      });
+    }
+
+    function confirmDeleteMediaPost(postId) {
+      if (!isAdmin) return;
+      askConfirmation('Are you sure you want to delete this Video / Podcast post and all its comments?', () => {
+        mediaPostsData = mediaPostsData.filter(m => m.id !== postId);
+        openMediaPickerKey = null;
+        saveAllState();
+        renderMediaPosts(true);
+        updatePendingNotesBadge();
+        updateAllUnreadBadges();
+        updateHomeDashboard();
+        showToast('Media post deleted.');
+      });
+    }
+
+    function renderMediaPosts(forceRebuild = false) {
+      const list = document.getElementById('mediaPostsList');
+      if (!list) return;
+      updatePendingNotesBadge();
+
+      if (!isMemberOrAdmin()) {
+        list.dataset.mediaSig = '';
+        list.innerHTML = renderVisitorLockCard(
+          'Video & Podcast Lounge Is for Registered NEF ELT Members',
+          'Create a free account with your email and password to watch instructor videos, listen to ELT podcasts right inside the portal, and join peer discussions.'
+        );
+        return;
+      }
+
+      const q = (document.getElementById('mediaSearchInput')?.value || '').trim().toLocaleLowerCase('tr-TR');
+      const visible = (Array.isArray(mediaPostsData) ? mediaPostsData : []).filter(m => {
+        if (!m) return false;
+        if (!isAdmin && m.status === 'pending') return false;
+        if (activeMediaFilter !== 'all' && m.type !== activeMediaFilter) return false;
+        if (q) {
+          const hay = `${m.title || ''} ${m.speaker || ''} ${m.courseTag || ''} ${m.discussionPrompt || ''} ${m.author || ''}`.toLocaleLowerCase('tr-TR');
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (visible.length === 0) {
+        list.dataset.mediaSig = '__empty__';
+        const emptyMsg = q || activeMediaFilter !== 'all'
+          ? 'No videos or podcasts match your current filter or search.'
+          : 'No videos or podcasts posted yet. Share an instructor lecture or ELT podcast link to start the first discussion!';
+        list.innerHTML = `
+          <div class="p-10 rounded-2xl bg-slate-50 border border-dashed border-slate-300 text-center space-y-2.5">
+            <div class="text-3xl">🎙️</div>
+            <div class="text-sm font-extrabold text-slate-900">Video &amp; Podcast Lounge</div>
+            <p class="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">${escapeHtml(emptyMsg)}</p>
+            ${!q && activeMediaFilter === 'all' ? `<button type="button" onclick="openMediaModal()" class="px-4 py-2 rounded-xl navy-gradient text-white text-xs font-bold shadow-xs hover:opacity-95 transition">${isAdmin ? '+ Post First Video / Podcast' : '+ Suggest First Video / Podcast'}</button>` : ''}
+          </div>
+        `;
+        return;
+      }
+
+      const sig = `${isAdmin ? 'A' : 'S'}|${activeMediaFilter}|${q}|${visible.map(m => `${m.id}:${m.status}:${m.type}:${m.title}:${m.link}`).join(',')}`;
+      const sectionVisible = !document.getElementById('section-media')?.classList.contains('hidden');
+      if (!forceRebuild && sectionVisible && list.dataset.mediaSig === sig) {
+        // Only refresh comment threads so playing video/podcast iframes are never reloaded!
+        visible.forEach(m => refreshMediaCommentsSection(m.id));
+        return;
+      }
+
+      list.dataset.mediaSig = sig;
+      list.innerHTML = visible.map(post => {
+        const isPending = post.status === 'pending';
+        const isPodcast = post.type === 'podcast';
+        const typePill = isPodcast
+          ? '<span class="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold">🎧 Podcast</span>'
+          : '<span class="px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-900 text-[10px] font-bold">🎬 Video</span>';
+        const safeLink = (post.link || '').trim();
+        const hasLink = /^https?:\/\//i.test(safeLink);
+        const dateLabel = formatShortDate(post.publishedAt || post.createdAt);
+
+        return `
+          <article class="bg-white border ${isPending ? 'border-amber-300' : 'border-slate-200'} rounded-2xl shadow-xs overflow-hidden">
+            <div class="p-4 sm:p-5 space-y-3.5">
+              <!-- Post Header -->
+              <div class="flex items-start justify-between gap-3 flex-wrap">
+                <div class="space-y-1 min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    ${typePill}
+                    ${post.courseTag ? `<span class="px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-[10px] font-semibold">${escapeHtml(post.courseTag)}</span>` : ''}
+                    ${isPending ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[10px] font-extrabold">⏳ Pending Approval</span>' : ''}
+                  </div>
+                  <h3 class="text-base font-extrabold text-slate-900 leading-snug">${escapeHtml(post.title || 'Untitled Media')}</h3>
+                  <div class="text-[11px] text-slate-500 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                    ${post.speaker ? `<span>Speaker: <strong class="text-slate-700">${escapeHtml(post.speaker)}</strong></span><span>•</span>` : ''}
+                    <span>Shared by <strong class="text-slate-700">${escapeHtml(formatDisplayAuthor(post.author))}</strong></span>
+                    ${dateLabel && dateLabel !== '—' ? `<span>• ${escapeHtml(dateLabel)}</span>` : ''}
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${isPending && isAdmin ? `<button type="button" onclick="approvePendingMediaPost(${post.id})" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">Approve</button>` : ''}
+                  ${isAdmin ? `<button type="button" onclick="confirmDeleteMediaPost(${post.id})" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-[11px] font-bold transition">Delete Post</button>` : ''}
+                </div>
+              </div>
+
+              <!-- Inline Media Player -->
+              <div class="space-y-1.5">
+                ${buildMediaEmbedHtml(safeLink, post.type)}
+                ${hasLink ? `<div class="flex justify-end"><a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" class="text-[10.5px] font-semibold text-slate-500 hover:text-blue-900 underline transition">Open original link ↗</a></div>` : ''}
+              </div>
+
+              <!-- Discussion Prompt -->
+              ${post.discussionPrompt ? `
+                <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-950 leading-relaxed">
+                  <div class="text-[10px] font-extrabold uppercase tracking-wide text-blue-700 mb-0.5">💭 Discussion Prompt</div>
+                  ${linkifyText(post.discussionPrompt)}
+                </div>
+              ` : ''}
+
+              <!-- Live Comments (independently refreshed so playback never interrupts) -->
+              <div class="pt-3 border-t border-slate-200 space-y-2.5">
+                <div id="media-comments-wrap-${post.id}" class="space-y-2">
+                  ${renderMediaCommentsHtml(post)}
+                </div>
+                ${!isPending ? `
+                  <div class="flex items-center gap-2 pt-1">
+                    <input type="text" id="media-comment-input-${post.id}" placeholder="Write a comment or reply while watching..." onkeydown="if(event.key==='Enter') addMediaComment(${post.id})" class="flex-1 px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+                    <button type="button" onclick="addMediaComment(${post.id})" class="px-3.5 py-2 rounded-xl navy-gradient text-white text-xs font-bold hover:opacity-95 transition shrink-0">Post</button>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openMediaModal() {
+      if (!isAdmin && !requireStudentSignIn('Please sign in via Student Sign In (top right) to suggest a video or podcast.')) return;
+      document.getElementById('mediaModalTitle').textContent = isAdmin ? '🎙️ Post New Video / Podcast' : '🎙️ Suggest Video / Podcast';
+      document.getElementById('mediaModalSubtitle').textContent = isAdmin
+        ? 'As Admin, this goes live immediately inside the Video & Podcast Lounge with a notification dot for members.'
+        : 'Share a link only (100% free). It goes to the Admin Approval Center and plays in-page once approved.';
+      document.getElementById('mediaSubmitBtn').textContent = isAdmin ? 'Publish Now' : 'Submit for Review';
+      document.getElementById('mediaTitleInput').value = '';
+      document.getElementById('mediaTypeSelect').value = 'video';
+      document.getElementById('mediaCourseTagInput').value = '';
+      document.getElementById('mediaSpeakerInput').value = '';
+      document.getElementById('mediaLinkInput').value = '';
+      document.getElementById('mediaPromptInput').value = '';
+      document.getElementById('mediaModal').classList.remove('hidden');
+    }
+
+    function addMediaPost() {
+      if (!isAdmin && !requireStudentSignIn('Please sign in first.')) return;
+      const title = document.getElementById('mediaTitleInput').value.trim();
+      const type = document.getElementById('mediaTypeSelect').value === 'podcast' ? 'podcast' : 'video';
+      const courseTag = document.getElementById('mediaCourseTagInput').value.trim();
+      const speaker = document.getElementById('mediaSpeakerInput').value.trim();
+      const link = document.getElementById('mediaLinkInput').value.trim();
+      const discussionPrompt = document.getElementById('mediaPromptInput').value.trim();
+
+      if (!title || !link) {
+        showToast('Please enter both a title and a valid video/podcast link.');
+        return;
+      }
+      if (!/^https?:\/\//i.test(link)) {
+        showToast('Please enter a link starting with https:// or http://');
+        return;
+      }
+
+      const now = Date.now();
+      const status = isAdmin ? 'approved' : 'pending';
+      const author = isAdmin && !userProfile.isRegistered ? 'NEF ELT Coordination' : userProfile.name;
+
+      mediaPostsData.unshift({
+        id: now,
+        title,
+        type,
+        courseTag,
+        speaker,
+        link,
+        discussionPrompt,
+        author,
+        status,
+        createdAt: now,
+        publishedAt: isAdmin ? now : 0,
+        comments: []
+      });
+
+      if (isAdmin) {
+        lastMediaSeenAt = now;
+        localStorage.setItem('nef_elt_v3_media_seen_at', String(lastMediaSeenAt));
+      }
+
+      saveAllState();
+      renderMediaPosts(true);
+      updatePendingNotesBadge();
+      updateAllUnreadBadges();
+      updateHomeDashboard();
+      closeModal('mediaModal');
+      showToast(isAdmin
+        ? `🎙️ Published "${title}" to the Video & Podcast Lounge!`
+        : '📋 Video/Podcast suggestion sent to Admin Approval Center!');
+    }
+
     const PORTAL_SUPPORT_EMAIL = 'nefelt.portal@gmail.com';
 
     function openContactModal() {
@@ -6824,6 +7600,7 @@
       renderLeaderboard();
       renderAnnouncements();
       renderJobs();
+      renderMediaPosts();
       updateAllUnreadBadges();
       updateStudyProgressUI();
       updateHomeDashboard();
