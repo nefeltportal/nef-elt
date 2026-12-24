@@ -7,6 +7,7 @@ const ALL_KEYS = [
   "ydsQuestions",
   "ydsSkills",
   "leaderboard",
+  "monthlyChampions",
   "notes",
   "chatMessages",
   "announcements",
@@ -14,7 +15,131 @@ const ALL_KEYS = [
   "mediaPosts",
 ];
 
-const ADMIN_ONLY_KEYS = ["faculty", "courses", "ydsQuestions", "ydsSkills"];
+const ADMIN_ONLY_KEYS = ["faculty", "courses", "ydsQuestions", "ydsSkills", "monthlyChampions"];
+
+function isGuestOrDeletedName(name) {
+  const n = String(name || "").trim().toLowerCase();
+  return !n || n === "guest" || n === "guest student" || n === "deleted member" || n === "deleted user";
+}
+
+function applyMonthlyRollover(state, nowMs = Date.now()) {
+  const tr = getTurkeyDateInfo(nowMs);
+  const currentMonth = tr.monthKey;
+  const rawLb = Array.isArray(state?.leaderboard) ? state.leaderboard : [];
+  let champions = Array.isArray(state?.monthlyChampions) ? [...state.monthlyChampions] : [];
+  let changed = false;
+
+  // Group outdated rows (strictly earlier month than currentMonth) by their monthlyXpMonth
+  const outdatedByMonth = new Map();
+  let needsBackfill = false;
+
+  for (const u of rawLb) {
+    if (!u || typeof u !== "object") continue;
+    const uMonth = typeof u.monthlyXpMonth === "string" ? u.monthlyXpMonth.trim() : "";
+    if (!uMonth) {
+      needsBackfill = true;
+    } else if (uMonth < currentMonth) {
+      if (!outdatedByMonth.has(uMonth)) outdatedByMonth.set(uMonth, []);
+      outdatedByMonth.get(uMonth).push(u);
+    }
+  }
+
+  // Case 2: Process past months chronologically and crown deterministic #1 winner once per month
+  if (outdatedByMonth.size > 0) {
+    const existingMonths = new Set(
+      champions.filter((c) => c && typeof c.monthKey === "string").map((c) => c.monthKey)
+    );
+    const pastMonths = Array.from(outdatedByMonth.keys()).sort();
+    for (const mKey of pastMonths) {
+      if (existingMonths.has(mKey)) continue;
+      const candidates = outdatedByMonth
+        .get(mKey)
+        .filter((u) => (Number(u.monthlyXp) || 0) > 0 && !isGuestOrDeletedName(u.name));
+      if (candidates.length === 0) continue;
+
+      candidates.sort((a, b) => {
+        const mDiff = (Number(b.monthlyXp) || 0) - (Number(a.monthlyXp) || 0);
+        if (mDiff !== 0) return mDiff;
+        const nDiff = (Number(b.notesCount) || 0) - (Number(a.notesCount) || 0);
+        if (nDiff !== 0) return nDiff;
+        const yDiff = (Number(b.totalYdsCorrect) || 0) - (Number(a.totalYdsCorrect) || 0);
+        if (yDiff !== 0) return yDiff;
+        const xDiff = (Number(b.xp) || 0) - (Number(a.xp) || 0);
+        if (xDiff !== 0) return xDiff;
+        return (Number(a.id) || 0) - (Number(b.id) || 0);
+      });
+
+      const winner = candidates[0];
+      champions.unshift({
+        monthKey: mKey,
+        userId: winner.userId || null,
+        name: winner.name,
+        grade: winner.grade || "Year 1",
+        monthlyXp: Number(winner.monthlyXp) || 0,
+        totalXp: Number(winner.xp) || 0,
+        notesCount: Number(winner.notesCount) || 0,
+        totalYdsCorrect: Number(winner.totalYdsCorrect) || 0,
+        awardedAt: nowMs,
+      });
+      existingMonths.add(mKey);
+    }
+
+    // Deduplicate, sort newest-first, and cap at 120 months (10 years)
+    const dedup = new Map();
+    for (const c of champions) {
+      if (!c || typeof c.monthKey !== "string") continue;
+      if (!dedup.has(c.monthKey)) dedup.set(c.monthKey, c);
+    }
+    champions = Array.from(dedup.values())
+      .sort((a, b) => String(b.monthKey).localeCompare(String(a.monthKey)))
+      .slice(0, 120);
+    changed = true;
+  }
+
+  let nextLeaderboard = rawLb;
+  if (needsBackfill || outdatedByMonth.size > 0) {
+    nextLeaderboard = rawLb.map((u) => {
+      if (!u || typeof u !== "object") return u;
+      const uMonth = typeof u.monthlyXpMonth === "string" ? u.monthlyXpMonth.trim() : "";
+      if (!uMonth) {
+        // Legacy backfill: preserve existing XP as current month's starting monthlyXp
+        return {
+          ...u,
+          monthlyXp: Math.max(0, Number(u.xp) || 0),
+          monthlyXpMonth: currentMonth,
+        };
+      }
+      if (uMonth < currentMonth) {
+        // Automatic monthly reset: zero monthlyXp ONLY — never touch all-time XP, counts, or notebooks!
+        return {
+          ...u,
+          monthlyXp: 0,
+          monthlyXpMonth: currentMonth,
+        };
+      }
+      return u;
+    });
+    changed = true;
+  }
+
+  return { changed, leaderboard: nextLeaderboard, monthlyChampions: champions };
+}
+
+async function ensureMonthlyRollover(db, state, nowMs = Date.now()) {
+  const res = applyMonthlyRollover(state, nowMs);
+  if (res.changed) {
+    state.leaderboard = res.leaderboard;
+    state.monthlyChampions = res.monthlyChampions;
+    const upsertStmt = db.prepare(
+      "INSERT INTO portal_state (key, data_json, updated_at) VALUES (?, ?, ?) " +
+        "ON CONFLICT(key) DO UPDATE SET data_json=excluded.data_json, updated_at=excluded.updated_at"
+    );
+    await db.batch([
+      upsertStmt.bind("leaderboard", JSON.stringify(res.leaderboard), nowMs),
+      upsertStmt.bind("monthlyChampions", JSON.stringify(res.monthlyChampions), nowMs),
+    ]);
+  }
+}
 
 function safeParseArray(raw) {
   try {
@@ -375,12 +500,20 @@ function sanitizeLeaderboardForPublic(lb, includeNotebookForUserId = null) {
       u.streakMonth === tr.monthKey &&
       (u.lastCheckInDate === tr.dayKey || u.lastCheckInDate === tr.yesterdayDayKey);
     const activeDays = isAlive && Array.isArray(u.checkedInDays) ? u.checkedInDays : [];
+    const monthlyXp =
+      u.monthlyXpMonth === tr.monthKey
+        ? Math.max(0, Number(u.monthlyXp) || 0)
+        : u.monthlyXpMonth
+        ? 0
+        : Math.max(0, Number(u.xp) || 0);
     const copy = {
       id: u.id,
       userId: u.userId || null,
       name: u.name,
       grade: u.grade,
       xp: Number(u.xp) || 0,
+      monthlyXp,
+      monthlyXpMonth: u.monthlyXpMonth || tr.monthKey,
       notesCount: Number(u.notesCount) || 0,
       totalYdsCorrect: Number(u.totalYdsCorrect) || 0,
       communityContribCount: Number(u.communityContribCount) || 0,
@@ -423,11 +556,20 @@ function mergeStudentOwnLeaderboard(
     byKey.set(k, { ...u });
   }
 
-  // Apply legitimate helpful-vote XP awards (+15 per valid new vote)
+  // Apply legitimate helpful-vote XP awards (+15 per valid new vote) to BOTH total & monthly XP
   for (const [authorLower, count] of voteAwards.entries()) {
     for (const u of byKey.values()) {
       if (String(u.name || "").trim().toLowerCase() === authorLower) {
-        u.xp = (Number(u.xp) || 0) + count * 15;
+        const delta = count * 15;
+        u.xp = (Number(u.xp) || 0) + delta;
+        const baseMonthly =
+          u.monthlyXpMonth === tr.monthKey
+            ? Math.max(0, Number(u.monthlyXp) || 0)
+            : u.monthlyXpMonth
+            ? 0
+            : Math.max(0, Number(u.xp) || 0) - delta;
+        u.monthlyXp = Math.max(0, baseMonthly) + delta;
+        u.monthlyXpMonth = tr.monthKey;
         break;
       }
     }
@@ -530,6 +672,14 @@ function mergeStudentOwnLeaderboard(
 
     // 3. Authoritative Note Comment XP (+15 per genuinely new comment, capped at 5/req)
     const commentXpDelta = safeCommentDelta * 15;
+    const totalXpDelta = checkInXpDelta + ydsXpDelta + commentXpDelta;
+    const prevMonthlyXp = prev
+      ? prev.monthlyXpMonth === tr.monthKey
+        ? Math.max(0, Number(prev.monthlyXp) || 0)
+        : prev.monthlyXpMonth
+        ? 0
+        : Math.max(0, Number(prev.xp) || 0)
+      : 0;
 
     const updated = {
       id: prev?.id || myIncoming?.id || Date.now(),
@@ -537,7 +687,9 @@ function mergeStudentOwnLeaderboard(
       name: studentUser.name,
       // Keep academic year authoritative from /api/auth/update-grade & admin override
       grade: prev?.grade || studentUser.grade,
-      xp: (Number(prev?.xp) || 0) + checkInXpDelta + ydsXpDelta + commentXpDelta,
+      xp: (Number(prev?.xp) || 0) + totalXpDelta,
+      monthlyXp: prevMonthlyXp + totalXpDelta,
+      monthlyXpMonth: tr.monthKey,
       // notesCount is authoritative from server/admin approval
       notesCount: Number(prev?.notesCount) || 0,
       totalYdsCorrect: (Number(prev?.totalYdsCorrect) || 0) + newlySolvedCount,
@@ -593,6 +745,7 @@ export async function onRequestGet({ request, env }) {
   try {
     const auth = await getRequestAuth(request, env);
     const state = await loadCurrentState(env.DB);
+    await ensureMonthlyRollover(env.DB, state);
     const weekly = await loadActiveWeeklySets(env.DB);
 
     const activeVocab = weekly.vocab && weekly.vocab.length > 0 ? weekly.vocab : state.ydsQuestions;
@@ -607,6 +760,7 @@ export async function onRequestGet({ request, env }) {
           faculty: state.faculty,
           courses: state.courses,
           leaderboard: sanitizeLeaderboardForPublic(state.leaderboard, null),
+          monthlyChampions: state.monthlyChampions,
           ydsQuestions: activeVocab.slice(0, 1),
           ydsSkills: activeSkills.slice(0, 1),
           totalVocabCount: activeVocab.length,
@@ -632,6 +786,7 @@ export async function onRequestGet({ request, env }) {
           faculty: state.faculty,
           courses: state.courses,
           leaderboard: sanitizeLeaderboardForPublic(state.leaderboard, auth.user.id),
+          monthlyChampions: state.monthlyChampions,
           ydsQuestions: activeVocab,
           ydsSkills: activeSkills,
           totalVocabCount: activeVocab.length,
@@ -656,6 +811,7 @@ export async function onRequestGet({ request, env }) {
         faculty: state.faculty,
         courses: state.courses,
         leaderboard: state.leaderboard,
+        monthlyChampions: state.monthlyChampions,
         ydsQuestions: activeVocab,
         ydsSkills: activeSkills,
         totalVocabCount: activeVocab.length,
@@ -699,6 +855,8 @@ export async function onRequestPost({ request, env }) {
   try {
     const current = await loadCurrentState(env.DB);
     const now = Date.now();
+    await ensureMonthlyRollover(env.DB, current, now);
+    const trNow = getTurkeyDateInfo(now);
     const statements = [];
 
     const upsertStmt = env.DB.prepare(
@@ -710,7 +868,17 @@ export async function onRequestPost({ request, env }) {
 
     if (auth.role === "admin") {
       for (const key of ALL_KEYS) {
-        if (Array.isArray(body[key])) {
+        if (key === "leaderboard" && Array.isArray(body.leaderboard)) {
+          const normalizedLb = body.leaderboard.map((u) => {
+            if (!u || typeof u !== "object") return u;
+            return {
+              ...u,
+              monthlyXpMonth: u.monthlyXpMonth || trNow.monthKey,
+              monthlyXp: Math.max(0, Number(u.monthlyXp) || 0),
+            };
+          });
+          statements.push(upsertStmt.bind("leaderboard", JSON.stringify(normalizedLb), now));
+        } else if (Array.isArray(body[key])) {
           statements.push(upsertStmt.bind(key, JSON.stringify(body[key]), now));
         }
       }

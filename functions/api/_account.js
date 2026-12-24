@@ -23,7 +23,7 @@ export async function purgeUserAccount(db, user) {
 
   const { results } = await db
     .prepare(
-      "SELECT key, data_json FROM portal_state WHERE key IN ('leaderboard', 'notes', 'chatMessages', 'announcements', 'jobs', 'mediaPosts')"
+      "SELECT key, data_json FROM portal_state WHERE key IN ('leaderboard', 'monthlyChampions', 'notes', 'chatMessages', 'announcements', 'jobs', 'mediaPosts')"
     )
     .all();
 
@@ -51,6 +51,31 @@ export async function purgeUserAccount(db, user) {
         )
         .bind(JSON.stringify(nextLb), now)
         .run();
+    }
+  }
+
+  // 1b. Anonymize past Monthly Champion records (KVKK erasure)
+  if (stateMap.has("monthlyChampions")) {
+    let champsChanged = false;
+    const nextChamps = stateMap.get("monthlyChampions").map((c) => {
+      if (!c || typeof c !== "object") return c;
+      const matchesId = c.userId != null && Number(c.userId) === userId;
+      const matchesName = Boolean(targetNorm && norm(c.name) === targetNorm);
+      if (matchesId || matchesName) {
+        champsChanged = true;
+        return { ...c, name: DELETED_LABEL, userId: null };
+      }
+      return c;
+    });
+    if (champsChanged) {
+      await db
+        .prepare(
+          "INSERT INTO portal_state (key, data_json, updated_at) VALUES ('monthlyChampions', ?, ?) " +
+            "ON CONFLICT(key) DO UPDATE SET data_json=excluded.data_json, updated_at=excluded.updated_at"
+        )
+        .bind(JSON.stringify(nextChamps), now)
+        .run();
+      anonymizedCollections.push("monthlyChampions");
     }
   }
 

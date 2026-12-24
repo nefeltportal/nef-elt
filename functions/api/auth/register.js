@@ -71,6 +71,8 @@ export async function onRequestPost({ request, env }) {
         name,
         grade,
         xp: 0,
+        monthlyXp: 0,
+        monthlyXpMonth: monthKey,
         notesCount: 0,
         totalYdsCorrect: 0,
         communityContribCount: 0,

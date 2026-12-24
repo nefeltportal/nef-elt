@@ -13,6 +13,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   const mode = body?.mode === "clear" ? "clear" : "zero";
+  const clearChampions = Boolean(body?.clearChampions);
   const now = Date.now();
   const { monthKey } = getTurkeyDateInfo(now);
 
@@ -30,6 +31,8 @@ export async function onRequestPost({ request, env }) {
       nextLeaderboard = current.map((u) => ({
         ...u,
         xp: 0,
+        monthlyXp: 0,
+        monthlyXpMonth: monthKey,
         notesCount: 0,
         totalYdsCorrect: 0,
         communityContribCount: 0,
@@ -43,15 +46,32 @@ export async function onRequestPost({ request, env }) {
       }));
     }
 
-    await env.DB.prepare(
-      "INSERT INTO portal_state (key, data_json, updated_at) VALUES ('leaderboard', ?, ?) " +
-        "ON CONFLICT(key) DO UPDATE SET data_json=excluded.data_json, updated_at=excluded.updated_at"
-    )
-      .bind(JSON.stringify(nextLeaderboard), now)
-      .run();
+    const statements = [
+      env.DB.prepare(
+        "INSERT INTO portal_state (key, data_json, updated_at) VALUES ('leaderboard', ?, ?) " +
+          "ON CONFLICT(key) DO UPDATE SET data_json=excluded.data_json, updated_at=excluded.updated_at"
+      ).bind(JSON.stringify(nextLeaderboard), now),
+    ];
+
+    if (clearChampions) {
+      statements.push(
+        env.DB.prepare(
+          "INSERT INTO portal_state (key, data_json, updated_at) VALUES ('monthlyChampions', '[]', ?) " +
+            "ON CONFLICT(key) DO UPDATE SET data_json=excluded.data_json, updated_at=excluded.updated_at"
+        ).bind(now)
+      );
+    }
+
+    await env.DB.batch(statements);
 
     return jsonResponse(
-      { ok: true, mode, count: nextLeaderboard.length, leaderboard: nextLeaderboard },
+      {
+        ok: true,
+        mode,
+        count: nextLeaderboard.length,
+        leaderboard: nextLeaderboard,
+        ...(clearChampions ? { monthlyChampions: [] } : {}),
+      },
       200
     );
   } catch {
