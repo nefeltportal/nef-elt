@@ -24,7 +24,7 @@
   <meta name="twitter:description" content="Course archive, weekly YDS Vocab & Skills practice, live Q&A, leaderboard & career board." />
   <meta name="twitter:image" content="https://nef-elt.pages.dev/og-image.png" />
 
-  <link rel="stylesheet" href="styles.css?v=20261224" />
+  <link rel="stylesheet" href="styles.css?v=20261224-2" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -456,120 +456,164 @@
       </div>
     </div>
 
-    <!-- TAB 0: OFFICIAL ENTRANCE HOME PAGE -->
-    <section id="section-home" class="tab-section space-y-6">
-      <!-- Campus Entrance Banner -->
-      <div id="homeCampusBanner" class="relative rounded-3xl overflow-hidden shadow-md border border-slate-200/80 bg-slate-900">
+    <!-- TAB 0: EDITORIAL ENTRANCE HOME PAGE -->
+    <section id="section-home" class="tab-section space-y-8">
+      <!-- 1. Unified Campus Cover Hero -->
+      <div id="homeCampusBanner" class="hero-gradient relative rounded-3xl overflow-hidden shadow-xl border border-slate-200/80 text-white">
         <img
           src="campus-banner.jpg"
-          alt="Balıkesir University Necatibey Faculty of Education Campus Entrance"
+          alt="Balıkesir University Necatibey Faculty of Education Campus"
           loading="eager"
           decoding="async"
-          class="w-full h-44 sm:h-60 md:h-72 lg:h-80 object-cover block"
-          style="object-position: 50% 18%;"
+          class="absolute inset-0 w-full h-full object-cover"
+          style="object-position: 50% 22%;"
         />
-        <div class="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-slate-950/65 via-slate-950/20 to-transparent"></div>
-        <div class="pointer-events-none absolute bottom-2.5 left-3.5 right-3.5 flex items-center justify-between gap-2 text-white">
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/55 backdrop-blur-xs border border-white/15 text-[10px] sm:text-[11px] font-semibold tracking-wide">
-            🏛️ Balıkesir · Necatibey Campus
-          </span>
-          <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-slate-950/55 backdrop-blur-xs border border-white/15 text-[10px] sm:text-[11px] font-medium text-amber-200">
-            Department of English Language Teaching
-          </span>
-        </div>
-      </div>
+        <div
+          class="pointer-events-none absolute inset-0"
+          style="background: linear-gradient(105deg, rgba(10, 25, 49, 0.93) 0%, rgba(15, 35, 71, 0.80) 54%, rgba(10, 25, 49, 0.45) 100%);"
+        ></div>
 
-      <!-- Institutional Hero Banner -->
-      <div class="hero-gradient rounded-3xl p-6 sm:p-9 lg:p-11 text-white shadow-xl relative overflow-hidden">
-        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div class="lg:col-span-7 space-y-4">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[10px] sm:text-[11px] font-bold tracking-wider uppercase text-amber-300">
-              <span>Balıkesir University · Necatibey Faculty of Education</span>
-            </div>
-            <h2 class="font-editorial text-2xl sm:text-4xl lg:text-[2.55rem] font-semibold tracking-tight leading-[1.14]">
-              English Language Teaching<br />
-              <span class="text-amber-300">Academic Sharing &amp; Gamification Portal</span>
-            </h2>
-            <p class="text-sm sm:text-[15px] text-blue-100/90 max-w-xl leading-relaxed">
-              A student-led gamified community hub for Year 1–4 course notes, weekly YDS Vocab & Skills practice sets, live peer Q&A, video & podcast discussions, announcements, career listings, and XP-based academic rankings.
-            </p>
-            <div class="flex flex-wrap items-center gap-2.5 pt-1">
-              <button type="button" onclick="switchTab('archive')" class="px-5 py-2.5 rounded-xl gold-badge text-white text-xs sm:text-sm font-extrabold shadow-lg hover:opacity-95 transition">
-                📚 Explore Course Archive
-              </button>
-              <button type="button" onclick="switchTab('yds')" class="px-4 py-2.5 rounded-xl bg-white/12 hover:bg-white/20 border border-white/25 text-white text-xs sm:text-sm font-bold backdrop-blur-xs transition">
-                🎯 Weekly Vocab & Skills
-              </button>
-              <button type="button" id="homeHeroAuthBtn" onclick="openProfileModal('register')" class="px-4 py-2.5 rounded-xl bg-white text-blue-950 hover:bg-blue-50 text-xs sm:text-sm font-extrabold shadow-sm transition">
-                👤 Create Free Account
-              </button>
-            </div>
+        <div class="relative z-10 px-6 py-10 sm:px-10 sm:py-14 lg:px-12 lg:py-16 max-w-2xl space-y-4">
+          <div class="text-[11px] font-bold tracking-widest uppercase text-amber-300">
+            Balıkesir University · Necatibey Faculty of Education
           </div>
+          <h2 class="font-editorial text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold tracking-tight leading-[1.12]">
+            English Language Teaching<br />
+            <span class="text-amber-300">Academic Sharing &amp; Gamification Portal</span>
+          </h2>
+          <p class="text-sm sm:text-base text-blue-100/90 leading-relaxed max-w-xl">
+            A student-led community hub for Year 1–4 course notes, weekly YDS practice, live discussions, and XP-based academic rankings.
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <button type="button" id="homeHeroAuthBtn" onclick="openProfileModal('register')" class="px-5 py-2.5 rounded-xl bg-white text-blue-950 hover:bg-blue-50 text-xs sm:text-sm font-extrabold shadow-md transition">
+              Create Free Account
+            </button>
+            <button type="button" onclick="openNavDrawer()" class="px-5 py-2.5 rounded-xl bg-white/12 hover:bg-white/20 border border-white/25 text-white text-xs sm:text-sm font-bold backdrop-blur-xs transition">
+              ☰ Open Menu
+            </button>
+          </div>
+        </div>
 
-          <!-- 2x2 Frosted Live Metrics -->
-          <div class="lg:col-span-5 grid grid-cols-2 gap-3">
-            <div class="rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs p-4">
-              <div class="text-[11px] font-semibold text-blue-100/80">Curriculum Courses</div>
-              <div id="homeStatCourses" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">44</div>
-              <div class="text-[10px] text-amber-300 font-bold mt-1">Year 1 – Year 4</div>
+        <div class="relative z-10 border-t border-white/15 bg-slate-950/40 backdrop-blur-xs px-6 sm:px-10 lg:px-12 py-3.5">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-y-2.5 gap-x-6 text-xs">
+            <div class="flex items-baseline">
+              <span id="homeStatCourses" class="font-extrabold text-white text-sm">44</span>
+              <span class="text-blue-100/80 ml-1">Courses</span>
             </div>
-            <div class="rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs p-4">
-              <div class="text-[11px] font-semibold text-blue-100/80">Weekly Practice</div>
-              <div id="homeStatWeekly" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">100</div>
-              <div class="text-[10px] text-amber-300 font-bold mt-1">50 Vocab + 50 Skills</div>
+            <div class="flex items-baseline">
+              <span id="homeStatWeekly" class="font-extrabold text-white text-sm">100</span>
+              <span class="text-blue-100/80 ml-1">Weekly YDS</span>
             </div>
-            <div class="rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs p-4">
-              <div class="text-[11px] font-semibold text-blue-100/80">Ranked Scholars</div>
-              <div id="homeStatScholars" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">—</div>
-              <div class="text-[10px] text-amber-300 font-bold mt-1">7 Prestige Ranks</div>
+            <div class="flex items-baseline">
+              <span id="homeStatScholars" class="font-extrabold text-white text-sm">—</span>
+              <span class="text-blue-100/80 ml-1">Scholars</span>
             </div>
-            <div class="rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs p-4">
-              <div class="text-[11px] font-semibold text-blue-100/80">Next Question Swap</div>
-              <div id="homeStatRotation" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">—</div>
-              <div class="text-[10px] text-amber-300 font-bold mt-1">Every Monday</div>
+            <div class="flex items-baseline">
+              <span class="text-blue-100/80">Next Swap:</span>
+              <span id="homeStatRotation" class="font-extrabold text-amber-300 text-sm ml-1">—</span>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Student Progress & Badges Card -->
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
-        <div class="flex items-center gap-3.5 min-w-[260px] flex-1 max-w-lg">
-          <div id="userAvatar" class="w-12 h-12 rounded-2xl navy-gradient text-white font-extrabold flex items-center justify-center text-lg shadow-sm shrink-0">
+      <!-- 2. Slim Personal Progress Strip (Signed-in members only) -->
+      <div id="homeMemberProgressBar" class="hidden bg-white border border-slate-200 rounded-2xl px-5 py-3.5 shadow-xs flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5 min-w-[240px] flex-1 max-w-xl">
+          <div id="userAvatar" class="w-10 h-10 rounded-xl navy-gradient text-white font-extrabold flex items-center justify-center text-base shadow-sm shrink-0">
             G
           </div>
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
               <span id="userNameDisplay" class="font-extrabold text-slate-900 text-sm">Guest Student</span>
               <span id="userGradeDisplay" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-900 border border-blue-100">Guest</span>
+              <span id="userRankDisplay" class="text-xs font-bold text-blue-900 truncate">Freshman Observer</span>
             </div>
-            <div class="flex items-center justify-between text-xs mt-1 gap-2">
-              <span id="userRankDisplay" class="font-bold text-blue-900 truncate">Freshman Observer</span>
+            <div class="flex items-center gap-2.5 mt-1.5">
+              <div class="flex-1 bg-slate-100 h-1.5 rounded-full overflow-hidden border border-slate-200/70">
+                <div id="xpProgressBar" class="bg-amber-500 h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
+              </div>
               <span id="xpToNextDisplay" class="text-[11px] text-slate-400 shrink-0">500 XP to Active Contributor</span>
             </div>
-            <div class="w-full bg-slate-100 h-2 rounded-full mt-1.5 overflow-hidden border border-slate-200/70">
-              <div id="xpProgressBar" class="bg-amber-500 h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
+          </div>
+          <div class="text-right shrink-0 pl-1">
+            <span class="font-extrabold text-amber-600 text-sm sm:text-base"><span id="userXpDisplay">0</span> XP</span>
+          </div>
+        </div>
+        <div id="userActiveBadgesRow" class="flex items-center gap-1.5 flex-wrap"></div>
+      </div>
+
+      <!-- 3. Broad Editorial Feature Bands -->
+      <div class="space-y-6">
+        <!-- Band 1: Academics & Gamification -->
+        <div class="bg-white border border-slate-200/80 rounded-3xl overflow-hidden shadow-xs grid grid-cols-1 md:grid-cols-12">
+          <div class="md:col-span-5 navy-gradient p-7 sm:p-9 text-white flex flex-col justify-between gap-6">
+            <div class="space-y-3">
+              <div class="text-[11px] font-bold tracking-widest uppercase text-amber-300">
+                Academics &amp; Gamification
+              </div>
+              <h3 class="font-editorial text-2xl sm:text-[1.75rem] font-semibold leading-snug">
+                Study Together, Track Your Progress
+              </h3>
+            </div>
+            <div class="text-xs text-blue-100/80">
+              Year 1–4 Notes · Weekly Rotating YDS · 7 Prestige Ranks
             </div>
           </div>
-          <div class="text-right shrink-0 pl-2">
-            <span class="font-extrabold text-amber-600 text-base"><span id="userXpDisplay">0</span> XP</span>
+          <div class="md:col-span-7 p-7 sm:p-9 flex flex-col justify-center gap-5">
+            <p class="text-sm sm:text-[15px] text-slate-600 leading-relaxed max-w-xl">
+              Browse organized semester course notes, practice 50 weekly YDS Vocabulary and 50 Skills questions with a permanent Word Notebook, and climb fair XP-based academic rankings across the department.
+            </p>
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-2.5 pt-1">
+              <button type="button" onclick="switchTab('archive')" class="text-sm font-bold text-blue-900 hover:underline">
+                Explore Course Archive →
+              </button>
+              <button type="button" onclick="switchTab('yds')" class="text-sm font-bold text-emerald-800 hover:underline">
+                Weekly YDS Arena →
+              </button>
+              <button type="button" onclick="switchTab('leaderboard')" class="text-sm font-bold text-amber-700 hover:underline">
+                Leaderboard →
+              </button>
+            </div>
           </div>
         </div>
 
-        <div class="flex flex-col gap-1.5 flex-1 min-w-[240px]">
-          <div id="userActiveBadgesRow" class="flex items-center gap-1.5 flex-wrap"></div>
-          <div id="guestHintBox" class="text-xs text-slate-500 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
-            Sign in via <strong>Student Sign In</strong> (top right) to appear on the Leaderboard, save progress, and unlock notes, chat, and submissions.
+        <!-- Band 2: Community, Media & Campus Life -->
+        <div class="bg-white border border-slate-200/80 rounded-3xl overflow-hidden shadow-xs grid grid-cols-1 md:grid-cols-12">
+          <div class="md:col-span-7 order-2 md:order-1 p-7 sm:p-9 flex flex-col justify-center gap-5">
+            <p class="text-sm sm:text-[15px] text-slate-600 leading-relaxed max-w-xl">
+              Join discussions inside the inline Video &amp; Podcast Lounge, ask peers questions in our 14-day live Q&amp;A space, follow department announcements, and explore Balıkesir tutoring and job listings—all reachable anytime from the left <strong>☰</strong> menu.
+            </p>
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-2.5 pt-1">
+              <button type="button" onclick="switchTab('media')" class="text-sm font-bold text-blue-900 hover:underline">
+                Video &amp; Podcast Lounge →
+              </button>
+              <button type="button" onclick="openNavDrawer()" class="text-sm font-bold text-slate-700 hover:underline">
+                Open Full Menu (☰) →
+              </button>
+            </div>
+          </div>
+          <div class="md:col-span-5 order-1 md:order-2 bg-amber-50/70 border-b md:border-b-0 md:border-l border-slate-200/80 p-7 sm:p-9 flex flex-col justify-between gap-6">
+            <div class="space-y-3">
+              <div class="text-[11px] font-bold tracking-widest uppercase text-amber-800">
+                NEF ELT Community
+              </div>
+              <h3 class="font-editorial text-2xl sm:text-[1.75rem] font-semibold text-slate-900 leading-snug">
+                Podcasts, Peer Q&amp;A &amp; Opportunities
+              </h3>
+            </div>
+            <div class="text-xs text-slate-600">
+              Members-only privacy for notes, chat, notices &amp; jobs
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Department Event Highlights Photo Strip -->
+      <!-- 4. Department Event Highlights Photo Strip -->
       <div id="homeEventGallerySection" class="hidden space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">📸 Department Moments & Events</h3>
-            <p class="text-xs text-slate-500">Highlights from NEF ELT seminars, workshops, and community gatherings.</p>
+            <h3 class="font-editorial text-xl sm:text-2xl font-semibold text-slate-900">Department Moments</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Highlights from NEF ELT seminars, workshops, and community gatherings.</p>
           </div>
           <button type="button" id="homeManagePhotosBtn" onclick="openEventPhotosModal()" class="hidden px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold transition">
             + Upload / Manage Photos
@@ -578,147 +622,22 @@
         <div id="homeEventGalleryStrip" class="flex gap-3.5 overflow-x-auto pb-2 no-scrollbar"></div>
       </div>
 
-      <!-- Portal Modules Grid (6 Clean Entry Cards) -->
-      <div class="space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Portal Sections</h3>
-            <p class="text-xs text-slate-500">Select a section below, or open the left <strong>☰ menu</strong> anytime to switch quickly.</p>
-          </div>
-          <button type="button" onclick="openNavDrawer()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-xs transition">
-            ☰ Open Full Menu
+      <!-- 5. Quiet Single-Line Help & Contact Bar -->
+      <div class="bg-white border border-slate-200/80 rounded-2xl px-5 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+        <div class="flex flex-wrap items-center gap-2 text-slate-500">
+          <span>New here?</span>
+          <button type="button" onclick="openTutorialModal()" class="font-bold text-blue-900 hover:underline">
+            Read the Portal Guide →
           </button>
         </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <button type="button" onclick="switchTab('archive')" class="portal-card text-left bg-white border border-slate-200 hover:border-blue-300 rounded-2xl p-5 shadow-xs flex flex-col gap-3">
-            <div class="flex items-center justify-between gap-2">
-              <div class="w-11 h-11 rounded-xl bg-blue-50 border border-blue-100 text-xl flex items-center justify-center">📚</div>
-              <span id="homeCardArchiveMeta" class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-900 text-[10px] font-bold">Year 1–4 Courses</span>
-            </div>
-            <div>
-              <div class="font-extrabold text-slate-900 text-sm">Academic Archive</div>
-              <p class="text-xs text-slate-500 mt-1 leading-relaxed">Browse semester courses, download approved study notes, upvote resources, and earn +60 XP.</p>
-            </div>
-            <div class="text-xs font-bold text-blue-900 mt-auto">Open Archive →</div>
+        <div class="flex flex-wrap items-center gap-2 text-slate-500">
+          <span>Support:</span>
+          <button type="button" onclick="openContactModal()" class="font-bold text-blue-900 hover:underline">
+            nefelt.portal@gmail.com
           </button>
-
-          <button type="button" onclick="switchTab('yds')" class="portal-card text-left bg-white border border-slate-200 hover:border-emerald-300 rounded-2xl p-5 shadow-xs flex flex-col gap-3">
-            <div class="flex items-center justify-between gap-2">
-              <div class="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-100 text-xl flex items-center justify-center">🎯</div>
-              <span id="homeCardYdsMeta" class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[10px] font-bold">50 Vocab + 50 Skills</span>
-            </div>
-            <div>
-              <div class="font-extrabold text-slate-900 text-sm">Vocab & Skills Arena</div>
-              <p class="text-xs text-slate-500 mt-1 leading-relaxed">Weekly rotating YDS practice, flashcards, permanent Word Notebook, and monthly bonus calendar.</p>
-            </div>
-            <div class="text-xs font-bold text-emerald-800 mt-auto">Start Practicing →</div>
+          <button type="button" onclick="copySupportEmail()" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 font-semibold transition">
+            Copy
           </button>
-
-          <button type="button" onclick="switchTab('leaderboard')" class="portal-card text-left bg-white border border-slate-200 hover:border-amber-300 rounded-2xl p-5 shadow-xs flex flex-col gap-3">
-            <div class="flex items-center justify-between gap-2">
-              <div class="w-11 h-11 rounded-xl bg-amber-50 border border-amber-100 text-xl flex items-center justify-center">🏆</div>
-              <span id="homeCardLbMeta" class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[10px] font-bold">Open to Everyone</span>
-            </div>
-            <div>
-              <div class="font-extrabold text-slate-900 text-sm">Leaderboard & Badges</div>
-              <p class="text-xs text-slate-500 mt-1 leading-relaxed">Track top contributors across 7 long-term academic ranks and 4 separate mastery badge tracks.</p>
-            </div>
-            <div class="text-xs font-bold text-amber-700 mt-auto">View Rankings →</div>
-          </button>
-
-          <button type="button" onclick="switchTab('chat')" class="portal-card text-left bg-white border border-slate-200 hover:border-indigo-300 rounded-2xl p-5 shadow-xs flex flex-col gap-3">
-            <div class="flex items-center justify-between gap-2">
-              <div class="w-11 h-11 rounded-xl bg-indigo-50 border border-indigo-100 text-xl flex items-center justify-center">💬</div>
-              <span id="homeCardChatMeta" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">🔒 Members Only</span>
-            </div>
-            <div>
-              <div class="font-extrabold text-slate-900 text-sm">Chat & Q&A Space</div>
-              <p class="text-xs text-slate-500 mt-1 leading-relaxed">Ask exam prep questions, request course notes, and help classmates in a clean 14-day feed.</p>
-            </div>
-            <div class="text-xs font-bold text-indigo-800 mt-auto">Open Chat →</div>
-          </button>
-
-          <button type="button" onclick="switchTab('announcements')" class="portal-card text-left bg-white border border-slate-200 hover:border-rose-300 rounded-2xl p-5 shadow-xs flex flex-col gap-3">
-            <div class="flex items-center justify-between gap-2">
-              <div class="w-11 h-11 rounded-xl bg-rose-50 border border-rose-100 text-xl flex items-center justify-center">📢</div>
-              <span id="homeCardAnnMeta" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">🔒 Members Only</span>
-            </div>
-            <div>
-              <div class="font-extrabold text-slate-900 text-sm">Announcements & Events</div>
-              <p class="text-xs text-slate-500 mt-1 leading-relaxed">Stay up to date on department notices, academic calendar highlights, and club events.</p>
-            </div>
-            <div class="text-xs font-bold text-rose-800 mt-auto">View Notices →</div>
-          </button>
-
-          <button type="button" onclick="switchTab('jobs')" class="portal-card text-left bg-white border border-slate-200 hover:border-purple-300 rounded-2xl p-5 shadow-xs flex flex-col gap-3">
-            <div class="flex items-center justify-between gap-2">
-              <div class="w-11 h-11 rounded-xl bg-purple-50 border border-purple-100 text-xl flex items-center justify-center">💼</div>
-              <span id="homeCardJobsMeta" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">🔒 Members Only</span>
-            </div>
-            <div>
-              <div class="font-extrabold text-slate-900 text-sm">Tutoring & Jobs Board</div>
-              <p class="text-xs text-slate-500 mt-1 leading-relaxed">Discover private tutoring requests, internships, and language school opportunities in Balıkesir.</p>
-            </div>
-            <div class="text-xs font-bold text-purple-800 mt-auto">Browse Listings →</div>
-          </button>
-        </div>
-
-        <!-- Full-Width Feature Card: Video & Podcast Lounge -->
-        <button type="button" onclick="switchTab('media')" class="portal-card w-full text-left bg-white border border-slate-200 hover:border-amber-300 rounded-2xl p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="flex items-start gap-3.5 min-w-0">
-            <div class="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200 text-2xl flex items-center justify-center shrink-0">🎙️</div>
-            <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="font-extrabold text-slate-900 text-sm">Video &amp; Podcast Discussion Lounge</span>
-                <span id="homeCardMediaMeta" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">🔒 Members Only</span>
-              </div>
-              <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                Watch instructor videos and listen to ELT podcasts right inside the portal without leaving the page—share thoughts and reactions directly underneath.
-              </p>
-            </div>
-          </div>
-          <div class="text-xs font-extrabold text-blue-900 whitespace-nowrap shrink-0">Open Lounge →</div>
-        </button>
-      </div>
-
-      <!-- Guide & Contact Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-xs">
-          <div class="flex items-start gap-3">
-            <div class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 text-lg flex items-center justify-center shrink-0">📖</div>
-            <div>
-              <div class="text-sm font-extrabold text-slate-900">New to NEF ELT Portal?</div>
-              <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
-                Learn how XP, monthly 5th-day check-in bonuses, weekly question rotation, separate mastery badge tracks, and Visitor vs. Member privacy rules work.
-              </p>
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="openTutorialModal()" class="px-4 py-2 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-950 text-xs font-bold transition">
-              Read Full Guide →
-            </button>
-          </div>
-        </div>
-
-        <div class="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-xs">
-          <div class="flex items-start gap-3">
-            <div class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 text-lg flex items-center justify-center shrink-0">✉️</div>
-            <div class="min-w-0">
-              <div class="text-sm font-extrabold text-slate-900">Contact & Support</div>
-              <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
-                Need password help, have a suggestion, or spotted an issue? Reach the NEF ELT Admin directly at <a href="mailto:nefelt.portal@gmail.com" class="font-bold text-blue-900 hover:underline break-all">nefelt.portal@gmail.com</a>.
-              </p>
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="openContactModal()" class="px-4 py-2 rounded-xl navy-gradient text-white text-xs font-bold shadow-xs hover:opacity-95 transition">
-              Open Contact Options →
-            </button>
-            <button type="button" onclick="copySupportEmail()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold transition">
-              Copy Email
-            </button>
-          </div>
         </div>
       </div>
     </section>
@@ -3187,35 +3106,54 @@
     }
 
     function updateProfileUI() {
-      document.getElementById('userNameDisplay').textContent = formatDisplayAuthor(userProfile.name);
-      document.getElementById('userGradeDisplay').textContent = formatGradeLabel(userProfile.grade);
-      document.getElementById('userAvatar').textContent = formatDisplayAuthor(userProfile.name).charAt(0).toUpperCase();
-      document.getElementById('userXpDisplay').textContent = userProfile.xp;
+      const memberStrip = document.getElementById('homeMemberProgressBar');
+      if (memberStrip) {
+        memberStrip.classList.toggle('hidden', !(userProfile.isRegistered && studentToken));
+      }
+
+      const nameEl = document.getElementById('userNameDisplay');
+      const gradeEl = document.getElementById('userGradeDisplay');
+      const avatarEl = document.getElementById('userAvatar');
+      const xpEl = document.getElementById('userXpDisplay');
+      const rankEl = document.getElementById('userRankDisplay');
+      const xpToNextEl = document.getElementById('xpToNextDisplay');
+      const xpBarEl = document.getElementById('xpProgressBar');
+      const badgesRow = document.getElementById('userActiveBadgesRow');
+      const profileActionEl = document.getElementById('profileActionText');
+      const guestHintEl = document.getElementById('guestHintBox');
+
+      if (nameEl) nameEl.textContent = formatDisplayAuthor(userProfile.name);
+      if (gradeEl) gradeEl.textContent = formatGradeLabel(userProfile.grade);
+      if (avatarEl) avatarEl.textContent = formatDisplayAuthor(userProfile.name).charAt(0).toUpperCase();
+      if (xpEl) xpEl.textContent = userProfile.xp;
 
       const rank = getLoyaltyRankInfo(userProfile.xp);
-      document.getElementById('userRankDisplay').textContent = rank.title;
+      if (rankEl) rankEl.textContent = rank.title;
       const remaining = Math.max(0, rank.nextXp - userProfile.xp);
-      document.getElementById('xpToNextDisplay').textContent = userProfile.xp >= 20000
-        ? 'Max Loyalty Rank!'
-        : `${remaining} XP to ${rank.nextTitle}`;
+      if (xpToNextEl) {
+        xpToNextEl.textContent = userProfile.xp >= 20000
+          ? 'Max Loyalty Rank!'
+          : `${remaining} XP to ${rank.nextTitle}`;
+      }
 
       const pct = rank.nextXp > rank.prevXp
         ? Math.min(100, Math.round(((userProfile.xp - rank.prevXp) / (rank.nextXp - rank.prevXp)) * 100))
         : 100;
-      document.getElementById('xpProgressBar').style.width = `${pct}%`;
+      if (xpBarEl) xpBarEl.style.width = `${pct}%`;
 
-      const badgesRow = document.getElementById('userActiveBadgesRow');
-      const userBadges = getActionBadgesForUser(userProfile);
-      badgesRow.innerHTML = userBadges.length > 0
-        ? userBadges.map(b => `<span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${b.cls}">${b.label}</span>`).join('')
-        : '<span class="text-[11px] text-slate-400">Mastery Badges: Earn them by completing portal activities</span>';
+      if (badgesRow) {
+        const userBadges = getActionBadgesForUser(userProfile);
+        badgesRow.innerHTML = userBadges.length > 0
+          ? userBadges.map(b => `<span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${b.cls}">${b.label}</span>`).join('')
+          : '<span class="text-[11px] text-slate-400">Mastery Badges: Earn them by completing portal activities</span>';
+      }
 
       if (userProfile.isRegistered && studentToken) {
-        document.getElementById('profileActionText').textContent = formatDisplayAuthor(userProfile.name);
-        document.getElementById('guestHintBox').innerHTML = `✅ Signed in as <strong>${escapeHtml(formatDisplayAuthor(userProfile.name))}</strong>. Your XP, saved words, and badges sync to the cloud.`;
+        if (profileActionEl) profileActionEl.textContent = formatDisplayAuthor(userProfile.name);
+        if (guestHintEl) guestHintEl.innerHTML = `✅ Signed in as <strong>${escapeHtml(formatDisplayAuthor(userProfile.name))}</strong>. Your XP, saved words, and badges sync to the cloud.`;
       } else {
-        document.getElementById('profileActionText').textContent = 'Student Sign In';
-        document.getElementById('guestHintBox').innerHTML = `Sign in via <strong>Student Sign In</strong> (top right) to appear on the Leaderboard, save progress, and unlock notes, chat, and submissions.`;
+        if (profileActionEl) profileActionEl.textContent = 'Student Sign In';
+        if (guestHintEl) guestHintEl.innerHTML = `Sign in via <strong>Student Sign In</strong> (top right) to appear on the Leaderboard, save progress, and unlock notes, chat, and submissions.`;
       }
       if (typeof updateHomeDashboard === 'function') updateHomeDashboard();
     }
@@ -3292,10 +3230,10 @@
       const member = isMemberOrAdmin();
       if (heroAuthBtn) {
         if (member) {
-          heroAuthBtn.textContent = '🏆 Leaderboard & Ranks';
-          heroAuthBtn.setAttribute('onclick', "switchTab('leaderboard')");
+          heroAuthBtn.textContent = 'Explore Course Archive';
+          heroAuthBtn.setAttribute('onclick', "switchTab('archive')");
         } else {
-          heroAuthBtn.textContent = '👤 Create Free Account';
+          heroAuthBtn.textContent = 'Create Free Account';
           heroAuthBtn.setAttribute('onclick', "openProfileModal('register')");
         }
       }
