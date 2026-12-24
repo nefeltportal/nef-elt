@@ -1,6 +1,7 @@
-const CACHE_NAME = 'nef-elt-shell-v1';
+const CACHE_NAME = 'nef-elt-shell-v2';
 const SHELL_ASSETS = [
   '/',
+  '/styles.css',
   '/manifest.json',
   '/logo.png',
   '/favicon.png',

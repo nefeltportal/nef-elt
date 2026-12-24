@@ -24,7 +24,7 @@
   <meta name="twitter:description" content="Course archive, weekly YDS Vocab & Skills practice, live Q&A, leaderboard & career board." />
   <meta name="twitter:image" content="https://nef-elt.pages.dev/og-image.png" />
 
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css?v=20261224" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -3039,22 +3039,37 @@
       const badge = document.getElementById('dbStatusBadge');
       try {
         const headers = getAuthHeaders({ 'Content-Type': 'application/json' });
+        const payload = isAdmin
+          ? {
+              faculty: facultyData,
+              courses: coursesData,
+              flaggedQuestions: flaggedQuestionsData,
+              ydsQuestions: ydsQuestionsData,
+              ydsSkills: ydsSkillsData,
+              leaderboard: leaderboardData,
+              notes: notesData,
+              chatMessages: chatMessagesData,
+              announcements: announcementsData,
+              jobs: jobsData,
+              mediaPosts: mediaPostsData
+            }
+          : {
+              flaggedQuestions: flaggedQuestionsData,
+              leaderboard: (Array.isArray(leaderboardData) ? leaderboardData : []).filter(u =>
+                u &&
+                ((userProfile.userId && u.userId && Number(u.userId) === Number(userProfile.userId)) ||
+                  String(u.name || '').toLowerCase() === String(userProfile.name || '').toLowerCase())
+              ),
+              notes: notesData,
+              chatMessages: chatMessagesData,
+              announcements: announcementsData,
+              jobs: jobsData,
+              mediaPosts: mediaPostsData
+            };
         const res = await fetch(cloudApiUrl, {
           method: 'POST',
           headers,
-          body: JSON.stringify({
-            faculty: facultyData,
-            courses: coursesData,
-            flaggedQuestions: flaggedQuestionsData,
-            ydsQuestions: ydsQuestionsData,
-            ydsSkills: ydsSkillsData,
-            leaderboard: leaderboardData,
-            notes: notesData,
-            chatMessages: chatMessagesData,
-            announcements: announcementsData,
-            jobs: jobsData,
-            mediaPosts: mediaPostsData
-          })
+          body: JSON.stringify(payload)
         });
         if (!res.ok) {
           console.warn('Cloud sync failed with status:', res.status);
@@ -3348,6 +3363,12 @@
       if (innerBar) innerBar.classList.toggle('hidden', target === 'home');
       if (innerTitle) innerTitle.textContent = SECTION_TITLES[target] || 'NEF ELT Portal';
 
+      if (target === 'home') {
+        renderHomeEventGallery();
+      }
+      if (target === 'archive') {
+        renderFaculty();
+      }
       if (target === 'chat') {
         pruneExpiredChatMessages();
         lastChatSeenAt = Math.max(Date.now(), getLatestChatTimestamp());
@@ -3373,7 +3394,10 @@
       updateAllUnreadBadges();
       updateHomeDashboard();
       if (target === 'leaderboard') renderLeaderboard();
-      if (target === 'yds') updateStudyProgressUI();
+      if (target === 'yds') {
+        renderStreakGrid();
+        updateStudyProgressUI();
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -5900,6 +5924,7 @@
         }
         const data = await res.json();
         if (data && data.ok && data.user) {
+          const wasRegistered = Boolean(userProfile.isRegistered);
           userProfile.userId = data.user.id;
           userProfile.name = data.user.name;
           userProfile.email = data.user.email;
@@ -5908,7 +5933,11 @@
           userProfile.remainingGradeChanges = typeof data.user.remainingGradeChanges === 'number' ? data.user.remainingGradeChanges : Math.max(0, 5 - userProfile.gradeChangesUsed);
           userProfile.isRegistered = true;
           saveLocalOnly();
-          syncFromCloud({ silent: true });
+          if (!wasRegistered || !studentCloudSynced) {
+            syncFromCloud({ silent: true });
+          } else {
+            updateProfileUI();
+          }
         }
       } catch {
         // Ignore transient network errors
@@ -8267,21 +8296,25 @@
     }
 
     function renderAll() {
+      const isVisible = (id) => {
+        const el = document.getElementById(id);
+        return Boolean(el && !el.classList.contains('hidden'));
+      };
       updateProfileUI();
       updateActionButtonsForRole();
-      renderFaculty();
-      renderChatMessages();
-      renderStreakGrid();
-      renderLeaderboard();
-      renderAnnouncements();
-      renderJobs();
-      renderMediaPosts();
+      if (isVisible('section-archive')) renderFaculty();
+      if (isVisible('section-chat')) renderChatMessages();
+      if (isVisible('section-yds')) renderStreakGrid();
+      if (isVisible('section-leaderboard')) renderLeaderboard();
+      if (isVisible('section-announcements')) renderAnnouncements();
+      if (isVisible('section-jobs')) renderJobs();
+      if (isVisible('section-media')) renderMediaPosts();
       updateAllUnreadBadges();
       updateStudyProgressUI();
       updateHomeDashboard();
       updateSavedNotesBadge();
       updateMistakesAndSkillUI();
-      renderHomeEventGallery();
+      if (isVisible('section-home')) renderHomeEventGallery();
     }
 
     renderAll();
