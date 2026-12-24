@@ -2481,6 +2481,7 @@
     let cloudApiUrl = DEFAULT_CLOUD_API_URL;
     let adminToken = sessionStorage.getItem('nef_elt_admin_token') || '';
     let studentToken = localStorage.getItem('nef_elt_student_token') || '';
+    let studentCloudSynced = false;
     let weeklyMeta = { weekNumber: 0, daysUntilNextMonday: 7, monthKey: '', dayKey: '', todayDay: new Date().getDate(), daysInMonth: 30, vocabPackTitle: '', skillsPackTitle: '', vocabPackCount: 0, skillsPackCount: 0 };
     let totalVocabCount = 50;
     let totalSkillsCount = 50;
@@ -2492,6 +2493,15 @@
     function isMemberOrAdmin() { return isAdmin || (Boolean(userProfile && userProfile.isRegistered) && Boolean(studentToken)); }
     function getAuthHeaders(extra = {}) { const h = { ...extra }; if (isAdmin && adminToken) h['Authorization'] = 'Bearer ' + adminToken; if (studentToken) h['X-Student-Token'] = studentToken; return h; }
     function getTurkeyTodayInfo() { const tr = new Date(Date.now() + 3 * 3600000); const y = tr.getUTCFullYear(); const m = tr.getUTCMonth() + 1; const d = tr.getUTCDate(); const monthKey = y + '-' + String(m).padStart(2, '0'); const dayKey = monthKey + '-' + String(d).padStart(2, '0'); const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate(); return { year: y, month: m, day: d, monthKey, dayKey, daysInMonth }; }
+    function getTurkeyWeekNumber() {
+      const daysSinceEpoch = Math.floor((Date.now() + 3 * 3600000) / 86400000);
+      return Math.floor((daysSinceEpoch + 3) / 7);
+    }
+    function getYdsQuestionAwardKey(track, item) {
+      if (!item || item.id == null) return '';
+      const wk = (weeklyMeta && Number(weeklyMeta.weekNumber)) || getTurkeyWeekNumber();
+      return `${wk}:${track === 'skills' ? 'skills' : 'vocab'}:${item.id}`;
+    }
     function renderVisitorLockCard(title, message) { return `<div class="p-8 rounded-2xl bg-slate-50 border border-dashed border-slate-300 text-center space-y-2.5"><div class="text-2xl">🔒</div><div class="text-sm font-extrabold text-slate-900">${escapeHtml(title)}</div><p class="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">${escapeHtml(message)}</p><button onclick="openProfileModal('register')" class="px-4 py-2 rounded-xl navy-gradient text-white text-xs font-bold shadow-xs hover:opacity-95 transition">Sign In / Create Free Account</button></div>`; }
     let lastChatSeenAt = Number(localStorage.getItem('nef_elt_v3_chat_seen_at')) || 0;
     let lastAnnouncementsSeenAt = Number(localStorage.getItem('nef_elt_v3_announcements_seen_at')) || 0;
@@ -2527,6 +2537,7 @@
         dailyUploadCount: 0,
         isRegistered: false,
         notebook: [],
+        solvedQuestionKeys: [],
         dailyStudyStats: createEmptyDailyStats(todayKey)
       };
     }
@@ -2981,6 +2992,7 @@
               userProfile.checkedInDays = Array.isArray(remoteMe.checkedInDays) ? remoteMe.checkedInDays : [];
               userProfile.streak = userProfile.checkedInDays.length;
               userProfile.lastCheckInDate = remoteMe.lastCheckInDate || '';
+              userProfile.solvedQuestionKeys = Array.isArray(remoteMe.solvedQuestionKeys) ? remoteMe.solvedQuestionKeys : [];
               if (Array.isArray(remoteMe.notebook)) {
                 userProfile.notebook = remoteMe.notebook;
               }
@@ -2996,7 +3008,10 @@
               if (remoteMe.dailyStudyStats && remoteMe.dailyStudyStats.date === todayKey) {
                 userProfile.dailyStudyStats = remoteMe.dailyStudyStats;
               }
+            } else {
+              userProfile.solvedQuestionKeys = [];
             }
+            studentCloudSynced = true;
             syncActiveUserStudyState();
           }
 
@@ -3049,6 +3064,33 @@
           }
           showToast('⚠️ Sync failed — please retry.');
           return;
+        }
+        const respData = await res.json().catch(() => null);
+        if (respData && respData.me && userProfile.isRegistered) {
+          const me = respData.me;
+          userProfile.xp = Number(me.xp) || 0;
+          userProfile.notesCount = Number(me.notesCount) || 0;
+          userProfile.totalYdsCorrect = Number(me.totalYdsCorrect) || 0;
+          userProfile.communityContribCount = Number(me.communityContribCount) || 0;
+          userProfile.streakMonth = me.streakMonth || getTurkeyTodayInfo().monthKey;
+          userProfile.checkedInDays = Array.isArray(me.checkedInDays) ? me.checkedInDays : [];
+          userProfile.streak = userProfile.checkedInDays.length;
+          userProfile.lastCheckInDate = me.lastCheckInDate || '';
+          userProfile.solvedQuestionKeys = Array.isArray(me.solvedQuestionKeys) ? me.solvedQuestionKeys : [];
+          const lbIdx = leaderboardData.findIndex(u =>
+            (userProfile.userId && u.userId && Number(u.userId) === Number(userProfile.userId)) ||
+            String(u.name || '').toLowerCase() === String(userProfile.name || '').toLowerCase()
+          );
+          if (lbIdx > -1) {
+            leaderboardData[lbIdx] = { ...leaderboardData[lbIdx], ...me };
+          } else {
+            leaderboardData.push({ ...me });
+          }
+          studentCloudSynced = true;
+          saveLocalOnly();
+          updateProfileUI();
+          renderStreakGrid();
+          renderLeaderboard();
         }
         if (badge) {
           badge.textContent = '☁️ Cloudflare D1 Active';
@@ -3105,6 +3147,7 @@
           checkedInDays: Array.isArray(userProfile.checkedInDays) ? userProfile.checkedInDays : [],
           streak: Array.isArray(userProfile.checkedInDays) ? userProfile.checkedInDays.length : (userProfile.streak || 0),
           lastCheckInDate: userProfile.lastCheckInDate || '',
+          solvedQuestionKeys: Array.isArray(userProfile.solvedQuestionKeys) ? userProfile.solvedQuestionKeys : [],
           notebook: userProfile.notebook,
           savedNoteIds: Array.isArray(userProfile.savedNoteIds) ? userProfile.savedNoteIds : [],
           wrongQuestions: Array.isArray(userProfile.wrongQuestions) ? userProfile.wrongQuestions : [],
@@ -4698,15 +4741,23 @@
       grid.innerHTML = cells.join('');
 
       if (btn) {
-        if (!isMemberOrAdmin()) {
+        const alreadyCheckedToday = userProfile.lastCheckInDate === tr.dayKey || userProfile.checkedInDays.includes(tr.day);
+        if (!userProfile.isRegistered) {
+          btn.disabled = false;
           btn.textContent = '🔒 Sign In to Claim Daily Check-In (+20 to +100 XP)';
           btn.classList.remove('opacity-75');
-        } else if (userProfile.lastCheckInDate === tr.dayKey) {
+        } else if (!studentCloudSynced) {
+          btn.disabled = true;
+          btn.textContent = '☁️ Syncing your check-in status...';
+          btn.classList.add('opacity-75');
+        } else if (alreadyCheckedToday) {
+          btn.disabled = true;
           btn.textContent = `✓ Checked In Today (Day ${checkedCount} of ${tr.monthKey})`;
           btn.classList.add('opacity-75');
         } else {
           const nextCount = checkedCount + 1;
           const nextXp = getCheckInRewardForCount(nextCount);
+          btn.disabled = false;
           btn.textContent = nextCount % 5 === 0
             ? `Claim Day ${nextCount} Milestone Bonus (+${nextXp} XP!)`
             : `Claim Day ${nextCount} Check-In (+${nextXp} XP)`;
@@ -4717,9 +4768,14 @@
 
     function claimDailyCheckIn() {
       if (!requireStudentSignIn('Please sign in or create an account to claim daily check-in XP!')) return;
+      if (!studentCloudSynced) {
+        showToast('Please wait a second while your account syncs...');
+        return;
+      }
       const tr = ensureCurrentMonthStreak();
-      if (userProfile.lastCheckInDate === tr.dayKey) {
+      if (userProfile.lastCheckInDate === tr.dayKey || userProfile.checkedInDays.includes(tr.day)) {
         showToast("You have already claimed today's check-in!");
+        renderStreakGrid();
         return;
       }
 
@@ -4802,7 +4858,7 @@
         skillsFilterBar.classList.add('hidden');
         skillsPackBadge.classList.add('hidden');
         vocabModesRow.classList.remove('hidden');
-        setYdsMode(currentYdsMode);
+        setYdsMode(currentYdsMode, true);
         return;
       }
 
@@ -4822,11 +4878,28 @@
       renderYdsQuestion();
     }
 
-    function setYdsMode(mode) {
+    function setYdsMode(mode, force = false) {
       if (mode !== 'quiz' && !isMemberOrAdmin()) {
         requireStudentSignIn('Sign in or create a free account to use Flashcards & your permanent Word Notebook!');
         return;
       }
+      const practiceCard = document.getElementById('ydsPracticeCard');
+      const quizView = document.getElementById('ydsQuizView');
+      const flashView = document.getElementById('ydsFlashcardView');
+      const notebookView = document.getElementById('ydsNotebookView');
+      const mistakesView = document.getElementById('ydsMistakesView');
+      const xpLabel = document.getElementById('ydsXpLabel');
+
+      if (
+        !force &&
+        mode === 'quiz' &&
+        currentYdsMode === 'quiz' &&
+        practiceCard && !practiceCard.classList.contains('hidden') &&
+        quizView && !quizView.classList.contains('hidden')
+      ) {
+        return;
+      }
+
       currentYdsMode = mode;
       ['quiz', 'flashcard', 'notebook', 'mistakes'].forEach(m => {
         const btn = document.getElementById(`modeBtn-${m}`);
@@ -4837,13 +4910,6 @@
           btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
         }
       });
-
-      const practiceCard = document.getElementById('ydsPracticeCard');
-      const quizView = document.getElementById('ydsQuizView');
-      const flashView = document.getElementById('ydsFlashcardView');
-      const notebookView = document.getElementById('ydsNotebookView');
-      const mistakesView = document.getElementById('ydsMistakesView');
-      const xpLabel = document.getElementById('ydsXpLabel');
 
       if (mode === 'notebook') {
         practiceCard.classList.add('hidden');
@@ -5025,6 +5091,24 @@
       document.getElementById('ydsQuestionCounter').textContent = isMemberOrAdmin() ? `Question (${activeIdx + 1} / ${pool.length})` : `Preview (1 / ${isSkills ? totalSkillsCount : totalVocabCount} weekly)`;
       document.getElementById('ydsQuestionText').textContent = isSkills ? item.q : `"${item.q}"`;
 
+      const xpLabelEl = document.getElementById('ydsXpLabel');
+      if (xpLabelEl) {
+        const qKey = getYdsQuestionAwardKey(currentYdsTrack, item);
+        const alreadySolved = Boolean(
+          userProfile.isRegistered &&
+          qKey &&
+          Array.isArray(userProfile.solvedQuestionKeys) &&
+          userProfile.solvedQuestionKeys.includes(qKey)
+        );
+        if (alreadySolved) {
+          xpLabelEl.textContent = '✓ Solved This Week (0 XP)';
+          xpLabelEl.className = 'text-xs font-extrabold text-emerald-700';
+        } else {
+          xpLabelEl.textContent = '+50 XP';
+          xpLabelEl.className = 'text-xs font-extrabold text-amber-600';
+        }
+      }
+
       if (!isSkills) {
         const targetWord = item.options[item.correct];
         document.getElementById('flashcardTargetWord').textContent = targetWord;
@@ -5079,13 +5163,30 @@
 
       if (selectedIdx === item.correct) {
         dailyStudyStats.correct += 1;
-        if (isMemberOrAdmin()) {
-          userProfile.xp += 50;
-          userProfile.totalYdsCorrect = (Number(userProfile.totalYdsCorrect) || 0) + 1;
+        const qKey = getYdsQuestionAwardKey(currentYdsTrack, item);
+        if (userProfile.isRegistered) {
+          if (!Array.isArray(userProfile.solvedQuestionKeys)) userProfile.solvedQuestionKeys = [];
+          const alreadySolved = Boolean(qKey && userProfile.solvedQuestionKeys.includes(qKey));
+          if (!alreadySolved) {
+            if (qKey) userProfile.solvedQuestionKeys.push(qKey);
+            userProfile.xp += 50;
+            userProfile.totalYdsCorrect = (Number(userProfile.totalYdsCorrect) || 0) + 1;
+            expBox.innerHTML = `<div class="font-extrabold text-emerald-700 mb-1">✅ Correct Answer! (+50 XP)</div>${item.explanation}`;
+            showToast('Correct answer! You earned +50 XP.');
+            const xpLabelEl = document.getElementById('ydsXpLabel');
+            if (xpLabelEl) {
+              xpLabelEl.textContent = '✓ Solved This Week (0 XP)';
+              xpLabelEl.className = 'text-xs font-extrabold text-emerald-700';
+            }
+          } else {
+            expBox.innerHTML = `<div class="font-extrabold text-emerald-700 mb-1">✅ Correct! (Already solved this week — Practice Mode, +0 XP)</div>${item.explanation}`;
+            showToast('Correct! Already solved this week (practice mode, no extra XP).');
+          }
           recordPracticeOutcome(currentYdsTrack, item, true);
           updateProfileUI();
-          expBox.innerHTML = `<div class="font-extrabold text-emerald-700 mb-1">✅ Correct Answer! (+50 XP)</div>${item.explanation}`;
-          showToast('Correct answer! You earned +50 XP.');
+        } else if (isAdmin) {
+          expBox.innerHTML = `<div class="font-extrabold text-emerald-700 mb-1">✅ Correct Answer! (Admin preview — no student XP awarded)</div>${item.explanation}`;
+          showToast('Correct answer (Admin preview).');
         } else {
           expBox.innerHTML = `<div class="font-extrabold text-emerald-700 mb-1">✅ Correct Answer! (Sign in to earn +50 XP & unlock all ${isSkills ? totalSkillsCount : totalVocabCount} weekly questions)</div>${item.explanation}`;
           showToast('Correct! Sign in to save XP & unlock the full weekly set.');
@@ -5631,24 +5732,37 @@
 
     function applySignedInStudent(user, token) {
       studentToken = token;
+      studentCloudSynced = false;
       localStorage.setItem('nef_elt_student_token', token);
+      const cachedRow = (Array.isArray(leaderboardData) ? leaderboardData : []).find(u =>
+        (user.id && u.userId && Number(u.userId) === Number(user.id)) ||
+        String(u.name || '').toLowerCase() === String(user.name || '').toLowerCase()
+      );
       userProfile = {
         ...createGuestProfile(),
         userId: user.id,
         name: user.name,
         grade: user.grade,
         email: user.email,
+        xp: cachedRow ? (Number(cachedRow.xp) || 0) : 0,
+        notesCount: cachedRow ? (Number(cachedRow.notesCount) || 0) : 0,
+        totalYdsCorrect: cachedRow ? (Number(cachedRow.totalYdsCorrect) || 0) : 0,
+        communityContribCount: cachedRow ? (Number(cachedRow.communityContribCount) || 0) : 0,
         gradeChangesUsed: Number(user.gradeChangesUsed) || 0,
         remainingGradeChanges: typeof user.remainingGradeChanges === 'number' ? user.remainingGradeChanges : Math.max(0, 5 - (Number(user.gradeChangesUsed) || 0)),
         savedNoteIds: [],
         wrongQuestions: [],
         skillStats: {},
+        solvedQuestionKeys: cachedRow && Array.isArray(cachedRow.solvedQuestionKeys) ? cachedRow.solvedQuestionKeys : [],
         isRegistered: true,
-        streakMonth: getTurkeyTodayInfo().monthKey,
-        checkedInDays: []
+        streakMonth: cachedRow && cachedRow.streakMonth ? cachedRow.streakMonth : getTurkeyTodayInfo().monthKey,
+        checkedInDays: cachedRow && Array.isArray(cachedRow.checkedInDays) ? cachedRow.checkedInDays : [],
+        streak: cachedRow && Array.isArray(cachedRow.checkedInDays) ? cachedRow.checkedInDays.length : 0,
+        lastCheckInDate: cachedRow && cachedRow.lastCheckInDate ? cachedRow.lastCheckInDate : ''
       };
       saveLocalOnly();
       updateProfileUI();
+      renderStreakGrid();
       closeModal('profileModal');
       syncFromCloud();
     }
@@ -5807,6 +5921,7 @@
 
     function logoutStudent(customToast = 'Signed out. Switched to Visitor Mode.') {
       studentToken = '';
+      studentCloudSynced = false;
       localStorage.removeItem('nef_elt_student_token');
       userProfile = createGuestProfile();
       wordNotebook = [];
