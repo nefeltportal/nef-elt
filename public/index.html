@@ -24,7 +24,7 @@
   <meta name="twitter:description" content="Course archive, weekly YDS Vocab & Skills practice, live Q&A, leaderboard & career board." />
   <meta name="twitter:image" content="https://nef-elt.pages.dev/og-image.png" />
 
-  <link rel="stylesheet" href="styles.css?v=20261224-3" />
+  <link rel="stylesheet" href="styles.css?v=20261224-4" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -470,7 +470,7 @@
         />
         <div
           class="pointer-events-none absolute inset-0"
-          style="background: linear-gradient(105deg, rgba(10, 25, 49, 0.93) 0%, rgba(15, 35, 71, 0.80) 54%, rgba(10, 25, 49, 0.45) 100%);"
+          style="background: linear-gradient(108deg, rgba(10, 25, 49, 0.95) 0%, rgba(15, 35, 71, 0.87) 56%, rgba(10, 25, 49, 0.58) 100%);"
         ></div>
 
         <div class="relative z-10 px-6 py-10 sm:px-10 sm:py-14 lg:px-12 lg:py-16 max-w-2xl space-y-4">
@@ -489,7 +489,7 @@
               Create Free Account
             </button>
             <button type="button" onclick="openNavDrawer()" class="px-5 py-2.5 rounded-xl bg-white/12 hover:bg-white/20 border border-white/25 text-white text-xs sm:text-sm font-bold backdrop-blur-xs transition">
-              ☰ Open Menu
+              ☰ All Sections
             </button>
           </div>
         </div>
@@ -544,67 +544,74 @@
 
       <!-- 3. Broad Editorial Feature Bands -->
       <div class="space-y-6">
-        <!-- Band 1: Academics & Gamification -->
+        <!-- Band 1: Course Notes & Sharing (Most-Used Core Feature) -->
         <div class="bg-white border border-slate-200/80 rounded-3xl overflow-hidden shadow-xs grid grid-cols-1 md:grid-cols-12">
           <div class="md:col-span-5 navy-gradient p-7 sm:p-9 text-white flex flex-col justify-between gap-6">
             <div class="space-y-3">
               <div class="text-[11px] font-bold tracking-widest uppercase text-amber-300">
-                Academics &amp; Gamification
+                Academic Archive
               </div>
               <h3 class="font-editorial text-2xl sm:text-[1.75rem] font-semibold leading-snug">
-                Study Together, Track Your Progress
+                Year 1–4 Course Notes &amp; Study Guides
               </h3>
             </div>
             <div class="text-xs text-blue-100/80">
-              Year 1–4 Notes · Weekly Rotating YDS · 7 Prestige Ranks
+              44 Curriculum Courses · Peer-Reviewed Notes · +60 XP
             </div>
           </div>
           <div class="md:col-span-7 p-7 sm:p-9 flex flex-col justify-center gap-5">
             <p class="text-sm sm:text-[15px] text-slate-600 leading-relaxed max-w-xl">
-              Browse organized semester course notes, practice 50 weekly YDS Vocabulary and 50 Skills questions with a permanent Word Notebook, and climb fair XP-based academic rankings across the department.
+              Browse organized semester course materials, download verified study guides, and share your own class notes to help peers and earn XP.
             </p>
             <div class="flex flex-wrap items-center gap-x-6 gap-y-2.5 pt-1">
               <button type="button" onclick="switchTab('archive')" class="text-sm font-bold text-blue-900 hover:underline">
                 Explore Course Archive →
               </button>
-              <button type="button" onclick="switchTab('yds')" class="text-sm font-bold text-emerald-800 hover:underline">
-                Weekly YDS Arena →
-              </button>
-              <button type="button" onclick="switchTab('leaderboard')" class="text-sm font-bold text-amber-700 hover:underline">
-                Leaderboard →
+              <button type="button" onclick="openNoteModal()" class="px-4 py-2 rounded-xl navy-gradient text-white text-xs font-bold shadow-xs hover:opacity-95 transition">
+                + Share a Note
               </button>
             </div>
           </div>
         </div>
 
-        <!-- Band 2: Community, Media & Campus Life -->
+        <!-- Band 2: Weekly YDS & Monthly Race (Gamification Core Feature) -->
         <div class="bg-white border border-slate-200/80 rounded-3xl overflow-hidden shadow-xs grid grid-cols-1 md:grid-cols-12">
           <div class="md:col-span-7 order-2 md:order-1 p-7 sm:p-9 flex flex-col justify-center gap-5">
             <p class="text-sm sm:text-[15px] text-slate-600 leading-relaxed max-w-xl">
-              Join discussions inside the inline Video &amp; Podcast Lounge, ask peers questions in our 14-day live Q&amp;A space, follow department announcements, and explore Balıkesir tutoring and job listings—all reachable anytime from the left <strong>☰</strong> menu.
+              Practice 50 weekly YDS Vocabulary and 50 Skills questions with a permanent Word Notebook, build consecutive check-in streaks, and compete for the Monthly Champion crown.
             </p>
             <div class="flex flex-wrap items-center gap-x-6 gap-y-2.5 pt-1">
-              <button type="button" onclick="switchTab('media')" class="text-sm font-bold text-blue-900 hover:underline">
-                Video &amp; Podcast Lounge →
+              <button type="button" onclick="switchTab('yds')" class="text-sm font-bold text-emerald-800 hover:underline">
+                Weekly YDS Arena →
               </button>
-              <button type="button" onclick="openNavDrawer()" class="text-sm font-bold text-slate-700 hover:underline">
-                Open Full Menu (☰) →
+              <button type="button" onclick="switchTab('leaderboard')" class="text-sm font-bold text-amber-700 hover:underline">
+                Monthly Leaderboard →
               </button>
             </div>
           </div>
           <div class="md:col-span-5 order-1 md:order-2 bg-amber-50/70 border-b md:border-b-0 md:border-l border-slate-200/80 p-7 sm:p-9 flex flex-col justify-between gap-6">
             <div class="space-y-3">
               <div class="text-[11px] font-bold tracking-widest uppercase text-amber-800">
-                NEF ELT Community
+                Gamification &amp; Practice
               </div>
               <h3 class="font-editorial text-2xl sm:text-[1.75rem] font-semibold text-slate-900 leading-snug">
-                Podcasts, Peer Q&amp;A &amp; Opportunities
+                Weekly YDS Sets &amp; Monthly Champions
               </h3>
             </div>
             <div class="text-xs text-slate-600">
-              Members-only privacy for notes, chat, notices &amp; jobs
+              Resets monthly for fair play · All-Time ranks preserved
             </div>
           </div>
+        </div>
+
+        <!-- Quiet Navigation Signpost Strip -->
+        <div class="bg-slate-100 border border-slate-200/80 rounded-2xl px-5 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+          <span class="text-slate-600">
+            Looking for <strong>Chat &amp; Q&amp;A</strong>, <strong>Video &amp; Podcasts</strong>, <strong>Announcements</strong>, or <strong>Tutoring &amp; Jobs</strong>?
+          </span>
+          <button type="button" onclick="openNavDrawer()" class="inline-flex items-center gap-1.5 font-extrabold text-blue-900 hover:underline shrink-0">
+            ☰ Open Full Menu →
+          </button>
         </div>
       </div>
 
