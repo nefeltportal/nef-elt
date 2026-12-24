@@ -367,9 +367,14 @@ function mergeFlaggedQuestions(existing, incoming) {
 }
 
 function sanitizeLeaderboardForPublic(lb, includeNotebookForUserId = null) {
+  const tr = getTurkeyDateInfo();
   return (Array.isArray(lb) ? lb : []).map((u) => {
     if (!u || typeof u !== "object") return u;
     const isSelf = includeNotebookForUserId != null && Number(u.userId) === Number(includeNotebookForUserId);
+    const isAlive =
+      u.streakMonth === tr.monthKey &&
+      (u.lastCheckInDate === tr.dayKey || u.lastCheckInDate === tr.yesterdayDayKey);
+    const activeDays = isAlive && Array.isArray(u.checkedInDays) ? u.checkedInDays : [];
     const copy = {
       id: u.id,
       userId: u.userId || null,
@@ -379,9 +384,9 @@ function sanitizeLeaderboardForPublic(lb, includeNotebookForUserId = null) {
       notesCount: Number(u.notesCount) || 0,
       totalYdsCorrect: Number(u.totalYdsCorrect) || 0,
       communityContribCount: Number(u.communityContribCount) || 0,
-      streak: Number(u.streak) || 0,
+      streak: isAlive ? activeDays.length : 0,
       streakMonth: u.streakMonth || "",
-      checkedInDays: Array.isArray(u.checkedInDays) ? u.checkedInDays : [],
+      checkedInDays: activeDays,
       lastCheckInDate: u.lastCheckInDate || "",
     };
     if (isSelf) {
@@ -453,7 +458,7 @@ function mergeStudentOwnLeaderboard(
   let meResult = prev || null;
 
   if (myIncoming || safeCommentDelta > 0 || safeChatDelta > 0) {
-    // 1. Authoritative Daily Check-In (strictly ONCE per Turkey calendar day UTC+3)
+    // 1. Authoritative Consecutive Daily Check-In (strictly ONCE per Turkey calendar day UTC+3)
     const prevSameMonth = Boolean(prev && prev.streakMonth === tr.monthKey);
     const prevDays =
       prevSameMonth && Array.isArray(prev.checkedInDays)
@@ -468,6 +473,9 @@ function mergeStudentOwnLeaderboard(
     const alreadyCheckedToday = Boolean(
       prev && (prev.lastCheckInDate === tr.dayKey || (prevSameMonth && prevDays.includes(tr.day)))
     );
+    const checkedYesterday = Boolean(
+      prevSameMonth && prev && prev.lastCheckInDate === tr.yesterdayDayKey
+    );
     const incomingWantsToday = Boolean(
       myIncoming &&
         (myIncoming.lastCheckInDate === tr.dayKey ||
@@ -476,13 +484,25 @@ function mergeStudentOwnLeaderboard(
             myIncoming.checkedInDays.map(Number).includes(tr.day)))
     );
 
-    const nextDays = [...prevDays];
+    let nextDays = [];
+    if (alreadyCheckedToday || checkedYesterday) {
+      nextDays = [...prevDays];
+    } else {
+      // Missed 1+ days or new month -> streak resets to 0; previously earned XP is NEVER lost
+      nextDays = [];
+    }
     let nextLastCheckInDate = prev?.lastCheckInDate || "";
     let checkInXpDelta = 0;
     if (!alreadyCheckedToday && incomingWantsToday) {
-      if (!nextDays.includes(tr.day)) {
-        nextDays.push(tr.day);
-        nextDays.sort((a, b) => a - b);
+      if (checkedYesterday) {
+        // Consecutive day -> extend streak
+        if (!nextDays.includes(tr.day)) {
+          nextDays.push(tr.day);
+          nextDays.sort((a, b) => a - b);
+        }
+      } else {
+        // First day or missed a day -> start fresh at Day 1
+        nextDays = [tr.day];
       }
       nextLastCheckInDate = tr.dayKey;
       const sc = nextDays.length;

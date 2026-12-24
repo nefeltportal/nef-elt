@@ -769,8 +769,11 @@
           </span>
         </div>
         <p class="text-xs text-slate-600 mb-3">
-          Check in every day for <strong>+20 XP</strong>! Your calendar resets on the <strong>1st of every month</strong>. Reach every 5th day (<strong>5, 10, 15, 20, 25</strong>) for a <strong>+75 XP bonus</strong>, and Day <strong>30</strong> for <strong>+100 XP</strong>!
+          Check in <strong>every consecutive day</strong> for <strong>+20 XP</strong>! Missing a day restarts your calendar at <strong>Day 1</strong> — all previously earned XP stays safe. Every 5th consecutive day (<strong>5, 10, 15, 20, 25</strong>) awards <strong>+75 XP</strong>, and Day <strong>30</strong> awards <strong>+100 XP</strong>. Resets on the <strong>1st of every month</strong>.
         </p>
+        <div id="streakResetNotice" class="hidden mb-3 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-semibold">
+          Missed a day — your streak restarted at Day 1. All your previously earned XP is safely kept!
+        </div>
         <div class="grid grid-cols-5 sm:grid-cols-6 gap-1.5 mb-3" id="streakDaysGrid"></div>
         <button onclick="claimDailyCheckIn()" id="dailyCheckInBtn" class="w-full py-2.5 rounded-xl gold-badge text-white text-xs font-extrabold shadow-sm hover:opacity-95 transition">
           Claim Daily Check-In (+20 XP)
@@ -1175,7 +1178,7 @@
         <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
           <div class="font-extrabold text-blue-950">🏅 Separate Badge Tracks</div>
           <p class="text-slate-600 leading-relaxed">
-            Quiz XP cannot unlock note badges! <strong>Notes</strong> (1/5/15/30 approved), <strong>YDS & Skills</strong> (10/50/150/400 correct), <strong>Monthly Streak</strong> (5/15/25 days — resets on the 1st of each month), and <strong>Community</strong> (3/15/40 replies) each have their own distinct badges.
+            Quiz XP cannot unlock note badges! <strong>Notes</strong> (1/5/15/30 approved), <strong>YDS & Skills</strong> (10/50/150/400 correct), <strong>Monthly Streak</strong> (5/15/25 consecutive days — missing a day restarts the calendar at Day 1 while keeping all earned XP, and resets on the 1st of each month), and <strong>Community</strong> (3/15/40 replies) each have their own distinct badges.
           </p>
         </div>
       </div>
@@ -2411,7 +2414,7 @@
     let deferredInstallPrompt = null;
     function isMemberOrAdmin() { return isAdmin || (Boolean(userProfile && userProfile.isRegistered) && Boolean(studentToken)); }
     function getAuthHeaders(extra = {}) { const h = { ...extra }; if (isAdmin && adminToken) h['Authorization'] = 'Bearer ' + adminToken; if (studentToken) h['X-Student-Token'] = studentToken; return h; }
-    function getTurkeyTodayInfo() { const tr = new Date(Date.now() + 3 * 3600000); const y = tr.getUTCFullYear(); const m = tr.getUTCMonth() + 1; const d = tr.getUTCDate(); const monthKey = y + '-' + String(m).padStart(2, '0'); const dayKey = monthKey + '-' + String(d).padStart(2, '0'); const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate(); return { year: y, month: m, day: d, monthKey, dayKey, daysInMonth }; }
+    function getTurkeyTodayInfo() { const nowMs = Date.now() + 3 * 3600000; const tr = new Date(nowMs); const y = tr.getUTCFullYear(); const m = tr.getUTCMonth() + 1; const d = tr.getUTCDate(); const monthKey = y + '-' + String(m).padStart(2, '0'); const dayKey = monthKey + '-' + String(d).padStart(2, '0'); const ty = new Date(nowMs - 86400000); const yesterdayDayKey = ty.getUTCFullYear() + '-' + String(ty.getUTCMonth() + 1).padStart(2, '0') + '-' + String(ty.getUTCDate()).padStart(2, '0'); const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate(); return { year: y, month: m, day: d, monthKey, dayKey, yesterdayDayKey, daysInMonth }; }
     function getTurkeyWeekNumber() {
       const daysSinceEpoch = Math.floor((Date.now() + 3 * 3600000) / 86400000);
       return Math.floor((daysSinceEpoch + 3) / 7);
@@ -2790,9 +2793,11 @@
       const approvedNotesCount = Number(userObj.notesCount) || 0;
       const ydsCorrect = Number(userObj.totalYdsCorrect) || 0;
       const trInfo = getTurkeyTodayInfo();
-      const monthlyDays = userObj.streakMonth === trInfo.monthKey && Array.isArray(userObj.checkedInDays)
-        ? userObj.checkedInDays.length
-        : (userObj.streakMonth === trInfo.monthKey ? (Number(userObj.streak) || 0) : 0);
+      const isStreakAlive = userObj.streakMonth === trInfo.monthKey &&
+        (userObj.lastCheckInDate === trInfo.dayKey || userObj.lastCheckInDate === trInfo.yesterdayDayKey);
+      const monthlyDays = isStreakAlive
+        ? (Array.isArray(userObj.checkedInDays) ? userObj.checkedInDays.length : (Number(userObj.streak) || 0))
+        : 0;
       const contrib = Number(userObj.communityContribCount) || 0;
 
       if (approvedNotesCount >= 30) {
@@ -4650,15 +4655,25 @@
 
     function ensureCurrentMonthStreak() {
       const tr = getTurkeyTodayInfo();
+      let streakBroken = false;
       if (userProfile.streakMonth !== tr.monthKey) {
         userProfile.streakMonth = tr.monthKey;
         userProfile.checkedInDays = [];
         userProfile.streak = 0;
+      } else {
+        const isAlive =
+          userProfile.lastCheckInDate === tr.dayKey ||
+          userProfile.lastCheckInDate === tr.yesterdayDayKey;
+        if (!isAlive) {
+          streakBroken = Boolean(userProfile.lastCheckInDate);
+          userProfile.checkedInDays = [];
+          userProfile.streak = 0;
+        }
       }
       if (!Array.isArray(userProfile.checkedInDays)) {
         userProfile.checkedInDays = [];
       }
-      return tr;
+      return { ...tr, streakBroken };
     }
 
     function getCheckInRewardForCount(count) {
@@ -4671,15 +4686,21 @@
       const grid = document.getElementById('streakDaysGrid');
       const badge = document.getElementById('streakCounterBadge');
       const btn = document.getElementById('dailyCheckInBtn');
+      const resetNotice = document.getElementById('streakResetNotice');
       if (!grid) return;
 
       const tr = ensureCurrentMonthStreak();
       const checkedCount = userProfile.checkedInDays.length;
 
+      if (resetNotice) {
+        const showReset = Boolean(userProfile.isRegistered && studentCloudSynced && tr.streakBroken);
+        resetNotice.classList.toggle('hidden', !showReset);
+      }
+
       if (badge) {
         badge.textContent = checkedCount >= 5
-          ? `🏅 ${tr.monthKey}: ${checkedCount}/${tr.daysInMonth} Days`
-          : `${tr.monthKey}: ${checkedCount}/${tr.daysInMonth} Day${checkedCount === 1 ? '' : 's'}`;
+          ? `🔥 ${tr.monthKey}: ${checkedCount}-Day Streak`
+          : `${tr.monthKey}: ${checkedCount} Day${checkedCount === 1 ? '' : 's'}`;
       }
 
       const cells = [];
@@ -4714,7 +4735,9 @@
           btn.classList.add('opacity-75');
         } else if (alreadyCheckedToday) {
           btn.disabled = true;
-          btn.textContent = `✓ Checked In Today (Day ${checkedCount} of ${tr.monthKey})`;
+          btn.textContent = checkedCount >= 30
+            ? '✓ Checked In Today (Day 30 Streak Completed!)'
+            : `✓ Checked In Today (Day ${checkedCount} Streak — Return Tomorrow for Day ${Math.min(30, checkedCount + 1)})`;
           btn.classList.add('opacity-75');
         } else {
           const nextCount = checkedCount + 1;
@@ -4734,6 +4757,11 @@
         showToast('Please wait a second while your account syncs...');
         return;
       }
+      const rawTr = getTurkeyTodayInfo();
+      const wasConsecutive =
+        userProfile.streakMonth === rawTr.monthKey &&
+        userProfile.lastCheckInDate === rawTr.yesterdayDayKey;
+
       const tr = ensureCurrentMonthStreak();
       if (userProfile.lastCheckInDate === tr.dayKey || userProfile.checkedInDays.includes(tr.day)) {
         showToast("You have already claimed today's check-in!");
@@ -4741,9 +4769,13 @@
         return;
       }
 
-      if (!userProfile.checkedInDays.includes(tr.day)) {
-        userProfile.checkedInDays.push(tr.day);
-        userProfile.checkedInDays.sort((a, b) => a - b);
+      if (wasConsecutive) {
+        if (!userProfile.checkedInDays.includes(tr.day)) {
+          userProfile.checkedInDays.push(tr.day);
+          userProfile.checkedInDays.sort((a, b) => a - b);
+        }
+      } else {
+        userProfile.checkedInDays = [tr.day];
       }
       userProfile.streak = userProfile.checkedInDays.length;
       userProfile.lastCheckInDate = tr.dayKey;
@@ -4760,7 +4792,7 @@
       } else if (userProfile.streak % 5 === 0) {
         showToast(`🏅 Milestone Day ${userProfile.streak}! You earned +${earnedXp} XP bonus!`);
       } else {
-        showToast(`🎉 Daily check-in claimed! +${earnedXp} XP (Month Day ${userProfile.streak})`);
+        showToast(`🎉 Daily check-in claimed! +${earnedXp} XP (Day ${userProfile.streak} Streak)`);
       }
     }
 

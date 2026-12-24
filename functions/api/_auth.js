@@ -238,10 +238,14 @@ export function getTurkeyDateInfo(nowMs = Date.now()) {
   const weekNumber = Math.floor((daysSinceEpoch + 3) / 7);
   const daysUntilNextMonday = 7 - ((daysSinceEpoch + 3) % 7);
 
+  // Yesterday in Turkey UTC+3 for consecutive daily check-in streaks
+  const trYesterday = new Date(nowMs + 3 * 60 * 60 * 1000 - 86400000);
+  const yesterdayDayKey = `${trYesterday.getUTCFullYear()}-${String(trYesterday.getUTCMonth() + 1).padStart(2, "0")}-${String(trYesterday.getUTCDate()).padStart(2, "0")}`;
+
   // Days in current Turkey calendar month
   const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
 
-  return { year, month, day, monthKey, dayKey, weekNumber, daysUntilNextMonday, daysInMonth };
+  return { year, month, day, monthKey, dayKey, yesterdayDayKey, weekNumber, daysUntilNextMonday, daysInMonth };
 }
 
 export function jsonResponse(data, status = 200) {
