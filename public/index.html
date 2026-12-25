@@ -25,7 +25,7 @@
   <meta name="twitter:description" content="Course archive, weekly YDS Vocab & Skills practice, live Q&A, leaderboard & career board." />
   <meta name="twitter:image" content="https://nefelt.com/og-image.png" />
 
-  <link rel="stylesheet" href="styles.css?v=20261225d" />
+  <link rel="stylesheet" href="styles.css?v=20261225e" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1156,15 +1156,15 @@
               <span>🎓 Graduates Community &amp; Career Map</span>
             </div>
             <h2 class="font-editorial text-2xl sm:text-3xl font-semibold tracking-tight leading-tight">
-              NEF ELT Alumni Network
+              NEF ELT Alumni Wall
             </h2>
             <p class="text-xs sm:text-sm text-blue-100/90 leading-relaxed">
-              Connect with NEF ELT graduates teaching across Türkiye and abroad. Share your journey, read career advice, and reach out via optional email/LinkedIn links or ask questions publicly in Chat &amp; Q&amp;A.
+              A Padlet-style pinboard where NEF ELT graduates can optionally introduce themselves, share career paths, and offer advice. Published cards are visible to all registered members.
             </p>
             <div class="flex flex-wrap items-center gap-2 pt-0.5 text-[10px] font-semibold text-blue-100">
               <span class="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15">Members Only</span>
-              <span class="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15">Optional Contact Info (KVKK)</span>
-              <span class="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15">Admin Verified Cards</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15">Optional Alumni Padlet</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15">KVKK Contact Control</span>
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -1183,7 +1183,7 @@
         <input type="text" id="alumniSearchInput" oninput="renderAlumniDirectory()" placeholder="Search name, city, year, or role..." class="w-full sm:w-64 px-3 py-1.5 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
       </div>
 
-      <div id="alumniDirectoryList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      <div id="alumniDirectoryList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
     <!-- TAB 9: FACULTY PROJECTS, POSTERS & DEPARTMENT MEMORIES -->
@@ -2188,8 +2188,8 @@
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-4">
       <div class="flex items-start justify-between gap-2">
         <div>
-          <h3 class="text-base font-extrabold text-slate-900">🎓 My Alumni Network Card</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Share where you are and what you do to inspire NEF ELT students. New cards are reviewed by Admin before going live.</p>
+          <h3 class="text-base font-extrabold text-slate-900">📌 Pin Your Alumni Intro Card (Optional)</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Introduce yourself like a Padlet note! Once published, all registered NEF ELT members can see your card. You can edit or remove it anytime.</p>
         </div>
         <button type="button" onclick="closeModal('alumniProfileModal')" class="text-xs font-bold text-slate-400 hover:text-slate-700 px-2 py-1">✕</button>
       </div>
@@ -2215,12 +2215,33 @@
           </select>
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Current Role &amp; Institution *</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Current Role &amp; Institution <span class="text-slate-400 font-normal">(or write an intro below)</span></label>
           <input type="text" id="alumniRoleInput" maxlength="120" placeholder="e.g., English Teacher at Atatürk Anatolian High School" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Short Intro / Advice for Students</label>
-          <textarea id="alumniBioInput" rows="3" maxlength="500" placeholder="Share a quick tip on KPSS, master's, teaching abroad, or surviving Year 4!" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800"></textarea>
+          <textarea id="alumniBioInput" rows="3" maxlength="500" placeholder="Say hello, share where you are now, or drop a quick tip on KPSS, MA/PhD, teaching abroad, or Year 4!" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">🎨 Card Accent Color (Padlet Style)</label>
+          <input type="hidden" id="alumniThemeInput" value="amber" />
+          <div id="alumniThemePicker" class="flex flex-wrap items-center gap-2">
+            <button type="button" data-theme="amber" onclick="selectAlumniTheme('amber')" class="alumni-theme-swatch inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-bold border border-amber-300 bg-amber-50 text-amber-900 ring-2 ring-amber-400 ring-offset-1 transition">
+              <span class="w-3 h-3 rounded-full bg-amber-400"></span> Warm Gold
+            </button>
+            <button type="button" data-theme="blue" onclick="selectAlumniTheme('blue')" class="alumni-theme-swatch inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold border border-blue-200 bg-blue-50 text-blue-900 transition">
+              <span class="w-3 h-3 rounded-full bg-blue-700"></span> Collegiate Navy
+            </button>
+            <button type="button" data-theme="emerald" onclick="selectAlumniTheme('emerald')" class="alumni-theme-swatch inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold border border-emerald-200 bg-emerald-50 text-emerald-800 transition">
+              <span class="w-3 h-3 rounded-full bg-emerald-500"></span> Sage Green
+            </button>
+            <button type="button" data-theme="purple" onclick="selectAlumniTheme('purple')" class="alumni-theme-swatch inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold border border-purple-200 bg-purple-50 text-purple-900 transition">
+              <span class="w-3 h-3 rounded-full bg-purple-500"></span> Lavender
+            </button>
+            <button type="button" data-theme="rose" onclick="selectAlumniTheme('rose')" class="alumni-theme-swatch inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold border border-rose-200 bg-rose-50 text-rose-900 transition">
+              <span class="w-3 h-3 rounded-full bg-rose-400"></span> Soft Rose
+            </button>
+          </div>
         </div>
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
           <div class="text-[11px] font-extrabold text-slate-700">🔒 Optional Contact Links (KVKK: leave blank if you prefer not to share)</div>
@@ -2233,7 +2254,7 @@
         <button type="button" id="alumniRemoveSelfBtn" onclick="removeMyAlumniCard()" class="hidden px-3 py-2 rounded-xl text-xs font-bold bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 transition">Remove My Card</button>
         <div class="flex items-center gap-2 ml-auto">
           <button type="button" onclick="closeModal('alumniProfileModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">Cancel</button>
-          <button type="button" onclick="submitAlumniCard()" class="px-4 py-2 rounded-xl text-xs font-bold navy-gradient text-white hover:opacity-95 transition">Save &amp; Submit</button>
+          <button type="button" onclick="submitAlumniCard()" class="px-4 py-2 rounded-xl text-xs font-bold navy-gradient text-white hover:opacity-95 transition">📌 Publish to Alumni Wall</button>
         </div>
       </div>
     </div>
@@ -3384,7 +3405,7 @@
               announcements: announcementsData,
               jobs: jobsData,
               mediaPosts: mediaPostsData,
-              alumniProfiles: alumniProfilesData.filter(p => p && userProfile.userId && Number(p.userId) === Number(userProfile.userId))
+              alumniProfiles: alumniProfilesData
             };
         const res = await fetch(cloudApiUrl, {
           method: 'POST',
@@ -3572,8 +3593,10 @@
 
       if (badgesRow) {
         if (isAlumni) {
+          const hasMyCard = alumniProfilesData.some(p => p && Number(p.userId) === Number(userProfile.userId));
           badgesRow.innerHTML = `
-            <button type="button" onclick="switchTab('alumni')" class="px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-[10.5px] font-bold transition">🎓 Alumni Network →</button>
+            <button type="button" onclick="openAlumniProfileModal()" class="px-2.5 py-1 rounded-full gold-badge text-white text-[10.5px] font-extrabold shadow-xs hover:opacity-95 transition">${hasMyCard ? '✏️ Edit Intro Card' : '📌 Post Intro Card'}</button>
+            <button type="button" onclick="switchTab('alumni')" class="px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-[10.5px] font-bold transition">🎓 Alumni Wall →</button>
             <button type="button" onclick="openAskAlumniChat()" class="px-2.5 py-1 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-900 text-[10.5px] font-bold transition">💬 Ask Alumni →</button>
           `;
         } else {
@@ -3618,12 +3641,19 @@
       const alumniCta = document.getElementById('alumniPrimaryCta');
       if (alumniCta) {
         if (isAdmin) {
-          alumniCta.textContent = 'Manage Pending Cards';
-        } else if (userProfile.isRegistered && isAlumniGrade(userProfile.grade)) {
+          const pendingAp = (Array.isArray(alumniProfilesData) ? alumniProfilesData : []).filter(p => p && p.status === 'pending').length;
+          alumniCta.classList.toggle('hidden', pendingAp === 0);
+          alumniCta.textContent = `Manage Pending Cards (${pendingAp})`;
+        } else if (userProfile.isRegistered && studentToken && isAlumniGrade(userProfile.grade)) {
+          alumniCta.classList.remove('hidden');
           const hasMine = alumniProfilesData.some(p => p && Number(p.userId) === Number(userProfile.userId));
-          alumniCta.textContent = hasMine ? '✏️ Edit My Alumni Card' : '+ Create My Alumni Card';
+          alumniCta.textContent = hasMine ? '✏️ Edit My Intro Post' : '📌 Post Intro Card';
+        } else if (userProfile.isRegistered && studentToken) {
+          // Year 1-4 students: hide post button completely — only Alumni can pin intro cards
+          alumniCta.classList.add('hidden');
         } else {
-          alumniCta.textContent = '🎓 Alumni? Sign Up';
+          alumniCta.classList.remove('hidden');
+          alumniCta.textContent = '🎓 Alumni Sign In';
         }
       }
     }
@@ -9325,7 +9355,34 @@
       openAlumniProfileModal();
     }
 
+    const ALUMNI_THEME_STYLES = {
+      amber: { border: 'border-t-4 border-t-amber-400', chip: 'bg-amber-50 border-amber-300 text-amber-900', avatar: 'bg-amber-500 text-white' },
+      blue: { border: 'border-t-4 border-t-blue-700', chip: 'bg-blue-50 border-blue-200 text-blue-900', avatar: 'navy-gradient text-white' },
+      emerald: { border: 'border-t-4 border-t-emerald-500', chip: 'bg-emerald-50 border-emerald-200 text-emerald-800', avatar: 'bg-emerald-600 text-white' },
+      purple: { border: 'border-t-4 border-t-purple-500', chip: 'bg-purple-50 border-purple-200 text-purple-900', avatar: 'bg-purple-600 text-white' },
+      rose: { border: 'border-t-4 border-t-rose-400', chip: 'bg-rose-50 border-rose-200 text-rose-900', avatar: 'bg-rose-500 text-white' }
+    };
+    const ALUMNI_REACTIONS_LIST = ['👏', '❤️', '🎓'];
+
+    function selectAlumniTheme(theme) {
+      const valid = ALUMNI_THEME_STYLES[theme] ? theme : 'amber';
+      const inp = document.getElementById('alumniThemeInput');
+      if (inp) inp.value = valid;
+      document.querySelectorAll('.alumni-theme-swatch').forEach(btn => {
+        const isAct = btn.dataset.theme === valid;
+        btn.classList.toggle('ring-2', isAct);
+        btn.classList.toggle('ring-offset-1', isAct);
+        btn.classList.toggle('ring-slate-500', isAct && valid !== 'amber');
+        btn.classList.toggle('ring-amber-400', isAct && valid === 'amber');
+        btn.classList.toggle('font-bold', isAct);
+      });
+    }
+
     function openAlumniProfileModal() {
+      if (!userProfile.isRegistered || !studentToken || !isAlumniGrade(userProfile.grade)) {
+        showToast('Only Alumni accounts can post on the Alumni Wall.');
+        return;
+      }
       const existing = alumniProfilesData.find(p => p && Number(p.userId) === Number(userProfile.userId)) || null;
       document.getElementById('alumniGradYearInput').value = existing?.gradYear || extractAlumniYear(userProfile.grade) || '';
       document.getElementById('alumniCityInput').value = existing?.city || '';
@@ -9335,16 +9392,18 @@
       document.getElementById('alumniEmailInput').value = existing?.contactEmail || '';
       document.getElementById('alumniLinkedinInput').value = existing?.linkedinUrl || '';
       document.getElementById('alumniWebsiteInput').value = existing?.websiteUrl || '';
+      selectAlumniTheme(existing?.theme || 'amber');
       const remBtn = document.getElementById('alumniRemoveSelfBtn');
       if (remBtn) remBtn.classList.toggle('hidden', !existing);
       document.getElementById('alumniProfileModal').classList.remove('hidden');
     }
 
     function submitAlumniCard() {
-      if (!userProfile.isRegistered || !studentToken) return;
+      if (!userProfile.isRegistered || !studentToken || !isAlumniGrade(userProfile.grade)) return;
       const roleTitle = (document.getElementById('alumniRoleInput').value || '').trim();
-      if (roleTitle.length < 2) {
-        showToast('Please enter your current role & institution.');
+      const bio = (document.getElementById('alumniBioInput').value || '').trim();
+      if (roleTitle.length < 2 && bio.length < 2) {
+        showToast('Please write either your current role or a short introduction.');
         return;
       }
       const gradYear = (document.getElementById('alumniGradYearInput').value || '').trim();
@@ -9358,6 +9417,7 @@
         showToast('Optional links must start with https://');
         return;
       }
+      const themeVal = document.getElementById('alumniThemeInput')?.value || 'amber';
       const prev = alumniProfilesData.find(p => p && Number(p.userId) === Number(userProfile.userId)) || null;
       const card = {
         id: prev?.id || Date.now(),
@@ -9366,21 +9426,47 @@
         gradYear,
         city: (document.getElementById('alumniCityInput').value || '').trim(),
         sector: document.getElementById('alumniSectorInput').value || ALUMNI_SECTORS_LIST[0],
+        theme: ALUMNI_THEME_STYLES[themeVal] ? themeVal : 'amber',
         roleTitle,
-        bio: (document.getElementById('alumniBioInput').value || '').trim(),
+        bio,
         contactEmail: (document.getElementById('alumniEmailInput').value || '').trim(),
         linkedinUrl,
         websiteUrl,
-        status: prev && prev.status === 'approved' ? 'approved' : 'pending',
+        reactions: prev?.reactions && typeof prev.reactions === 'object' ? prev.reactions : {},
+        status: 'approved',
         createdAt: prev?.createdAt || Date.now(),
         updatedAt: Date.now()
       };
       alumniProfilesData = [card, ...alumniProfilesData.filter(p => p && Number(p.userId) !== Number(userProfile.userId))];
       saveAllState();
       closeModal('alumniProfileModal');
-      renderAlumniDirectory();
+      updateProfileUI();
       updateActionButtonsForRole();
-      showToast(card.status === 'approved' ? 'Alumni card updated!' : 'Alumni card submitted for Admin review!');
+      renderAlumniDirectory();
+      showToast('📌 Published to the Alumni Wall! All registered members can now see your card.');
+    }
+
+    function toggleAlumniReaction(cardId, emoji) {
+      if (!userProfile.isRegistered || !studentToken) {
+        showToast('Please sign in to react to Alumni posts.');
+        openProfileModal('login');
+        return;
+      }
+      if (!ALUMNI_REACTIONS_LIST.includes(emoji)) return;
+      const card = alumniProfilesData.find(p => p && Number(p.id) === Number(cardId));
+      if (!card) return;
+      if (!card.reactions || typeof card.reactions !== 'object' || Array.isArray(card.reactions)) {
+        card.reactions = {};
+      }
+      const list = Array.isArray(card.reactions[emoji]) ? [...card.reactions[emoji]] : [];
+      const meLower = String(userProfile.name || '').trim().toLocaleLowerCase('tr-TR');
+      const idx = list.findIndex(n => String(n || '').trim().toLocaleLowerCase('tr-TR') === meLower);
+      if (idx > -1) list.splice(idx, 1);
+      else list.push(userProfile.name);
+      if (list.length > 0) card.reactions[emoji] = list;
+      else delete card.reactions[emoji];
+      saveAllState();
+      renderAlumniDirectory();
     }
 
     function removeMyAlumniCard() {
@@ -9462,61 +9548,89 @@
         return hay.includes(q);
       });
 
-      listEl.className = 'grid grid-cols-1 md:grid-cols-2 gap-4';
-      if (visible.length === 0) {
+      const actorIsAlumni = Boolean(userProfile.isRegistered && studentToken && isAlumniGrade(userProfile.grade));
+      const actorHasCard = actorIsAlumni && alumniProfilesData.some(p => p && Number(p.userId) === Number(userProfile.userId));
+      const showPinTile = actorIsAlumni && !actorHasCard && activeAlumniSectorFilter === 'all' && !q;
+
+      const pinTileHtml = showPinTile ? `
+        <button type="button" onclick="openAlumniProfileModal()" class="text-left p-5 rounded-2xl border-2 border-dashed border-amber-300 bg-amber-50/60 hover:bg-amber-50 transition flex flex-col items-center justify-center text-center gap-2.5 min-h-[220px] shadow-xs group">
+          <div class="w-11 h-11 rounded-2xl bg-amber-100 border border-amber-300 flex items-center justify-center text-xl group-hover:scale-105 transition">📌</div>
+          <div class="text-sm font-extrabold text-amber-950">Introduce Yourself on the Alumni Wall</div>
+          <p class="text-[11.5px] text-amber-900/80 max-w-xs leading-relaxed">Optional Padlet note for graduates — share where you are, what you do, or a short tip for Year 1–4 students.</p>
+          <span class="mt-1 px-3.5 py-1.5 rounded-full gold-badge text-white text-[11px] font-extrabold shadow-xs">+ Create My Padlet Post</span>
+        </button>
+      ` : '';
+
+      if (visible.length === 0 && !showPinTile) {
         listEl.className = 'block';
         listEl.innerHTML = `
           <div class="p-10 text-center rounded-2xl bg-slate-50 border border-dashed border-slate-300 space-y-2">
-            <div class="text-2xl">🎓</div>
-            <div class="text-sm font-extrabold text-slate-900">No Alumni Cards Yet</div>
-            <p class="text-xs text-slate-500 max-w-md mx-auto">Graduates can sign up using <strong>Alumni (Mezun)</strong> status to introduce themselves, share career advice, and optionally link email or LinkedIn.</p>
+            <div class="text-2xl">📌</div>
+            <div class="text-sm font-extrabold text-slate-900">No Alumni Posts Yet</div>
+            <p class="text-xs text-slate-500 max-w-md mx-auto">Graduates signed in with <strong>Alumni (Mezun)</strong> accounts can optionally pin an intro card here so every registered member can connect.</p>
           </div>
         `;
         return;
       }
 
-      listEl.innerHTML = visible.map(p => {
+      listEl.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4';
+      const meLower = String(userProfile.name || '').trim().toLocaleLowerCase('tr-TR');
+
+      listEl.innerHTML = pinTileHtml + visible.map(p => {
         const isMine = userProfile.isRegistered && Number(p.userId) === Number(userProfile.userId);
         const yearBadge = p.gradYear ? `Alumni '${escapeHtml(String(p.gradYear).slice(-2))}` : 'Alumni';
         const initial = String(p.name || 'A').trim().charAt(0).toUpperCase();
+        const theme = ALUMNI_THEME_STYLES[p.theme] || ALUMNI_THEME_STYLES.amber;
         const hasEmail = p.contactEmail && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(p.contactEmail);
         const hasLinkedin = p.linkedinUrl && /^https:\/\//i.test(p.linkedinUrl);
         const hasWeb = p.websiteUrl && /^https:\/\//i.test(p.websiteUrl);
         const hasAnyContact = hasEmail || hasLinkedin || hasWeb;
+        const reactionsObj = (p.reactions && typeof p.reactions === 'object' && !Array.isArray(p.reactions)) ? p.reactions : {};
 
         return `
-          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-4">
+          <article class="bg-white border border-slate-200 ${theme.border} rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-4 hover:shadow-md transition">
             <div class="space-y-3">
-              <div class="flex items-start justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
-                  <div class="w-11 h-11 rounded-xl navy-gradient text-white font-extrabold text-base flex items-center justify-center shrink-0">${escapeHtml(initial)}</div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-10 h-10 rounded-xl ${theme.avatar} font-extrabold text-sm flex items-center justify-center shrink-0 shadow-xs">${escapeHtml(initial)}</div>
                   <div class="min-w-0">
                     <div class="flex items-center gap-1.5 flex-wrap">
                       <h3 class="font-extrabold text-sm text-slate-900 truncate">${escapeHtml(p.name)}</h3>
-                      <span class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-300 text-amber-900 text-[10px] font-bold">🎓 ${yearBadge}</span>
-                      ${p.status === 'pending' ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[9.5px] font-extrabold">⏳ Pending Review</span>' : ''}
+                      <span class="px-2 py-0.5 rounded-full border ${theme.chip} text-[9.5px] font-bold">🎓 ${yearBadge}</span>
                     </div>
-                    <div class="text-[11px] font-semibold text-blue-900 mt-0.5">${escapeHtml(p.sector || '')}</div>
+                    <div class="text-[10.5px] font-semibold text-slate-500 mt-0.5 truncate">${escapeHtml(p.sector || '')}</div>
                   </div>
                 </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  ${isMine ? `<button type="button" onclick="openAlumniProfileModal()" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10.5px] font-bold">✏️ Edit</button>` : ''}
-                  ${isAdmin ? `<button type="button" onclick="deleteAlumniCardAdmin(${p.id})" class="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-[10.5px] font-bold">Delete</button>` : ''}
+                <div class="flex items-center gap-1 shrink-0">
+                  ${isMine ? `<button type="button" onclick="openAlumniProfileModal()" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold" title="Edit my card">✏️</button>` : '<span class="text-xs opacity-60" title="Pinned Alumni note">📌</span>'}
+                  ${isAdmin ? `<button type="button" onclick="deleteAlumniCardAdmin(${p.id})" class="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-[10px] font-bold">Delete</button>` : ''}
                 </div>
               </div>
-              <div class="text-xs text-slate-700 space-y-1">
-                <div class="font-bold text-slate-900">💼 ${escapeHtml(p.roleTitle || '')}</div>
-                ${p.city ? `<div class="text-slate-500">📍 ${escapeHtml(p.city)}</div>` : ''}
+              ${(p.roleTitle || p.city) ? `
+                <div class="text-xs text-slate-700 space-y-0.5">
+                  ${p.roleTitle ? `<div class="font-bold text-slate-900">💼 ${escapeHtml(p.roleTitle)}</div>` : ''}
+                  ${p.city ? `<div class="text-[11px] text-slate-500">📍 ${escapeHtml(p.city)}</div>` : ''}
+                </div>
+              ` : ''}
+              ${p.bio ? `<p class="text-xs text-slate-600 leading-relaxed bg-slate-50 border border-slate-100 rounded-xl p-3 whitespace-pre-line">${escapeHtml(p.bio)}</p>` : ''}
+              ${p.status === 'pending' ? '<span class="inline-block px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[9.5px] font-extrabold">⏳ Pending Review</span>' : ''}
+            </div>
+            <div class="space-y-2.5 pt-2.5 border-t border-slate-100">
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${ALUMNI_REACTIONS_LIST.map(emo => {
+                  const arr = Array.isArray(reactionsObj[emo]) ? reactionsObj[emo] : [];
+                  const reacted = Boolean(meLower && arr.some(n => String(n || '').trim().toLocaleLowerCase('tr-TR') === meLower));
+                  return `<button type="button" onclick="toggleAlumniReaction(${p.id}, '${emo}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-bold transition ${reacted ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-600'}"><span>${emo}</span>${arr.length > 0 ? `<span class="text-[10px]">${arr.length}</span>` : ''}</button>`;
+                }).join('')}
               </div>
-              ${p.bio ? `<p class="text-xs text-slate-600 leading-relaxed bg-slate-50 border border-slate-200 rounded-xl p-3">${escapeHtml(p.bio)}</p>` : ''}
+              <div class="flex flex-wrap items-center gap-2">
+                ${hasEmail ? `<a href="mailto:${escapeHtml(p.contactEmail)}" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-900 text-[10.5px] font-bold transition">✉️ Email</a>` : ''}
+                ${hasLinkedin ? `<a href="${escapeHtml(p.linkedinUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-900 text-[10.5px] font-bold transition">🔗 LinkedIn</a>` : ''}
+                ${hasWeb ? `<a href="${escapeHtml(p.websiteUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[10.5px] font-bold transition">🌐 Website</a>` : ''}
+                ${!hasAnyContact ? `<button type="button" onclick="openAskAlumniChat()" class="text-[10.5px] font-bold text-amber-800 hover:text-blue-900 hover:underline">💬 Ask Alumni →</button>` : ''}
+              </div>
             </div>
-            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
-              ${hasEmail ? `<a href="mailto:${escapeHtml(p.contactEmail)}" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-900 text-[11px] font-bold transition">✉️ Email</a>` : ''}
-              ${hasLinkedin ? `<a href="${escapeHtml(p.linkedinUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-900 text-[11px] font-bold transition">🔗 LinkedIn</a>` : ''}
-              ${hasWeb ? `<a href="${escapeHtml(p.websiteUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[11px] font-bold transition">🌐 Website</a>` : ''}
-              ${!hasAnyContact ? `<button type="button" onclick="openAskAlumniChat()" class="text-[11px] font-bold text-amber-800 hover:text-blue-900 hover:underline">💬 Ask Alumni in Chat →</button>` : ''}
-            </div>
-          </div>
+          </article>
         `;
       }).join('');
     }

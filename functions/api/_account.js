@@ -248,16 +248,39 @@ export async function purgeUserAccount(db, user) {
     }
   }
 
-  // 6. Remove deleted user's Alumni Network profile card (KVKK erasure)
+  // 6. Remove deleted user's Alumni Network profile card & reaction votes (KVKK erasure)
   if (stateMap.has("alumniProfiles")) {
     const ap = stateMap.get("alumniProfiles");
-    const nextAp = ap.filter((p) => {
-      if (!p || typeof p !== "object") return false;
-      const matchesId = p.userId != null && Number(p.userId) === userId;
-      const matchesName = p.userId == null && Boolean(targetNorm && norm(p.name) === targetNorm);
-      return !(matchesId || matchesName);
-    });
-    if (nextAp.length !== ap.length) {
+    let apChanged = false;
+    const nextAp = ap
+      .filter((p) => {
+        if (!p || typeof p !== "object") return false;
+        const matchesId = p.userId != null && Number(p.userId) === userId;
+        const matchesName = p.userId == null && Boolean(targetNorm && norm(p.name) === targetNorm);
+        if (matchesId || matchesName) {
+          apChanged = true;
+          return false;
+        }
+        return true;
+      })
+      .map((p) => {
+        if (!targetNorm || !p.reactions || typeof p.reactions !== "object" || Array.isArray(p.reactions)) return p;
+        const nextReactions = { ...p.reactions };
+        let rChanged = false;
+        for (const [emoji, voters] of Object.entries(nextReactions)) {
+          if (Array.isArray(voters)) {
+            const filtered = voters.filter((v) => norm(v) !== targetNorm);
+            if (filtered.length !== voters.length) {
+              rChanged = true;
+              apChanged = true;
+              if (filtered.length > 0) nextReactions[emoji] = filtered;
+              else delete nextReactions[emoji];
+            }
+          }
+        }
+        return rChanged ? { ...p, reactions: nextReactions } : p;
+      });
+    if (apChanged) {
       anonymizedCollections.push("alumniProfiles");
       await db
         .prepare(

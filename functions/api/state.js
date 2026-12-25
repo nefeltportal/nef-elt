@@ -26,22 +26,91 @@ const ALUMNI_SECTORS = [
   "Freelance / Other",
 ];
 
+const ALUMNI_THEMES = ["amber", "blue", "emerald", "purple", "rose"];
+const ALUMNI_REACTIONS = ["👏", "❤️", "🎓"];
+
 function sanitizeHttpsUrl(raw) {
   const s = String(raw || "").trim().slice(0, 300);
   return /^https:\/\/[^\s]+$/i.test(s) ? s : "";
+}
+
+function mergeCardReactions(prevReactions, incReactions, actorName) {
+  const base =
+    prevReactions && typeof prevReactions === "object" && !Array.isArray(prevReactions)
+      ? prevReactions
+      : {};
+  const inc =
+    incReactions && typeof incReactions === "object" && !Array.isArray(incReactions)
+      ? incReactions
+      : null;
+  const actorLower = normTr(actorName);
+  const out = {};
+
+  for (const emo of ALUMNI_REACTIONS) {
+    const prevList = Array.isArray(base[emo]) ? base[emo].filter(Boolean) : [];
+    const set = new Set(prevList);
+    if (inc && actorLower) {
+      const incList = Array.isArray(inc[emo]) ? inc[emo] : [];
+      const actorInInc = incList.some((n) => normTr(n) === actorLower);
+      const actorInPrev = prevList.some((n) => normTr(n) === actorLower);
+      if (actorInInc && !actorInPrev) {
+        set.add(actorName);
+      } else if (!actorInInc && actorInPrev && Object.prototype.hasOwnProperty.call(inc, emo)) {
+        for (const v of Array.from(set)) {
+          if (normTr(v) === actorLower) set.delete(v);
+        }
+      }
+    }
+    if (set.size > 0) out[emo] = Array.from(set);
+  }
+  return out;
 }
 
 function mergeAlumniProfiles(existing, incoming, actorUser, nowMs = Date.now()) {
   const exArr = Array.isArray(existing) ? existing : [];
   const incArr = Array.isArray(incoming) ? incoming : [];
   const actorId = Number(actorUser?.id);
-  const others = exArr.filter((p) => p && Number(p.userId) !== actorId);
+  const actorName = String(actorUser?.name || "").trim();
+  const actorIsAlumni = isAlumniGrade(actorUser?.grade);
+
+  const incById = new Map();
+  for (const p of incArr) {
+    if (p && p.id != null) incById.set(String(p.id), p);
+  }
+
+  // Always preserve every other user's card identically, only safely merging actor's own emoji reaction toggles
+  const safeOthers = exArr
+    .filter((p) => p && Number(p.userId) !== actorId)
+    .map((p) => {
+      const matchInc = p.id != null ? incById.get(String(p.id)) : null;
+      if (!matchInc) return p;
+      return {
+        ...p,
+        reactions: mergeCardReactions(p.reactions, matchInc.reactions, actorName),
+      };
+    });
+
+  // Non-alumni (Year 1-4 students) can react to cards, NEVER create/edit/delete Alumni cards
+  if (!actorIsAlumni) {
+    const prevSelf = exArr.find((p) => p && Number(p.userId) === actorId) || null;
+    if (prevSelf) {
+      const matchInc = prevSelf.id != null ? incById.get(String(prevSelf.id)) : null;
+      return [
+        matchInc
+          ? { ...prevSelf, reactions: mergeCardReactions(prevSelf.reactions, matchInc.reactions, actorName) }
+          : prevSelf,
+        ...safeOthers,
+      ];
+    }
+    return safeOthers;
+  }
+
   const prev = exArr.find((p) => p && Number(p.userId) === actorId) || null;
   const myIncoming = incArr.find((p) => p && Number(p.userId) === actorId) || null;
 
-  // Self-removal under KVKK: if actor previously had a card and omitted it, remove ONLY their card
+  // Self-removal under KVKK: if Alumni previously had a card and omitted it, remove ONLY their card
   if (!myIncoming) {
-    return others;
+    return safeOthers;
   }
 
   const rawYear = String(myIncoming.gradYear || "").trim();
@@ -55,6 +124,7 @@ function mergeAlumniProfiles(existing, incoming, actorUser, nowMs = Date.now()) 
   const sector = ALUMNI_SECTORS.includes(myIncoming.sector)
     ? myIncoming.sector
     : ALUMNI_SECTORS[0];
+  const theme = ALUMNI_THEMES.includes(myIncoming.theme) ? myIncoming.theme : "amber";
   const roleTitle = String(myIncoming.roleTitle || "").trim().slice(0, 120);
   const bio = String(myIncoming.bio || "").trim().slice(0, 500);
   const rawEmail = String(myIncoming.contactEmail || "").trim().toLowerCase().slice(0, 120);
@@ -62,8 +132,9 @@ function mergeAlumniProfiles(existing, incoming, actorUser, nowMs = Date.now()) 
   const linkedinUrl = sanitizeHttpsUrl(myIncoming.linkedinUrl);
   const websiteUrl = sanitizeHttpsUrl(myIncoming.websiteUrl);
 
-  if (!prev && !roleTitle) {
-    return others;
+  // Require at least a short role OR intro bio to publish a Padlet post
+  if (!prev && roleTitle.length < 2 && bio.length < 2) {
+    return safeOthers;
   }
 
   const updated = {
@@ -73,17 +144,20 @@ function mergeAlumniProfiles(existing, incoming, actorUser, nowMs = Date.now()) 
     gradYear,
     city,
     sector,
-    roleTitle: roleTitle || prev?.roleTitle || "",
+    theme,
+    roleTitle: roleTitle || (prev && myIncoming.roleTitle === undefined ? prev.roleTitle : "") || "",
     bio,
     contactEmail,
     linkedinUrl,
     websiteUrl,
-    status: prev && prev.status === "approved" ? "approved" : "pending",
+    reactions: mergeCardReactions(prev?.reactions, myIncoming.reactions, actorName),
+    // Padlet-style wall: Alumni posts publish immediately to all registered members (Admin retains 1-click Delete)
+    status: "approved",
     createdAt: prev?.createdAt || nowMs,
     updatedAt: nowMs,
   };
 
-  return [updated, ...others];
+  return [updated, ...safeOthers];
 }
 
 function isGuestOrDeletedName(name) {
