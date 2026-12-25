@@ -715,10 +715,11 @@ function mergeStudentOwnLeaderboard(
     byKey.set(k, { ...u });
   }
 
-  // Apply legitimate helpful-vote XP awards (+15 per valid new vote) to BOTH total & monthly XP
+  // Apply legitimate helpful-vote XP awards (+15 per valid new vote) to BOTH total & monthly XP (students only — zero XP for Alumni)
   for (const [authorLower, count] of voteAwards.entries()) {
     for (const u of byKey.values()) {
       if (String(u.name || "").trim().toLowerCase() === authorLower) {
+        if (isAlumniGrade(u.grade)) break;
         const delta = count * 15;
         u.xp = (Number(u.xp) || 0) + delta;
         const baseMonthly =
@@ -830,8 +831,9 @@ function mergeStudentOwnLeaderboard(
     const ydsXpDelta = newlySolvedCount * 50;
 
     // 3. Authoritative Note Comment XP (+15 per genuinely new comment, capped at 5/req)
+    const actorIsAlumni = isAlumniGrade(prev?.grade || studentUser.grade);
     const commentXpDelta = safeCommentDelta * 15;
-    const totalXpDelta = checkInXpDelta + ydsXpDelta + commentXpDelta;
+    const totalXpDelta = actorIsAlumni ? 0 : checkInXpDelta + ydsXpDelta + commentXpDelta;
     const prevMonthlyXp = prev
       ? prev.monthlyXpMonth === tr.monthKey
         ? Math.max(0, Number(prev.monthlyXp) || 0)
@@ -846,17 +848,17 @@ function mergeStudentOwnLeaderboard(
       name: studentUser.name,
       // Keep academic year authoritative from /api/auth/update-grade & admin override
       grade: prev?.grade || studentUser.grade,
-      xp: (Number(prev?.xp) || 0) + totalXpDelta,
-      monthlyXp: prevMonthlyXp + totalXpDelta,
+      xp: actorIsAlumni ? 0 : (Number(prev?.xp) || 0) + totalXpDelta,
+      monthlyXp: actorIsAlumni ? 0 : prevMonthlyXp + totalXpDelta,
       monthlyXpMonth: tr.monthKey,
       // notesCount is authoritative from server/admin approval
       notesCount: Number(prev?.notesCount) || 0,
       totalYdsCorrect: (Number(prev?.totalYdsCorrect) || 0) + newlySolvedCount,
       communityContribCount: (Number(prev?.communityContribCount) || 0) + safeCommentDelta + safeChatDelta,
-      streakMonth: tr.monthKey,
-      checkedInDays: nextDays,
-      streak: nextDays.length,
-      lastCheckInDate: nextLastCheckInDate,
+      streakMonth: actorIsAlumni ? "" : tr.monthKey,
+      checkedInDays: actorIsAlumni ? [] : nextDays,
+      streak: actorIsAlumni ? 0 : nextDays.length,
+      lastCheckInDate: actorIsAlumni ? "" : nextLastCheckInDate,
       solvedQuestionKeys: Array.from(prevSolvedSet).slice(0, 250),
       // Authoritatively accept the authenticated student's OWN notebook/savedNotes/mistakes so deletions permanently persist!
       notebook:

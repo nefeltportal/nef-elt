@@ -25,7 +25,7 @@
   <meta name="twitter:description" content="Course archive, weekly YDS Vocab & Skills practice, live Q&A, leaderboard & career board." />
   <meta name="twitter:image" content="https://nefelt.com/og-image.png" />
 
-  <link rel="stylesheet" href="styles.css?v=20261225b" />
+  <link rel="stylesheet" href="styles.css?v=20261225c" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -317,7 +317,7 @@
           <span>📲</span> <span>Install App (Add to Home)</span>
         </button>
         <button type="button" onclick="closeNavDrawer(); openProfileModal();" class="w-full px-3.5 py-2 rounded-xl text-xs font-semibold text-left text-slate-600 hover:bg-slate-100 flex items-center gap-2.5 transition">
-          <span>👤</span> <span>Student Account</span>
+          <span>👤</span> <span>Member &amp; Alumni Account</span>
         </button>
         <button type="button" onclick="closeNavDrawer(); openAdminModal();" class="w-full px-3.5 py-2 rounded-xl text-xs font-semibold text-left text-slate-600 hover:bg-slate-100 flex items-center gap-2.5 transition">
           <span>🔒</span> <span>Admin Panel</span>
@@ -363,7 +363,7 @@
         </button>
       </div>
 
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <div class="flex items-center gap-1 sm:gap-2 shrink-0">
         <button type="button" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Toggle dark mode" title="Toggle Dark / Light Mode" class="hidden sm:flex w-9 h-9 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 items-center justify-center text-sm transition shrink-0">
           <span id="themeToggleIcon">🌙</span>
         </button>
@@ -373,8 +373,11 @@
         <button onclick="openAdminModal()" id="adminBtn" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 flex items-center gap-1.5 transition">
           <span id="adminStatusIcon">🔒</span> <span id="adminBtnText" class="hidden sm:inline">Admin Login</span>
         </button>
-        <button onclick="openProfileModal()" id="profileActionBtn" class="px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold navy-gradient text-white hover:opacity-95 shadow-sm flex items-center gap-1.5 transition">
-          <span>👤</span> <span id="profileActionText" class="max-w-[96px] sm:max-w-none truncate">Sign In</span>
+        <button type="button" onclick="openAlumniQuickAuth()" id="alumniQuickSignInBtn" class="px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 flex items-center gap-1 transition whitespace-nowrap shrink-0" title="Alumni Sign In / Register">
+          <span>🎓</span><span class="sm:hidden">Alumni</span><span class="hidden sm:inline">Alumni Sign In</span>
+        </button>
+        <button onclick="openProfileModal()" id="profileActionBtn" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold navy-gradient text-white hover:opacity-95 shadow-sm flex items-center gap-1 sm:gap-1.5 transition whitespace-nowrap shrink-0">
+          <span>👤</span> <span id="profileActionText" class="max-w-[92px] sm:max-w-none truncate"><span class="sm:hidden">Student</span><span class="hidden sm:inline">Student Sign In</span></span>
         </button>
       </div>
     </div>
@@ -535,14 +538,14 @@
               <span id="userGradeDisplay" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-900 border border-blue-100">Guest</span>
               <span id="userRankDisplay" class="text-xs font-bold text-blue-900 truncate">Freshman Observer</span>
             </div>
-            <div class="flex items-center gap-2.5 mt-1.5">
+            <div id="homeXpBarWrap" class="flex items-center gap-2.5 mt-1.5">
               <div class="flex-1 bg-slate-100 h-1.5 rounded-full overflow-hidden border border-slate-200/70">
                 <div id="xpProgressBar" class="bg-amber-500 h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
               </div>
               <span id="xpToNextDisplay" class="text-[11px] text-slate-400 shrink-0">500 XP to Active Contributor</span>
             </div>
           </div>
-          <div class="text-right shrink-0 pl-1">
+          <div id="homeXpCounterWrap" class="text-right shrink-0 pl-1">
             <span class="font-extrabold text-amber-600 text-sm sm:text-base"><span id="userXpDisplay">0</span> XP</span>
           </div>
         </div>
@@ -736,6 +739,7 @@
             <button onclick="filterChatCategory('Course / Note Request')" class="chat-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700" data-cat="Course / Note Request">📂 Course / Note Request</button>
             <button onclick="filterChatCategory('Exams & Prep')" class="chat-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700" data-cat="Exams & Prep">📝 Exams & Prep</button>
             <button onclick="filterChatCategory('General Chat')" class="chat-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700" data-cat="General Chat">☕ General Chat</button>
+            <button onclick="filterChatCategory('Ask Alumni')" class="chat-cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200" data-cat="Ask Alumni">🎓 Ask Alumni</button>
           </div>
         </div>
 
@@ -746,6 +750,7 @@
               <option value="Course / Note Request">📂 Course / Note Request</option>
               <option value="Exams & Prep">📝 Exams & Prep</option>
               <option value="General Chat">☕ General Chat</option>
+              <option value="Ask Alumni">🎓 Ask Alumni</option>
             </select>
             <input type="text" id="chatTopicTitleInput" placeholder="Topic Title (Optional — e.g., Translation Course Final Prep)" class="flex-1 min-w-[220px] px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
           </div>
@@ -775,7 +780,11 @@
         </span>
       </div>
 
-      <div class="bg-white border border-amber-200 rounded-2xl p-5 shadow-sm max-w-3xl mx-auto">
+      <div id="alumniPracticeModeBanner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl px-4 py-3 text-xs text-amber-950 max-w-3xl mx-auto flex items-center justify-between gap-3 flex-wrap">
+        <div><strong>🎓 Alumni Practice Mode:</strong> Practice weekly YDS sets &amp; save words to your permanent Word Notebook freely. XP, streaks, and monthly rankings apply to active <strong>Year 1–4</strong> students only.</div>
+      </div>
+
+      <div id="dailyCheckInCard" class="bg-white border border-amber-200 rounded-2xl p-5 shadow-sm max-w-3xl mx-auto">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
           <span class="text-xs font-extrabold text-amber-800">🔥 Monthly Daily Check-In Calendar</span>
           <span id="streakCounterBadge" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-extrabold">
@@ -1162,8 +1171,8 @@
             <button type="button" id="alumniPrimaryCta" onclick="handleAlumniPrimaryCta()" class="px-4 py-2.5 rounded-xl gold-badge text-white text-xs font-extrabold shadow-lg hover:opacity-95 transition whitespace-nowrap">
               + Create Alumni Card
             </button>
-            <button type="button" onclick="switchTab('chat')" class="px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold transition whitespace-nowrap">
-              💬 Ask in Chat →
+            <button type="button" onclick="openAskAlumniChat()" class="px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold transition whitespace-nowrap">
+              💬 Ask Alumni →
             </button>
           </div>
         </div>
@@ -1569,8 +1578,8 @@
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-2">
         <div>
-          <h3 class="text-base font-extrabold text-slate-900">👤 Student Account</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Sign in with your email and password to unlock notes, chat, weekly practice, and XP tracking.</p>
+          <h3 class="text-base font-extrabold text-slate-900">👤 Member &amp; Alumni Account</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Students (Year 1–4) and Alumni (graduates) can sign in or create a free account here.</p>
         </div>
         <button onclick="closeModal('profileModal')" class="text-xs font-bold text-slate-400 hover:text-slate-700 px-1.5 py-0.5">✕</button>
       </div>
@@ -1644,6 +1653,9 @@
 
       <!-- Auth Tabs (when signed out) -->
       <div id="authFormsPanel" class="mt-4 space-y-4">
+        <div id="alumniAuthWelcomeHint" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-300 text-[11px] text-amber-950 leading-snug">
+          <strong>🎓 Welcome NEF ELT Alumni!</strong> Create your free Alumni account with your graduation year (e.g., <strong>Alumni '23</strong>), or switch to <strong>Sign In</strong> above if you already registered.
+        </div>
         <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl">
           <button type="button" onclick="switchAuthTab('login')" id="authTab-login" class="py-1.5 rounded-lg text-[11px] font-bold bg-white text-blue-900 shadow-xs transition">Sign In</button>
           <button type="button" onclick="switchAuthTab('register')" id="authTab-register" class="py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition">Create Account</button>
@@ -2413,7 +2425,9 @@
       const map = {
         'Ders / Not Arayışı': 'Course / Note Request',
         'Sınav & Hazırlık': 'Exams & Prep',
-        'Genel Sohbet': 'General Chat'
+        'Genel Sohbet': 'General Chat',
+        'Mezunlara Sor': 'Ask Alumni',
+        'Ask Alumni': 'Ask Alumni'
       };
       return map[val] || val || 'General Chat';
     }
@@ -3513,45 +3527,73 @@
       const xpBarEl = document.getElementById('xpProgressBar');
       const badgesRow = document.getElementById('userActiveBadgesRow');
       const profileActionEl = document.getElementById('profileActionText');
+      const alumniQuickBtn = document.getElementById('alumniQuickSignInBtn');
+      const xpBarWrap = document.getElementById('homeXpBarWrap');
+      const xpCounterWrap = document.getElementById('homeXpCounterWrap');
+      const dailyCard = document.getElementById('dailyCheckInCard');
+      const alumniPracticeBanner = document.getElementById('alumniPracticeModeBanner');
       const guestHintEl = document.getElementById('guestHintBox');
 
+      const isSignedIn = Boolean(userProfile.isRegistered && studentToken);
+      const isAlumni = isSignedIn && isAlumniGrade(userProfile.grade);
+
+      if (alumniQuickBtn) alumniQuickBtn.classList.toggle('hidden', isSignedIn);
+      if (xpBarWrap) xpBarWrap.classList.toggle('hidden', isAlumni);
+      if (xpCounterWrap) xpCounterWrap.classList.toggle('hidden', isAlumni);
+      if (dailyCard) dailyCard.classList.toggle('hidden', isAlumni);
+      if (alumniPracticeBanner) alumniPracticeBanner.classList.toggle('hidden', !isAlumni);
+
       if (nameEl) nameEl.textContent = formatDisplayAuthor(userProfile.name);
-      if (gradeEl) gradeEl.textContent = formatGradeLabel(userProfile.grade);
+      if (gradeEl) {
+        if (isAlumni) {
+          gradeEl.textContent = `🎓 ${formatGradeLabel(userProfile.grade)}`;
+          gradeEl.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-300';
+        } else {
+          gradeEl.textContent = formatGradeLabel(userProfile.grade);
+          gradeEl.className = 'text-[11px] font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-900 border border-blue-100';
+        }
+      }
       if (avatarEl) avatarEl.textContent = formatDisplayAuthor(userProfile.name).charAt(0).toUpperCase();
       if (xpEl) xpEl.textContent = userProfile.xp;
 
-      const isAlumni = isAlumniGrade(userProfile.grade);
       const rank = getLoyaltyRankInfo(userProfile.xp);
-      if (rankEl) rankEl.textContent = isAlumni ? '🎓 Alumni Community Member' : rank.title;
+      if (rankEl) rankEl.textContent = isAlumni ? 'Alumni Community Member' : rank.title;
       const remaining = Math.max(0, rank.nextXp - userProfile.xp);
       if (xpToNextEl) {
-        xpToNextEl.textContent = isAlumni
-          ? 'Practice & Word Notebook Active'
-          : (userProfile.xp >= 20000
-            ? 'Max Loyalty Rank!'
-            : `${remaining} XP to ${rank.nextTitle}`);
+        xpToNextEl.textContent = userProfile.xp >= 20000
+          ? 'Max Loyalty Rank!'
+          : `${remaining} XP to ${rank.nextTitle}`;
       }
 
-      const pct = isAlumni
-        ? 100
-        : (rank.nextXp > rank.prevXp
-          ? Math.min(100, Math.round(((userProfile.xp - rank.prevXp) / (rank.nextXp - rank.prevXp)) * 100))
-          : 100);
+      const pct = rank.nextXp > rank.prevXp
+        ? Math.min(100, Math.round(((userProfile.xp - rank.prevXp) / (rank.nextXp - rank.prevXp)) * 100))
+        : 100;
       if (xpBarEl) xpBarEl.style.width = `${pct}%`;
 
       if (badgesRow) {
-        const userBadges = getActionBadgesForUser(userProfile);
-        badgesRow.innerHTML = userBadges.length > 0
-          ? userBadges.map(b => `<span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${b.cls}">${b.label}</span>`).join('')
-          : '<span class="text-[11px] text-slate-400">Mastery Badges: Earn them by completing portal activities</span>';
+        if (isAlumni) {
+          badgesRow.innerHTML = `
+            <button type="button" onclick="switchTab('alumni')" class="px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-[10.5px] font-bold transition">🎓 Alumni Network →</button>
+            <button type="button" onclick="openAskAlumniChat()" class="px-2.5 py-1 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-900 text-[10.5px] font-bold transition">💬 Ask Alumni →</button>
+          `;
+        } else {
+          const userBadges = getActionBadgesForUser(userProfile);
+          badgesRow.innerHTML = userBadges.length > 0
+            ? userBadges.map(b => `<span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${b.cls}">${b.label}</span>`).join('')
+            : '<span class="text-[11px] text-slate-400">Mastery Badges: Earn them by completing portal activities</span>';
+        }
       }
 
-      if (userProfile.isRegistered && studentToken) {
+      if (isSignedIn) {
         if (profileActionEl) profileActionEl.textContent = formatDisplayAuthor(userProfile.name);
-        if (guestHintEl) guestHintEl.innerHTML = `✅ Signed in as <strong>${escapeHtml(formatDisplayAuthor(userProfile.name))}</strong>. Your XP, saved words, and badges sync to the cloud.`;
+        if (guestHintEl) {
+          guestHintEl.innerHTML = isAlumni
+            ? `✅ Signed in as <strong>${escapeHtml(formatDisplayAuthor(userProfile.name))}</strong> (<strong>${escapeHtml(formatGradeLabel(userProfile.grade))}</strong>). Practice freely — Alumni mode has no XP pressure.`
+            : `✅ Signed in as <strong>${escapeHtml(formatDisplayAuthor(userProfile.name))}</strong>. Your XP, saved words, and badges sync to the cloud.`;
+        }
       } else {
-        if (profileActionEl) profileActionEl.textContent = 'Student Sign In';
-        if (guestHintEl) guestHintEl.innerHTML = `Sign in via <strong>Student Sign In</strong> (top right) to appear on the Leaderboard, save progress, and unlock notes, chat, and submissions.`;
+        if (profileActionEl) profileActionEl.innerHTML = '<span class="sm:hidden">Student</span><span class="hidden sm:inline">Student Sign In</span>';
+        if (guestHintEl) guestHintEl.innerHTML = `Sign in via <strong>Student Sign In</strong> or <strong>Alumni Sign In</strong> (top right) to unlock notes, Ask Alumni chat, and weekly practice.`;
       }
       if (typeof updateHomeDashboard === 'function') updateHomeDashboard();
     }
@@ -4177,19 +4219,23 @@
       note.earnedDiscussionXp = discXp;
 
       const authorName = note.author || '';
+      let authorIsAlumni = isAlumniGrade(note.grade);
       if (!isGuestAuthorName(authorName)) {
         const lbIdx = leaderboardData.findIndex(u => u.name.toLowerCase() === authorName.toLowerCase());
         if (lbIdx > -1) {
-          leaderboardData[lbIdx].xp = (Number(leaderboardData[lbIdx].xp) || 0) + totalXp;
-          applyMonthlyXpDelta(leaderboardData[lbIdx], totalXp);
+          authorIsAlumni = authorIsAlumni || isAlumniGrade(leaderboardData[lbIdx].grade);
+          if (!authorIsAlumni) {
+            leaderboardData[lbIdx].xp = (Number(leaderboardData[lbIdx].xp) || 0) + totalXp;
+            applyMonthlyXpDelta(leaderboardData[lbIdx], totalXp);
+          }
           leaderboardData[lbIdx].notesCount = (Number(leaderboardData[lbIdx].notesCount) || 0) + 1;
         } else {
           leaderboardData.push({
             id: Date.now(),
             name: authorName,
             grade: formatGradeLabel(note.grade || 'Year 1'),
-            xp: totalXp,
-            monthlyXp: totalXp,
+            xp: authorIsAlumni ? 0 : totalXp,
+            monthlyXp: authorIsAlumni ? 0 : totalXp,
             monthlyXpMonth: getTurkeyTodayInfo().monthKey,
             notesCount: 1,
             totalYdsCorrect: 0,
@@ -4198,8 +4244,10 @@
         }
 
         if (userProfile.isRegistered && userProfile.name.toLowerCase() === authorName.toLowerCase()) {
-          userProfile.xp = (Number(userProfile.xp) || 0) + totalXp;
-          applyMonthlyXpDelta(userProfile, totalXp);
+          if (!authorIsAlumni) {
+            userProfile.xp = (Number(userProfile.xp) || 0) + totalXp;
+            applyMonthlyXpDelta(userProfile, totalXp);
+          }
           userProfile.notesCount = (Number(userProfile.notesCount) || 0) + 1;
           updateProfileUI();
         }
@@ -4210,7 +4258,9 @@
       renderPendingNotesModal();
       renderFaculty();
       renderLeaderboard();
-      showToast(`✅ "${note.title}" approved and published! ${formatDisplayAuthor(authorName)} earned +${totalXp} XP.`);
+      showToast(authorIsAlumni
+        ? `✅ "${note.title}" approved and published! (Alumni contributor — no XP)`
+        : `✅ "${note.title}" approved and published! ${formatDisplayAuthor(authorName)} earned +${totalXp} XP.`);
     }
 
     function rejectPendingNote(noteId) {
@@ -4946,7 +4996,7 @@
             <div class="flex items-start justify-between gap-2 flex-wrap">
               <div class="space-y-1">
                 <div class="flex items-center gap-2 flex-wrap">
-                  <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-900 text-[10px] font-bold">${escapeHtml(formatChatCategory(msg.category))}</span>
+                  <span class="px-2 py-0.5 rounded ${formatChatCategory(msg.category) === 'Ask Alumni' ? 'bg-amber-50 border border-amber-300 text-amber-900' : 'bg-blue-50 text-blue-900'} text-[10px] font-bold">${escapeHtml(formatChatCategory(msg.category))}</span>
                   ${msg.topic && !isEditingMsg ? `<span class="text-xs font-extrabold text-slate-900">📌 ${escapeHtml(msg.topic)}</span>` : ''}
                   <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold">⏳ ${formatRemainingDays(msg.createdAt)}</span>
                 </div>
@@ -5111,8 +5161,11 @@
         reactions: {}
       });
 
-      userProfile.xp += COMMENT_PARTICIPATION_XP;
-      applyMonthlyXpDelta(userProfile, COMMENT_PARTICIPATION_XP);
+      const isAlumniCommenter = isAlumniGrade(userProfile.grade);
+      if (!isAlumniCommenter) {
+        userProfile.xp += COMMENT_PARTICIPATION_XP;
+        applyMonthlyXpDelta(userProfile, COMMENT_PARTICIPATION_XP);
+      }
       if (userProfile.isRegistered) {
         userProfile.communityContribCount = (Number(userProfile.communityContribCount) || 0) + 1;
       }
@@ -5121,7 +5174,9 @@
       updateProfileUI();
       renderArchive();
 
-      showToast(`💬 Comment added to the discussion! You earned +${COMMENT_PARTICIPATION_XP} XP.`);
+      showToast(isAlumniCommenter
+        ? '💬 Comment added to the discussion!'
+        : `💬 Comment added to the discussion! You earned +${COMMENT_PARTICIPATION_XP} XP.`);
     }
 
     function confirmDeleteNoteComment(noteId, commentId) {
@@ -5328,6 +5383,13 @@
       const resetNotice = document.getElementById('streakResetNotice');
       if (!grid) return;
 
+      const isAlumni = Boolean(userProfile.isRegistered && isAlumniGrade(userProfile.grade));
+      const cardEl = document.getElementById('dailyCheckInCard');
+      const bannerEl = document.getElementById('alumniPracticeModeBanner');
+      if (cardEl) cardEl.classList.toggle('hidden', isAlumni);
+      if (bannerEl) bannerEl.classList.toggle('hidden', !isAlumni);
+      if (isAlumni) return;
+
       const tr = ensureCurrentMonthStreak();
       const checkedCount = userProfile.checkedInDays.length;
 
@@ -5392,6 +5454,10 @@
 
     function claimDailyCheckIn() {
       if (!requireStudentSignIn('Please sign in or create an account to claim daily check-in XP!')) return;
+      if (isAlumniGrade(userProfile.grade)) {
+        showToast('Alumni accounts are in Practice Mode (no daily check-in XP).');
+        return;
+      }
       if (!studentCloudSynced) {
         showToast('Please wait a second while your account syncs...');
         return;
@@ -5727,19 +5793,24 @@
 
       const xpLabelEl = document.getElementById('ydsXpLabel');
       if (xpLabelEl) {
-        const qKey = getYdsQuestionAwardKey(currentYdsTrack, item);
-        const alreadySolved = Boolean(
-          userProfile.isRegistered &&
-          qKey &&
-          Array.isArray(userProfile.solvedQuestionKeys) &&
-          userProfile.solvedQuestionKeys.includes(qKey)
-        );
-        if (alreadySolved) {
-          xpLabelEl.textContent = '✓ Solved This Week (0 XP)';
-          xpLabelEl.className = 'text-xs font-extrabold text-emerald-700';
+        if (userProfile.isRegistered && isAlumniGrade(userProfile.grade)) {
+          xpLabelEl.textContent = '🎓 Practice Mode';
+          xpLabelEl.className = 'text-xs font-extrabold text-amber-800';
         } else {
-          xpLabelEl.textContent = '+50 XP';
-          xpLabelEl.className = 'text-xs font-extrabold text-amber-600';
+          const qKey = getYdsQuestionAwardKey(currentYdsTrack, item);
+          const alreadySolved = Boolean(
+            userProfile.isRegistered &&
+            qKey &&
+            Array.isArray(userProfile.solvedQuestionKeys) &&
+            userProfile.solvedQuestionKeys.includes(qKey)
+          );
+          if (alreadySolved) {
+            xpLabelEl.textContent = '✓ Solved This Week (0 XP)';
+            xpLabelEl.className = 'text-xs font-extrabold text-emerald-700';
+          } else {
+            xpLabelEl.textContent = '+50 XP';
+            xpLabelEl.className = 'text-xs font-extrabold text-amber-600';
+          }
         }
       }
 
@@ -5799,23 +5870,28 @@
         dailyStudyStats.correct += 1;
         const qKey = getYdsQuestionAwardKey(currentYdsTrack, item);
         if (userProfile.isRegistered) {
-          if (!Array.isArray(userProfile.solvedQuestionKeys)) userProfile.solvedQuestionKeys = [];
-          const alreadySolved = Boolean(qKey && userProfile.solvedQuestionKeys.includes(qKey));
-          if (!alreadySolved) {
-            if (qKey) userProfile.solvedQuestionKeys.push(qKey);
-            userProfile.xp += 50;
-            applyMonthlyXpDelta(userProfile, 50);
-            userProfile.totalYdsCorrect = (Number(userProfile.totalYdsCorrect) || 0) + 1;
-            expBox.innerHTML = `<div class="font-extrabold text-emerald-700 mb-1">✅ Correct Answer! (+50 XP)</div>${item.explanation}`;
-            showToast('Correct answer! You earned +50 XP.');
-            const xpLabelEl = document.getElementById('ydsXpLabel');
-            if (xpLabelEl) {
-              xpLabelEl.textContent = '✓ Solved This Week (0 XP)';
-              xpLabelEl.className = 'text-xs font-extrabold text-emerald-700';
-            }
+          if (isAlumniGrade(userProfile.grade)) {
+            expBox.innerHTML = `<div class="font-extrabold text-emerald-700 mb-1">✅ Correct Answer! (Alumni Practice Mode)</div>${item.explanation}`;
+            showToast('Correct answer! (Alumni Practice Mode — no XP)');
           } else {
-            expBox.innerHTML = `<div class="font-extrabold text-emerald-700 mb-1">✅ Correct! (Already solved this week — Practice Mode, +0 XP)</div>${item.explanation}`;
-            showToast('Correct! Already solved this week (practice mode, no extra XP).');
+            if (!Array.isArray(userProfile.solvedQuestionKeys)) userProfile.solvedQuestionKeys = [];
+            const alreadySolved = Boolean(qKey && userProfile.solvedQuestionKeys.includes(qKey));
+            if (!alreadySolved) {
+              if (qKey) userProfile.solvedQuestionKeys.push(qKey);
+              userProfile.xp += 50;
+              applyMonthlyXpDelta(userProfile, 50);
+              userProfile.totalYdsCorrect = (Number(userProfile.totalYdsCorrect) || 0) + 1;
+              expBox.innerHTML = `<div class="font-extrabold text-emerald-700 mb-1">✅ Correct Answer! (+50 XP)</div>${item.explanation}`;
+              showToast('Correct answer! You earned +50 XP.');
+              const xpLabelEl = document.getElementById('ydsXpLabel');
+              if (xpLabelEl) {
+                xpLabelEl.textContent = '✓ Solved This Week (0 XP)';
+                xpLabelEl.className = 'text-xs font-extrabold text-emerald-700';
+              }
+            } else {
+              expBox.innerHTML = `<div class="font-extrabold text-emerald-700 mb-1">✅ Correct! (Already solved this week — Practice Mode, +0 XP)</div>${item.explanation}`;
+              showToast('Correct! Already solved this week (practice mode, no extra XP).');
+            }
           }
           recordPracticeOutcome(currentYdsTrack, item, true);
           updateProfileUI();
@@ -6501,8 +6577,10 @@
       });
     }
 
-    function openProfileModal(defaultTab = 'login') {
+    function openProfileModal(defaultTab = 'login', fromAlumniQuick = false) {
       showAuthError('');
+      const hint = document.getElementById('alumniAuthWelcomeHint');
+      if (hint) hint.classList.toggle('hidden', !fromAlumniQuick);
       const signedInPanel = document.getElementById('memberSignedInPanel');
       const authFormsPanel = document.getElementById('authFormsPanel');
       if (userProfile.isRegistered && studentToken) {
@@ -9202,6 +9280,29 @@
       return '';
     }
 
+    function openAlumniQuickAuth() {
+      openProfileModal('register', true);
+      setTimeout(() => {
+        const sel = document.getElementById('regGrade');
+        if (sel) {
+          sel.value = 'Alumni';
+          toggleRegGradYear();
+        }
+      }, 20);
+    }
+
+    function openAskAlumniChat() {
+      switchTab('chat');
+      filterChatCategory('Ask Alumni');
+      const sel = document.getElementById('chatCategorySelect');
+      if (sel) sel.value = 'Ask Alumni';
+      const inp = document.getElementById('chatMessageInput');
+      if (inp) {
+        inp.placeholder = 'Ask NEF ELT Alumni about KPSS, MA/PhD, teaching abroad, or career advice...';
+        setTimeout(() => inp.focus(), 120);
+      }
+    }
+
     function handleAlumniPrimaryCta() {
       if (isAdmin) {
         activePendingTab = 'alumni';
@@ -9413,7 +9514,7 @@
               ${hasEmail ? `<a href="mailto:${escapeHtml(p.contactEmail)}" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-900 text-[11px] font-bold transition">✉️ Email</a>` : ''}
               ${hasLinkedin ? `<a href="${escapeHtml(p.linkedinUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-900 text-[11px] font-bold transition">🔗 LinkedIn</a>` : ''}
               ${hasWeb ? `<a href="${escapeHtml(p.websiteUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[11px] font-bold transition">🌐 Website</a>` : ''}
-              ${!hasAnyContact ? `<button type="button" onclick="switchTab('chat')" class="text-[11px] font-semibold text-slate-500 hover:text-blue-900 hover:underline">💬 Connect publicly via Chat &amp; Q&amp;A</button>` : ''}
+              ${!hasAnyContact ? `<button type="button" onclick="openAskAlumniChat()" class="text-[11px] font-bold text-amber-800 hover:text-blue-900 hover:underline">💬 Ask Alumni in Chat →</button>` : ''}
             </div>
           </div>
         `;
