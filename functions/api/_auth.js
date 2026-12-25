@@ -228,12 +228,25 @@ export function normalizeMemberGrade(rawGrade, rawGradYear = "") {
   if (["Year 1", "Year 2", "Year 3", "Year 4"].includes(g)) return g;
   if (/^alumni$/i.test(g)) {
     const yr = String(rawGradYear || "").trim();
-    if (/^(19[7-9]\d|20[0-3]\d)$/.test(yr)) return `Alumni · ${yr}`;
+    if (/^(19[7-9]\d|20[0-3]\d)$/.test(yr)) return `Alumni '${yr.slice(-2)}`;
+    const shortM = yr.match(/^['’]?(\d{2})$/);
+    if (shortM) return `Alumni '${shortM[1]}`;
     return "Alumni";
   }
-  const m = g.match(/^alumni\s*[·\-•(]?\s*(19[7-9]\d|20[0-3]\d)\s*\)?$/i);
-  if (m) return `Alumni · ${m[1]}`;
+  const m = g.match(/^alumni\s*[·\-•('’]?\s*(19[7-9]\d|20[0-3]\d)\s*\)?$/i);
+  if (m) return `Alumni '${m[1].slice(-2)}`;
+  const mShort = g.match(/^alumni\s*['’]\s*(\d{2})$/i);
+  if (mShort) return `Alumni '${mShort[1]}`;
   return null;
+}
+
+export function expandAlumniYear(gradeOrYear) {
+  const s = String(gradeOrYear || "").trim();
+  const mFull = s.match(/(19[7-9]\d|20[0-3]\d)/);
+  if (mFull) return mFull[1];
+  const mShort = s.match(/['’](\d{2})\b/);
+  if (mShort) return Number(mShort[1]) <= 35 ? `20${mShort[1]}` : `19${mShort[1]}`;
+  return "";
 }
 
 export function isAlumniGrade(grade) {

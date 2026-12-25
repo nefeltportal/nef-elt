@@ -1607,7 +1607,7 @@
           <div id="changeGradYearWrap" class="hidden space-y-1">
             <label class="block text-[11px] font-bold text-slate-700">Graduation Year (Optional)</label>
             <input type="number" id="changeGradYearInput" min="1970" max="2035" placeholder="e.g., 2022" class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
-            <p class="text-[10px] text-slate-500">Shown next to your name as <strong>Alumni · YYYY</strong> (leave blank for just <strong>Alumni</strong>).</p>
+            <p class="text-[10px] text-slate-500">Shown next to your name as <strong>Alumni '22</strong> (leave blank for just <strong>Alumni</strong>).</p>
           </div>
           <p id="changeGradeMsg" class="hidden p-2 rounded-lg text-[11px] font-semibold"></p>
         </div>
@@ -1683,7 +1683,7 @@
           <div id="regGradYearWrap" class="hidden space-y-1">
             <label class="block text-xs font-bold text-slate-700">Graduation Year (Optional)</label>
             <input type="number" id="regGradYear" min="1970" max="2035" placeholder="e.g., 2022" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
-            <p class="text-[10px] text-slate-500">Shown as <strong>Alumni · YYYY</strong>. Leave blank if you prefer not to list a year.</p>
+            <p class="text-[10px] text-slate-500">Shown as <strong>Alumni '22</strong>. Leave blank if you prefer not to list a year.</p>
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Email *</label>
@@ -2366,6 +2366,10 @@
 
     function formatGradeLabel(g) {
       const val = String(g || '').trim();
+      const mFull = val.match(/^alumni\s*[·\-•('’]?\s*(19[7-9]\d|20[0-3]\d)\s*\)?$/i);
+      if (mFull) return `Alumni '${mFull[1].slice(-2)}`;
+      const mShort = val.match(/^alumni\s*['’]\s*(\d{2})$/i);
+      if (mShort) return `Alumni '${mShort[1]}`;
       const map = {
         '1. Sınıf': 'Year 1',
         '2. Sınıf': 'Year 2',
@@ -2383,8 +2387,12 @@
     }
 
     function extractAlumniYear(g) {
-      const m = String(g || '').match(/(19[7-9]\d|20[0-3]\d)/);
-      return m ? m[1] : '';
+      const s = String(g || '');
+      const mFull = s.match(/(19[7-9]\d|20[0-3]\d)/);
+      if (mFull) return mFull[1];
+      const mShort = s.match(/['’](\d{2})\b/);
+      if (mShort) return Number(mShort[1]) <= 35 ? `20${mShort[1]}` : `19${mShort[1]}`;
+      return '';
     }
 
     function renderGradePill(g) {
@@ -4072,7 +4080,7 @@
             <div class="flex items-start justify-between gap-2 flex-wrap">
               <div class="space-y-1">
                 <div class="flex items-center gap-2 flex-wrap">
-                  <span class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-300 text-amber-900 text-[10px] font-bold">🎓 ${escapeHtml(p.gradYear ? 'Class of ' + p.gradYear : 'Alumni')}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-300 text-amber-900 text-[10px] font-bold">🎓 ${escapeHtml(p.gradYear ? "Alumni '" + String(p.gradYear).slice(-2) : 'Alumni')}</span>
                   <span class="text-xs font-extrabold text-slate-900">${escapeHtml(p.name || '-')}</span>
                   <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-semibold">${escapeHtml(p.sector || '')}</span>
                 </div>
@@ -9368,7 +9376,7 @@
 
       listEl.innerHTML = visible.map(p => {
         const isMine = userProfile.isRegistered && Number(p.userId) === Number(userProfile.userId);
-        const yearBadge = p.gradYear ? `Class of ${escapeHtml(p.gradYear)}` : 'Alumni';
+        const yearBadge = p.gradYear ? `Alumni '${escapeHtml(String(p.gradYear).slice(-2))}` : 'Alumni';
         const initial = String(p.name || 'A').trim().charAt(0).toUpperCase();
         const hasEmail = p.contactEmail && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(p.contactEmail);
         const hasLinkedin = p.linkedinUrl && /^https:\/\//i.test(p.linkedinUrl);

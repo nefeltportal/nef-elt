@@ -1,4 +1,4 @@
-import { getRequestAuth, jsonResponse, normalizeMemberGrade, signStudentToken } from "../_auth.js";
+import { expandAlumniYear, getRequestAuth, jsonResponse, normalizeMemberGrade, signStudentToken } from "../_auth.js";
 
 const MAX_GRADE_CHANGES = 5;
 
@@ -82,17 +82,17 @@ export async function onRequestPost({ request, env }) {
     }
 
     // Sync graduation year into alumniProfiles if user has an alumni card
-    const yearMatch = nextGrade.match(/(19[7-9]\d|20[0-3]\d)/);
-    if (yearMatch) {
+    const expandedYear = expandAlumniYear(nextGrade);
+    if (expandedYear) {
       try {
         const apRow = await env.DB.prepare("SELECT data_json FROM portal_state WHERE key = 'alumniProfiles'").first();
         const ap = JSON.parse(apRow?.data_json || "[]");
         if (Array.isArray(ap)) {
           let apChanged = false;
           const nextAp = ap.map((p) => {
-            if (p && Number(p.userId) === Number(user.id) && p.gradYear !== yearMatch[1]) {
+            if (p && Number(p.userId) === Number(user.id) && p.gradYear !== expandedYear) {
               apChanged = true;
-              return { ...p, gradYear: yearMatch[1], updatedAt: now };
+              return { ...p, gradYear: expandedYear, updatedAt: now };
             }
             return p;
           });
