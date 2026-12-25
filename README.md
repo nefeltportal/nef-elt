@@ -7,7 +7,7 @@ Balıkesir Üniversitesi, Necatibey Eğitim Fakültesi, İngiliz Dili Eğitimi (
 - **Altyapı:** Cloudflare Pages + Pages Functions + Cloudflare D1 (ücretsiz katman · **aylık 500 kod/tasarım yayını hakkı**; günlük site içi yönetim işlemleri bu kotadan düşmez)
 - **Domain Bilgisi:** `nefelt.com` Cloudflare Registrar üzerinden kayıtlıdır (**25 Aralık 2027** tarihine kadar geçerli, yıllık ~$11.17, **otomatik yenileme kapalı**).
 
-> **Not:** Kök dizindeki eski `index.html`, `v2.html` ve `logo.png` dosyaları ile `cloudflare-v2` dalı arşiv ve yedek amaçlı olarak **silinmeden ve değiştirilmeden** korunmaktadır. Aktif site `public/` ve `functions/` klasörlerinden çalışır.
+> **Not:** Aktif portal tamamen `public/` (arayüz) ve `functions/` (sunucu API) klasörlerinden çalışır; tüm geliştirme ve yayınlar tek temiz ana dal olan **`main`** üzerinden yürütülür.
 
 ---
 
@@ -19,8 +19,6 @@ Balıkesir Üniversitesi, Necatibey Eğitim Fakültesi, İngiliz Dili Eğitimi (
 | `functions/api/` | Sunucu tarafı API uç noktaları (öğrenci girişi/kayıt/hesap silme, ziyaretçi modu koruması, veritabanı senkronizasyonu, aylık liderlik sıfırlama ve şampiyon kaydı, ardışık seri ve 15 dk mesaj düzenleme doğrulaması, haftalık YDS paketleri, etkinlik fotoğrafları ve admin işlemleri). |
 | `schema.sql` | Cloudflare D1 veritabanı tablo şeması. |
 | `wrangler.toml` | Cloudflare Pages ve D1 veritabanı bağlantı ayarları. |
-| `index.html`, `v2.html`, `logo.png` | Eski sürümden kalan arşiv/yedek dosyaları (aktif siteden bağımsızdır). |
-| `cloudflare-v2` (dal / branch) | Taşıma sürecinden kalan ek yedek dalı. Ana geliştirme ve yayın dalı **`main`** dalıdır. |
 
 > **Önemli Geliştirici / Antigravity Notu:** `public/index.html` artık ağır `cdn.tailwindcss.com` yerine önceden derlenmiş **`public/styles.css`** dosyasını kullanır. `public/index.html` içinde yeni Tailwind sınıfları eklendiğinde yayınlamadan önce **Tailwind CSS v3.4.17** ile `public/styles.css` yeniden derlenmelidir.
 
