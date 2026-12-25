@@ -23,7 +23,7 @@ export async function purgeUserAccount(db, user) {
 
   const { results } = await db
     .prepare(
-      "SELECT key, data_json FROM portal_state WHERE key IN ('leaderboard', 'monthlyChampions', 'notes', 'chatMessages', 'announcements', 'jobs', 'mediaPosts')"
+      "SELECT key, data_json FROM portal_state WHERE key IN ('leaderboard', 'monthlyChampions', 'notes', 'chatMessages', 'announcements', 'jobs', 'mediaPosts', 'alumniProfiles')"
     )
     .all();
 
@@ -246,6 +246,39 @@ export async function purgeUserAccount(db, user) {
         .bind(JSON.stringify(nextMedia), now)
         .run();
     }
+  }
+
+  // 6. Remove deleted user's Alumni Network profile card (KVKK erasure)
+  if (stateMap.has("alumniProfiles")) {
+    const ap = stateMap.get("alumniProfiles");
+    const nextAp = ap.filter((p) => {
+      if (!p || typeof p !== "object") return false;
+      const matchesId = p.userId != null && Number(p.userId) === userId;
+      const matchesName = p.userId == null && Boolean(targetNorm && norm(p.name) === targetNorm);
+      return !(matchesId || matchesName);
+    });
+    if (nextAp.length !== ap.length) {
+      anonymizedCollections.push("alumniProfiles");
+      await db
+        .prepare(
+          "INSERT INTO portal_state (key, data_json, updated_at) VALUES ('alumniProfiles', ?, ?) " +
+            "ON CONFLICT(key) DO UPDATE SET data_json=excluded.data_json, updated_at=excluded.updated_at"
+        )
+        .bind(JSON.stringify(nextAp), now)
+        .run();
+    }
+  }
+
+  // 7. Anonymize department_memories authored by deleted user (safe if table not yet created)
+  try {
+    await db
+      .prepare(
+        "UPDATE department_memories SET author_name = ?, author_user_id = NULL WHERE author_user_id = ? OR LOWER(author_name) = ?"
+      )
+      .bind(DELETED_LABEL, userId, targetNorm)
+      .run();
+  } catch {
+    // Table may not exist yet
   }
 
   return { leaderboardRemoved, anonymizedCollections };

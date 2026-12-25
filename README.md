@@ -30,7 +30,9 @@ Balıkesir Üniversitesi, Necatibey Eğitim Fakültesi, İngiliz Dili Eğitimi (
 - **İkili Liderlik Tablosu (`This Month` & `All-Time`):** `This Month` her ayın 1'inde otomatik olarak 0'dan başlar; geçen ayın birincisi otomatik olarak **`👑 Monthly Champion`** vitrinine kaydedilir ve profil rozetini alır. Kalıcı `All-Time` XP ve 7 uzun vadeli akademik rütbe asla silinmez.
 - **Ardışık Günlük Giriş Serisi (Consecutive Streak):** Günlük girişler ardışık olduğunda seri ilerler (`1 → 2 → ... → 30`, 5'in katlarında +75 XP, 30. günde +100 XP). Gün kaçırılırsa takvim 1. Gün'den başlar ancak **kazanılan XP korunur**.
 - **15 Dakika Yazar Düzenleme (`Edit`):** **Chat & Q&A** (ana mesaj + yanıtlar) ve **Video & Podcast** yorumlarında yalnızca mesajı atan kişi ilk **15 dakika** içinde satır içi düzenleme yapabilir. Kontrol sunucu tarafında (`authorUserId` + `createdAt`) yapılır, **`(edited)`** etiketi eklenir ve **0 XP** verir.
-- **Sunucu Korumalı XP & Ziyaretçi Gizliliği:** YDS soruları haftada en fazla 1 kez, günlük giriş günde en fazla 1 kez puan verir. Giriş yapmamış ziyaretçiler ders notlarını, sohbeti, duyuruları, ilanları ve Video & Podcast içeriklerini göremez.
+- **Mezun Ağı (`Alumni Network`):** Mezunlar `Alumni` statüsüyle (opsiyonel dinamik mezuniyet yılıyla, ör. `Alumni · 2022`) kayıt olur; **Admin onaylı** profil kartlarında şehir, kurum, tavsiye ve tamamen opsiyonel E-posta / LinkedIn / Web bağlantıları paylaşır (özel DM yoktur, aktif öğrenci liderlik yarışının dışında tutulur).
+- **Projeler, Posterler & Bölüm Anıları (`Projects & Memories`):** Hocaların toplumsal projeleri, seminer posterleri (tam ekran büyütmeli Lightbox) ve öğrencilerle anılar ayrı `department_memories` tablosu ve `/api/memories` uç noktasıyla hızlı ve ücretsiz çalışır.
+- **Sunucu Korumalı XP & Ziyaretçi Gizliliği:** YDS soruları haftada en fazla 1 kez, günlük giriş günde en fazla 1 kez puan verir. Giriş yapmamış ziyaretçiler ders notlarını, sohbeti, duyuruları, ilanları, Video & Podcast, Alumni Network ve Projects & Memories içeriklerini göremez.
 
 ---
 
@@ -38,8 +40,8 @@ Balıkesir Üniversitesi, Necatibey Eğitim Fakültesi, İngiliz Dili Eğitimi (
 
 Sağ üstteki **`🔒 Admin Login`** butonundan giriş yaptığınızda tepede ince, tek satırlık bir Admin çubuğu (**`ADMIN · Pending · Members · Tools ▾ · Sign Out`**) açılır. **`Tools ▾`** panelinde 6 araç bulunur:
 
-1. **`📋 Pending Approvals` (Onay Merkezi):** Kategori sekmeli (en yeniden eskiye sıralı) **5 içerik türünü** (ders notları, bildirilen YDS soruları, duyuru önerileri, iş/özel ders ilanları ve **Video & Podcast önerileri**) onaylayın veya silin.
-2. **`👥 Members & Passwords` (Üye Rehberi & Hedef Kitle Özeti):** **Total + Year 1–4** canlı özet kartları, **`All Members`** ve **`By Academic Year`** görünümleri, **`Save Year & Reset 5/5`**, **`🔑 Temp Password`** ve KVKK uyumlu kalıcı **`🗑️ Delete`** (`Deleted Member` anonimleştirmesi notlar, sohbet, duyuru, ilan, Video & Podcast ve **aylık şampiyon arşivini** kapsar).
+1. **`📋 Pending Approvals` (Onay Merkezi):** Kategori sekmeli (en yeniden eskiye sıralı) **7 içerik türünü** (ders notları, bildirilen YDS soruları, duyuru önerileri, iş/özel ders ilanları, **Video & Podcast önerileri**, **Alumni kartları** ve **Projects & Memories**) onaylayın veya silin.
+2. **`👥 Members & Passwords` (Üye Rehberi & Hedef Kitle Özeti):** **Total + Year 1–4 + Alumni** canlı özet kartları, **`All Members`** ve **`By Academic Year`** görünümleri, **`Save Year & Reset 5/5`**, **`🔑 Temp Password`** ve KVKK uyumlu kalıcı **`🗑️ Delete`** (`Deleted Member` anonimleştirmesi notlar, sohbet, duyuru, ilan, Video & Podcast, Projects & Memories ve **aylık şampiyon arşivini** kapsar; Alumni kartı kalıcı silinir).
 3. **`📸 Event Photos` (En Fazla 12 Fotoğraf):** Ana sayfadaki etkinlik köşesine fotoğraf yükleyin veya silin (`12/12` sınırında kırmızı uyarı ve otomatik kilit).
 4. **`📥 Weekly YDS Pool`:** Haftalık 50 Vocab + 50 Skills soru paketlerini yönetin (her Pazartesi UTC+3 otomatik döner; öğrenci kelime defteri sabit kalır).
 5. **`☁️ Cloud & Sync`:** Cloudflare D1 veritabanı bağlantı durumunu kontrol edin.

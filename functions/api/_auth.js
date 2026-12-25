@@ -223,6 +223,23 @@ export function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email || "").trim().toLowerCase());
 }
 
+export function normalizeMemberGrade(rawGrade, rawGradYear = "") {
+  const g = String(rawGrade || "").trim();
+  if (["Year 1", "Year 2", "Year 3", "Year 4"].includes(g)) return g;
+  if (/^alumni$/i.test(g)) {
+    const yr = String(rawGradYear || "").trim();
+    if (/^(19[7-9]\d|20[0-3]\d)$/.test(yr)) return `Alumni · ${yr}`;
+    return "Alumni";
+  }
+  const m = g.match(/^alumni\s*[·\-•(]?\s*(19[7-9]\d|20[0-3]\d)\s*\)?$/i);
+  if (m) return `Alumni · ${m[1]}`;
+  return null;
+}
+
+export function isAlumniGrade(grade) {
+  return /^alumni\b/i.test(String(grade || "").trim());
+}
+
 export function getTurkeyDateInfo(nowMs = Date.now()) {
   // Turkey is permanently UTC+3 (no DST)
   const trDate = new Date(nowMs + 3 * 60 * 60 * 1000);

@@ -1,4 +1,4 @@
-import { getRequestAuth, getTurkeyDateInfo, jsonResponse } from "./_auth.js";
+import { getRequestAuth, getTurkeyDateInfo, isAlumniGrade, isValidEmail, jsonResponse } from "./_auth.js";
 
 const ALL_KEYS = [
   "faculty",
@@ -13,9 +13,78 @@ const ALL_KEYS = [
   "announcements",
   "jobs",
   "mediaPosts",
+  "alumniProfiles",
 ];
 
 const ADMIN_ONLY_KEYS = ["faculty", "courses", "ydsQuestions", "ydsSkills", "monthlyChampions"];
+
+const ALUMNI_SECTORS = [
+  "MEB / Public School",
+  "Private School / Language Course",
+  "Academia / MA & PhD",
+  "Abroad / International",
+  "Freelance / Other",
+];
+
+function sanitizeHttpsUrl(raw) {
+  const s = String(raw || "").trim().slice(0, 300);
+  return /^https:\/\/[^\s]+$/i.test(s) ? s : "";
+}
+
+function mergeAlumniProfiles(existing, incoming, actorUser, nowMs = Date.now()) {
+  const exArr = Array.isArray(existing) ? existing : [];
+  const incArr = Array.isArray(incoming) ? incoming : [];
+  const actorId = Number(actorUser?.id);
+  const others = exArr.filter((p) => p && Number(p.userId) !== actorId);
+  const prev = exArr.find((p) => p && Number(p.userId) === actorId) || null;
+  const myIncoming = incArr.find((p) => p && Number(p.userId) === actorId) || null;
+
+  // Self-removal under KVKK: if actor previously had a card and omitted it, remove ONLY their card
+  if (!myIncoming) {
+    return others;
+  }
+
+  const rawYear = String(myIncoming.gradYear || "").trim();
+  const fallbackYearMatch = String(actorUser?.grade || "").match(/(19[7-9]\d|20[0-3]\d)/);
+  const gradYear = /^(19[7-9]\d|20[0-3]\d)$/.test(rawYear)
+    ? rawYear
+    : fallbackYearMatch
+    ? fallbackYearMatch[1]
+    : "";
+  const city = String(myIncoming.city || "").trim().slice(0, 80);
+  const sector = ALUMNI_SECTORS.includes(myIncoming.sector)
+    ? myIncoming.sector
+    : ALUMNI_SECTORS[0];
+  const roleTitle = String(myIncoming.roleTitle || "").trim().slice(0, 120);
+  const bio = String(myIncoming.bio || "").trim().slice(0, 500);
+  const rawEmail = String(myIncoming.contactEmail || "").trim().toLowerCase().slice(0, 120);
+  const contactEmail = rawEmail && isValidEmail(rawEmail) ? rawEmail : "";
+  const linkedinUrl = sanitizeHttpsUrl(myIncoming.linkedinUrl);
+  const websiteUrl = sanitizeHttpsUrl(myIncoming.websiteUrl);
+
+  if (!prev && !roleTitle) {
+    return others;
+  }
+
+  const updated = {
+    id: prev?.id || nowMs,
+    userId: actorUser.id,
+    name: actorUser.name,
+    gradYear,
+    city,
+    sector,
+    roleTitle: roleTitle || prev?.roleTitle || "",
+    bio,
+    contactEmail,
+    linkedinUrl,
+    websiteUrl,
+    status: prev && prev.status === "approved" ? "approved" : "pending",
+    createdAt: prev?.createdAt || nowMs,
+    updatedAt: nowMs,
+  };
+
+  return [updated, ...others];
+}
 
 function isGuestOrDeletedName(name) {
   const n = String(name || "").trim().toLowerCase();
@@ -75,7 +144,7 @@ function applyMonthlyRollover(state, nowMs = Date.now()) {
       if (existingMonths.has(mKey)) continue;
       const candidates = outdatedByMonth
         .get(mKey)
-        .filter((u) => (Number(u.monthlyXp) || 0) > 0 && !isGuestOrDeletedName(u.name));
+        .filter((u) => (Number(u.monthlyXp) || 0) > 0 && !isGuestOrDeletedName(u.name) && !isAlumniGrade(u.grade));
       if (candidates.length === 0) continue;
 
       candidates.sort((a, b) => {
@@ -861,6 +930,7 @@ export async function onRequestGet({ request, env }) {
           announcements: [],
           jobs: [],
           mediaPosts: [],
+          alumniProfiles: [],
           flaggedQuestions: [],
         },
         200
@@ -887,6 +957,9 @@ export async function onRequestGet({ request, env }) {
           announcements: state.announcements,
           jobs: state.jobs,
           mediaPosts: state.mediaPosts,
+          alumniProfiles: (state.alumniProfiles || []).filter(
+            (p) => p && (p.status === "approved" || Number(p.userId) === Number(auth.user.id))
+          ),
           flaggedQuestions: [],
         },
         200
@@ -912,6 +985,7 @@ export async function onRequestGet({ request, env }) {
         announcements: state.announcements,
         jobs: state.jobs,
         mediaPosts: state.mediaPosts,
+        alumniProfiles: state.alumniProfiles || [],
         flaggedQuestions: state.flaggedQuestions,
       },
       200
@@ -999,6 +1073,15 @@ export async function onRequestPost({ request, env }) {
           upsertStmt.bind(
             "mediaPosts",
             JSON.stringify(mergeMediaPosts(current.mediaPosts, body.mediaPosts, actorName, auth.user, now)),
+            now
+          )
+        );
+      }
+      if (Array.isArray(body.alumniProfiles)) {
+        statements.push(
+          upsertStmt.bind(
+            "alumniProfiles",
+            JSON.stringify(mergeAlumniProfiles(current.alumniProfiles, body.alumniProfiles, auth.user, now)),
             now
           )
         );

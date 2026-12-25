@@ -3,6 +3,7 @@ import {
   hashPassword,
   isValidEmail,
   jsonResponse,
+  normalizeMemberGrade,
   randomSalt,
   signStudentToken,
 } from "../_auth.js";
@@ -18,10 +19,16 @@ export async function onRequestPost({ request, env }) {
   }
 
   const name = String(body?.name || "").trim();
-  const grade = String(body?.grade || "Year 1").trim();
+  const grade = normalizeMemberGrade(body?.grade || "Year 1", body?.gradYear || "");
   const email = String(body?.email || "").trim().toLowerCase();
   const password = String(body?.password || "");
 
+  if (!grade) {
+    return jsonResponse(
+      { ok: false, error: "Please select a valid academic year (Year 1–4) or Alumni (with optional 4-digit graduation year)." },
+      400
+    );
+  }
   if (name.length < 2 || name.length > 60) {
     return jsonResponse({ ok: false, error: "Please enter your full name (2–60 characters)." }, 400);
   }

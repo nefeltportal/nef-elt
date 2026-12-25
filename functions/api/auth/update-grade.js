@@ -1,6 +1,5 @@
-import { getRequestAuth, jsonResponse, signStudentToken } from "../_auth.js";
+import { getRequestAuth, jsonResponse, normalizeMemberGrade, signStudentToken } from "../_auth.js";
 
-const VALID_GRADES = ["Year 1", "Year 2", "Year 3", "Year 4"];
 const MAX_GRADE_CHANGES = 5;
 
 export async function onRequestPost({ request, env }) {
@@ -18,9 +17,9 @@ export async function onRequestPost({ request, env }) {
     return jsonResponse({ ok: false, error: "Invalid JSON body" }, 400);
   }
 
-  const nextGrade = String(body?.grade || "").trim();
-  if (!VALID_GRADES.includes(nextGrade)) {
-    return jsonResponse({ ok: false, error: "Please choose a valid academic year (Year 1–4)." }, 400);
+  const nextGrade = normalizeMemberGrade(body?.grade, body?.gradYear);
+  if (!nextGrade) {
+    return jsonResponse({ ok: false, error: "Please choose a valid academic year (Year 1–4) or Alumni." }, 400);
   }
 
   try {
@@ -80,6 +79,35 @@ export async function onRequestPost({ request, env }) {
       }
     } catch {
       // Non-fatal if leaderboard sync fails
+    }
+
+    // Sync graduation year into alumniProfiles if user has an alumni card
+    const yearMatch = nextGrade.match(/(19[7-9]\d|20[0-3]\d)/);
+    if (yearMatch) {
+      try {
+        const apRow = await env.DB.prepare("SELECT data_json FROM portal_state WHERE key = 'alumniProfiles'").first();
+        const ap = JSON.parse(apRow?.data_json || "[]");
+        if (Array.isArray(ap)) {
+          let apChanged = false;
+          const nextAp = ap.map((p) => {
+            if (p && Number(p.userId) === Number(user.id) && p.gradYear !== yearMatch[1]) {
+              apChanged = true;
+              return { ...p, gradYear: yearMatch[1], updatedAt: now };
+            }
+            return p;
+          });
+          if (apChanged) {
+            await env.DB.prepare(
+              "INSERT INTO portal_state (key, data_json, updated_at) VALUES ('alumniProfiles', ?, ?) " +
+                "ON CONFLICT(key) DO UPDATE SET data_json=excluded.data_json, updated_at=excluded.updated_at"
+            )
+              .bind(JSON.stringify(nextAp), now)
+              .run();
+          }
+        }
+      } catch {
+        // Non-fatal
+      }
     }
 
     const safeUser = {

@@ -25,7 +25,7 @@
   <meta name="twitter:description" content="Course archive, weekly YDS Vocab & Skills practice, live Q&A, leaderboard & career board." />
   <meta name="twitter:image" content="https://nefelt.com/og-image.png" />
 
-  <link rel="stylesheet" href="styles.css?v=20261225" />
+  <link rel="stylesheet" href="styles.css?v=20261225b" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -295,6 +295,12 @@
         <span class="flex items-center gap-2.5"><span class="text-sm">💼</span> <span>Tutoring & Jobs Board</span></span>
         <span id="jobsUnreadDot" class="hidden w-2.5 h-2.5 rounded-full bg-red-600 ring-2 ring-white animate-pulse" title="New tutoring / job posting available"></span>
       </button>
+      <button type="button" onclick="switchTab('alumni')" id="tab-alumni" class="tab-btn w-full px-3.5 py-2.5 rounded-xl text-xs font-bold text-left flex items-center gap-2.5 text-slate-700 hover:bg-slate-100 transition">
+        <span class="text-sm">🎓</span> <span>Alumni Network</span>
+      </button>
+      <button type="button" onclick="switchTab('memories')" id="tab-memories" class="tab-btn w-full px-3.5 py-2.5 rounded-xl text-xs font-bold text-left flex items-center gap-2.5 text-slate-700 hover:bg-slate-100 transition">
+        <span class="text-sm">🏛️</span> <span>Projects &amp; Memories</span>
+      </button>
 
       <div class="pt-4 mt-4 border-t border-slate-100 space-y-1">
         <div class="px-3 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Quick Actions</div>
@@ -478,9 +484,9 @@
           <div class="text-[11px] font-bold tracking-widest uppercase text-amber-300">
             Balıkesir University · Necatibey Faculty of Education
           </div>
-          <h2 class="font-editorial text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold tracking-tight leading-[1.12]">
-            English Language Teaching<br />
-            <span class="text-amber-300">Academic Sharing &amp; Gamification Portal</span>
+          <h2 class="font-editorial text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold tracking-tight leading-[1.28]">
+            English Language Teaching
+            <span class="block mt-1.5 text-amber-300">Academic Sharing &amp; Gamification Portal</span>
           </h2>
           <p class="text-sm sm:text-base text-blue-100/90 leading-relaxed max-w-xl">
             A student-led community hub for Year 1–4 course notes, weekly YDS practice, live discussions, and XP-based academic rankings.
@@ -608,7 +614,7 @@
         <!-- Quiet Navigation Signpost Strip -->
         <div class="bg-slate-100 border border-slate-200/80 rounded-2xl px-5 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
           <span class="text-slate-600">
-            Looking for <strong>Chat &amp; Q&amp;A</strong>, <strong>Video &amp; Podcasts</strong>, <strong>Announcements</strong>, or <strong>Tutoring &amp; Jobs</strong>?
+            Looking for <strong>Chat &amp; Q&amp;A</strong>, <strong>Video &amp; Podcasts</strong>, <strong>Alumni Network</strong>, <strong>Projects &amp; Memories</strong>, <strong>Announcements</strong>, or <strong>Tutoring &amp; Jobs</strong>?
           </span>
           <button type="button" onclick="openNavDrawer()" class="inline-flex items-center gap-1.5 font-extrabold text-blue-900 hover:underline shrink-0">
             ☰ Open Full Menu →
@@ -930,6 +936,14 @@
 
     <!-- TAB 4: LEADERBOARD & BADGES -->
     <section id="section-leaderboard" class="tab-section hidden space-y-5">
+      <!-- Alumni Fair-Play Notice -->
+      <div id="leaderboardAlumniNotice" class="hidden rounded-2xl p-4 bg-amber-50 border border-amber-300 text-xs text-amber-950 flex items-center justify-between gap-3 flex-wrap">
+        <div>
+          <strong>🎓 You are signed in as Alumni</strong> — you can freely practice YDS &amp; use your personal Word Notebook. Rankings below are reserved for active <strong>Year 1–4</strong> students.
+        </div>
+        <button type="button" onclick="switchTab('alumni')" class="px-3 py-1.5 rounded-lg navy-gradient text-white text-[11px] font-bold shrink-0">Go to Alumni Network →</button>
+      </div>
+
       <!-- Monthly Champions Hall of Fame / Live Season Showcase -->
       <div id="monthlyChampionsShowcase"></div>
 
@@ -1122,6 +1136,81 @@
 
       <!-- Compact Catalog List (0 iframes loaded, 6 items per page + Show More) -->
       <div id="mediaPostsList" class="space-y-3"></div>
+    </section>
+
+    <!-- TAB 8: ALUMNI NETWORK -->
+    <section id="section-alumni" class="tab-section hidden space-y-5">
+      <div class="hero-gradient rounded-2xl p-5 sm:p-7 text-white shadow-md relative overflow-hidden">
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-2 max-w-2xl">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 border border-white/20 text-[10px] font-bold uppercase tracking-wider text-amber-300">
+              <span>🎓 Graduates Community &amp; Career Map</span>
+            </div>
+            <h2 class="font-editorial text-2xl sm:text-3xl font-semibold tracking-tight leading-tight">
+              NEF ELT Alumni Network
+            </h2>
+            <p class="text-xs sm:text-sm text-blue-100/90 leading-relaxed">
+              Connect with NEF ELT graduates teaching across Türkiye and abroad. Share your journey, read career advice, and reach out via optional email/LinkedIn links or ask questions publicly in Chat &amp; Q&amp;A.
+            </p>
+            <div class="flex flex-wrap items-center gap-2 pt-0.5 text-[10px] font-semibold text-blue-100">
+              <span class="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15">Members Only</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15">Optional Contact Info (KVKK)</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15">Admin Verified Cards</span>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" id="alumniPrimaryCta" onclick="handleAlumniPrimaryCta()" class="px-4 py-2.5 rounded-xl gold-badge text-white text-xs font-extrabold shadow-lg hover:opacity-95 transition whitespace-nowrap">
+              + Create Alumni Card
+            </button>
+            <button type="button" onclick="switchTab('chat')" class="px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold transition whitespace-nowrap">
+              💬 Ask in Chat →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div id="alumniSectorFilters" class="flex flex-wrap items-center gap-1.5"></div>
+        <input type="text" id="alumniSearchInput" oninput="renderAlumniDirectory()" placeholder="Search name, city, year, or role..." class="w-full sm:w-64 px-3 py-1.5 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+      </div>
+
+      <div id="alumniDirectoryList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- TAB 9: FACULTY PROJECTS, POSTERS & DEPARTMENT MEMORIES -->
+    <section id="section-memories" class="tab-section hidden space-y-5">
+      <div class="hero-gradient rounded-2xl p-5 sm:p-7 text-white shadow-md relative overflow-hidden">
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-2 max-w-2xl">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 border border-white/20 text-[10px] font-bold uppercase tracking-wider text-amber-300">
+              <span>🏛️ Showcase &amp; Living Archive</span>
+            </div>
+            <h2 class="font-editorial text-2xl sm:text-3xl font-semibold tracking-tight leading-tight">
+              Faculty Projects, Posters &amp; Memories
+            </h2>
+            <p class="text-xs sm:text-sm text-blue-100/90 leading-relaxed">
+              Celebrating community projects, seminars, conference posters, and shared moments between faculty and students. Click any poster or photo to inspect it full screen.
+            </p>
+            <div class="flex flex-wrap items-center gap-2 pt-0.5 text-[10px] font-semibold text-blue-100">
+              <span class="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15">Tap to Zoom Posters</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15">Auto-Compressed &amp; Free</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15">Admin Approved</span>
+            </div>
+          </div>
+          <div class="shrink-0">
+            <button type="button" id="addMemoryBtn" onclick="openMemorySubmitModal()" class="px-4 py-2.5 rounded-xl gold-badge text-white text-xs font-extrabold shadow-lg hover:opacity-95 transition whitespace-nowrap">
+              + Share Project / Memory
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div id="memoriesCategoryFilters" class="flex flex-wrap items-center gap-1.5"></div>
+        <input type="text" id="memoriesSearchInput" oninput="renderMemoriesGallery()" placeholder="Search title, faculty, or event..." class="w-full sm:w-64 px-3 py-1.5 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+      </div>
+
+      <div id="memoriesGalleryList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
   </main>
@@ -1506,13 +1595,19 @@
           </div>
           <p class="text-[11px] text-slate-600 leading-snug">Moving up a year? Update it here (up to 5 total changes to prevent misuse). If you run out, email <strong>nefelt.portal@gmail.com</strong>.</p>
           <div class="flex items-center gap-2">
-            <select id="changeGradeSelect" class="flex-1 px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800">
+            <select id="changeGradeSelect" onchange="toggleChangeGradYear()" class="flex-1 px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800">
               <option value="Year 1">Year 1</option>
               <option value="Year 2">Year 2</option>
               <option value="Year 3">Year 3</option>
               <option value="Year 4">Year 4</option>
+              <option value="Alumni">🎓 Alumni (Mezun)</option>
             </select>
             <button type="button" onclick="submitUpdateGrade()" class="px-3.5 py-2 rounded-xl text-xs font-bold navy-gradient text-white hover:opacity-95 transition shrink-0">Update Year</button>
+          </div>
+          <div id="changeGradYearWrap" class="hidden space-y-1">
+            <label class="block text-[11px] font-bold text-slate-700">Graduation Year (Optional)</label>
+            <input type="number" id="changeGradYearInput" min="1970" max="2035" placeholder="e.g., 2022" class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+            <p class="text-[10px] text-slate-500">Shown next to your name as <strong>Alumni · YYYY</strong> (leave blank for just <strong>Alumni</strong>).</p>
           </div>
           <p id="changeGradeMsg" class="hidden p-2 rounded-lg text-[11px] font-semibold"></p>
         </div>
@@ -1576,13 +1671,19 @@
             <input type="text" id="regName" placeholder="e.g., Zeynep Kaya" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Academic Year *</label>
-            <select id="regGrade" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Academic Year / Status *</label>
+            <select id="regGrade" onchange="toggleRegGradYear()" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800 bg-white">
               <option value="Year 1">Year 1</option>
               <option value="Year 2">Year 2</option>
               <option value="Year 3">Year 3</option>
               <option value="Year 4">Year 4</option>
+              <option value="Alumni">🎓 Alumni (Mezun)</option>
             </select>
+          </div>
+          <div id="regGradYearWrap" class="hidden space-y-1">
+            <label class="block text-xs font-bold text-slate-700">Graduation Year (Optional)</label>
+            <input type="number" id="regGradYear" min="1970" max="2035" placeholder="e.g., 2022" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+            <p class="text-[10px] text-slate-500">Shown as <strong>Alumni · YYYY</strong>. Leave blank if you prefer not to list a year.</p>
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Email *</label>
@@ -1658,8 +1759,8 @@
         <button onclick="closeModal('adminUsersModal')" class="text-xs font-bold text-slate-400 hover:text-slate-700 px-2 py-1">✕</button>
       </div>
 
-      <!-- Summary Stats Strip: Total + Year 1-4 -->
-      <div id="adminUsersStatsStrip" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+      <!-- Summary Stats Strip: Total + Year 1-4 + Alumni -->
+      <div id="adminUsersStatsStrip" class="grid grid-cols-2 sm:grid-cols-6 gap-2"></div>
 
       <!-- View Switcher & Search -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1">
@@ -2069,6 +2170,136 @@
     </div>
   </div>
 
+
+  <!-- MODAL: CREATE / EDIT ALUMNI NETWORK CARD -->
+  <div id="alumniProfileModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">🎓 My Alumni Network Card</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Share where you are and what you do to inspire NEF ELT students. New cards are reviewed by Admin before going live.</p>
+        </div>
+        <button type="button" onclick="closeModal('alumniProfileModal')" class="text-xs font-bold text-slate-400 hover:text-slate-700 px-2 py-1">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Graduation Year (Optional)</label>
+            <input type="number" id="alumniGradYearInput" min="1970" max="2035" placeholder="e.g., 2022" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">City / Country</label>
+            <input type="text" id="alumniCityInput" maxlength="80" placeholder="e.g., İzmir, Türkiye" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Career Area *</label>
+          <select id="alumniSectorInput" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800">
+            <option value="MEB / Public School">MEB / Public School</option>
+            <option value="Private School / Language Course">Private School / Language Course</option>
+            <option value="Academia / MA & PhD">Academia / MA &amp; PhD</option>
+            <option value="Abroad / International">Abroad / International</option>
+            <option value="Freelance / Other">Freelance / Other</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Current Role &amp; Institution *</label>
+          <input type="text" id="alumniRoleInput" maxlength="120" placeholder="e.g., English Teacher at Atatürk Anatolian High School" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Short Intro / Advice for Students</label>
+          <textarea id="alumniBioInput" rows="3" maxlength="500" placeholder="Share a quick tip on KPSS, master's, teaching abroad, or surviving Year 4!" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800"></textarea>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="text-[11px] font-extrabold text-slate-700">🔒 Optional Contact Links (KVKK: leave blank if you prefer not to share)</div>
+          <input type="email" id="alumniEmailInput" maxlength="120" placeholder="Contact email (optional)" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+          <input type="url" id="alumniLinkedinInput" maxlength="300" placeholder="https://www.linkedin.com/in/... (optional)" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+          <input type="url" id="alumniWebsiteInput" maxlength="300" placeholder="https://... personal site / portfolio (optional)" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+        </div>
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-1 flex-wrap">
+        <button type="button" id="alumniRemoveSelfBtn" onclick="removeMyAlumniCard()" class="hidden px-3 py-2 rounded-xl text-xs font-bold bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 transition">Remove My Card</button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button type="button" onclick="closeModal('alumniProfileModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">Cancel</button>
+          <button type="button" onclick="submitAlumniCard()" class="px-4 py-2 rounded-xl text-xs font-bold navy-gradient text-white hover:opacity-95 transition">Save &amp; Submit</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SUBMIT PROJECT / POSTER / MEMORY -->
+  <div id="memorySubmitModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 id="memoryModalTitle" class="text-base font-extrabold text-slate-900">🏛️ Share Project, Poster or Memory</h3>
+          <p id="memoryModalSubtitle" class="text-xs text-slate-500 mt-0.5">Submissions appear after Admin approval. Images are compressed automatically to keep the portal fast and free.</p>
+        </div>
+        <button type="button" onclick="closeModal('memorySubmitModal')" class="text-xs font-bold text-slate-400 hover:text-slate-700 px-2 py-1">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Category *</label>
+          <select id="memoryCategoryInput" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800">
+            <option value="faculty_projects">🎓 Faculty Projects &amp; Seminars</option>
+            <option value="posters">🖼️ Posters &amp; Conferences</option>
+            <option value="memories">📸 Student Events &amp; Memories</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Title *</label>
+          <input type="text" id="memoryTitleInput" maxlength="120" placeholder="e.g., Community Service English Workshop / ELT Seminar Poster" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Date (Optional)</label>
+            <input type="text" id="memoryDateInput" maxlength="40" placeholder="e.g., December 2026" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Faculty / Team (Optional)</label>
+            <input type="text" id="memoryPeopleInput" maxlength="120" placeholder="e.g., Prof. Dr. ... / Year 3 Team" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Description</label>
+          <textarea id="memoryDescInput" rows="3" maxlength="600" placeholder="Tell us about this project, seminar, poster, or department memory..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800"></textarea>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="text-[11px] font-extrabold text-slate-700">📸 Photo / Poster (Upload OR Paste https:// / Drive Link)</div>
+          <input type="file" id="memoryFileInput" accept="image/jpeg,image/png,image/webp" onchange="handleMemoryFileSelect(event)" class="w-full text-[11px] text-slate-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-blue-900 file:text-white hover:file:bg-blue-800" />
+          <div id="memoryUploadPreviewWrap" class="hidden flex items-center gap-3 p-2 rounded-lg bg-white border border-slate-200">
+            <img id="memoryUploadPreviewImg" src="" alt="Preview" class="w-16 h-12 rounded-lg object-cover border border-slate-200 shrink-0" />
+            <div class="text-[10.5px] text-emerald-700 font-semibold flex-1" id="memoryUploadPreviewInfo">Ready</div>
+            <button type="button" onclick="clearMemoryUploadPreview()" class="text-[10.5px] font-bold text-red-600 hover:underline shrink-0">Remove</button>
+          </div>
+          <input type="url" id="memoryImageUrlInput" maxlength="500" placeholder="Or paste image / Google Drive file link (https://...)" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+          <input type="url" id="memoryExternalLinkInput" maxlength="500" placeholder="Optional album / project / event link (https://...)" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeModal('memorySubmitModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">Cancel</button>
+        <button type="button" id="memorySubmitBtn" onclick="submitMemoryEntry()" class="px-4 py-2 rounded-xl text-xs font-bold navy-gradient text-white hover:opacity-95 transition">Submit for Review</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: FULL-SCREEN POSTER / PHOTO LIGHTBOX -->
+  <div id="memoryLightboxModal" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-xs z-50 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('memoryLightboxModal')">
+    <div class="max-w-4xl w-full max-h-[92vh] flex flex-col gap-3">
+      <div class="flex items-center justify-between gap-3 text-white">
+        <div class="min-w-0">
+          <div id="lightboxTitle" class="font-bold text-sm sm:text-base truncate">Poster / Photo</div>
+          <div id="lightboxMeta" class="text-[11px] text-blue-100/80 truncate"></div>
+        </div>
+        <button type="button" onclick="closeModal('memoryLightboxModal')" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center shrink-0">✕</button>
+      </div>
+      <div class="flex-1 min-h-0 flex items-center justify-center bg-black/40 rounded-2xl p-2 overflow-auto">
+        <img id="lightboxImg" src="" alt="Full size view" class="max-h-[75vh] w-auto max-w-full rounded-xl object-contain" />
+      </div>
+      <p id="lightboxDesc" class="text-xs text-slate-200 leading-relaxed max-w-3xl"></p>
+    </div>
+  </div>
+
   <!-- Watch & Chat Theater Overlay (Direct child of body for true 100dvh fixed positioning on mobile & desktop) -->
   <div id="activeMediaStage" class="hidden" role="dialog" aria-modal="true" aria-label="Video and Podcast Discussion" onclick="if(event.target===this) closeActiveMediaPost()"></div>
 
@@ -2145,6 +2376,23 @@
         'Öğrenci': 'Student'
       };
       return map[val] || val || 'Student';
+    }
+
+    function isAlumniGrade(g) {
+      return /^alumni\b/i.test(String(g || '').trim());
+    }
+
+    function extractAlumniYear(g) {
+      const m = String(g || '').match(/(19[7-9]\d|20[0-3]\d)/);
+      return m ? m[1] : '';
+    }
+
+    function renderGradePill(g) {
+      const lbl = formatGradeLabel(g || 'Student');
+      if (isAlumniGrade(lbl)) {
+        return `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-amber-50 border border-amber-300 text-amber-900 text-[9.5px] font-bold">🎓 ${escapeHtml(lbl)}</span>`;
+      }
+      return `<span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[9.5px] font-semibold text-slate-500">${escapeHtml(lbl)}</span>`;
     }
 
     function gradeMatches(itemGrade, filterGrade) {
@@ -2457,6 +2705,24 @@
     let lastJobsSeenAt = Number(localStorage.getItem('nef_elt_v3_jobs_seen_at')) || 0;
     let lastMediaSeenAt = Number(localStorage.getItem('nef_elt_v3_media_seen_at')) || 0;
     let mediaPostsData = JSON.parse(localStorage.getItem('nef_elt_v3_media')) || [];
+    let alumniProfilesData = JSON.parse(localStorage.getItem('nef_elt_v3_alumni')) || [];
+    let memoriesData = [];
+    let memoriesLoadedOnce = false;
+    let activeAlumniSectorFilter = 'all';
+    let activeMemoriesCategoryFilter = 'all';
+    let pendingMemoryCompressedData = '';
+    const ALUMNI_SECTORS_LIST = [
+      'MEB / Public School',
+      'Private School / Language Course',
+      'Academia / MA & PhD',
+      'Abroad / International',
+      'Freelance / Other'
+    ];
+    const MEMORY_CATEGORY_META = {
+      faculty_projects: { label: '🎓 Faculty Projects & Seminars', short: 'Project / Seminar', cls: 'bg-blue-50 border-blue-200 text-blue-900' },
+      posters: { label: '🖼️ Posters & Conferences', short: 'Poster / Conference', cls: 'bg-amber-50 border-amber-300 text-amber-900' },
+      memories: { label: '📸 Student Events & Memories', short: 'Event / Memory', cls: 'bg-emerald-50 border-emerald-200 text-emerald-800' }
+    };
     let activeMediaFilter = 'all';
     let openMediaPickerKey = null;
     let activeMediaPostId = null;
@@ -2994,6 +3260,7 @@
           if (Array.isArray(data.announcements)) announcementsData = data.announcements;
           if (Array.isArray(data.jobs)) jobsData = data.jobs;
           if (Array.isArray(data.mediaPosts)) mediaPostsData = data.mediaPosts;
+          if (Array.isArray(data.alumniProfiles)) alumniProfilesData = data.alumniProfiles;
           if (data.weeklyMeta) weeklyMeta = data.weeklyMeta;
           if (data.totalVocabCount) totalVocabCount = Number(data.totalVocabCount);
           if (data.totalSkillsCount) totalSkillsCount = Number(data.totalSkillsCount);
@@ -3080,7 +3347,8 @@
               chatMessages: chatMessagesData,
               announcements: announcementsData,
               jobs: jobsData,
-              mediaPosts: mediaPostsData
+              mediaPosts: mediaPostsData,
+              alumniProfiles: alumniProfilesData
             }
           : {
               flaggedQuestions: flaggedQuestionsData,
@@ -3093,7 +3361,8 @@
               chatMessages: chatMessagesData,
               announcements: announcementsData,
               jobs: jobsData,
-              mediaPosts: mediaPostsData
+              mediaPosts: mediaPostsData,
+              alumniProfiles: alumniProfilesData.filter(p => p && userProfile.userId && Number(p.userId) === Number(userProfile.userId))
             };
         const res = await fetch(cloudApiUrl, {
           method: 'POST',
@@ -3166,6 +3435,7 @@
       localStorage.setItem('nef_elt_v3_announcements', JSON.stringify(announcementsData));
       localStorage.setItem('nef_elt_v3_jobs', JSON.stringify(jobsData));
       localStorage.setItem('nef_elt_v3_media', JSON.stringify(mediaPostsData));
+      localStorage.setItem('nef_elt_v3_alumni', JSON.stringify(alumniProfilesData));
     }
 
     function saveAllState() {
@@ -3242,18 +3512,23 @@
       if (avatarEl) avatarEl.textContent = formatDisplayAuthor(userProfile.name).charAt(0).toUpperCase();
       if (xpEl) xpEl.textContent = userProfile.xp;
 
+      const isAlumni = isAlumniGrade(userProfile.grade);
       const rank = getLoyaltyRankInfo(userProfile.xp);
-      if (rankEl) rankEl.textContent = rank.title;
+      if (rankEl) rankEl.textContent = isAlumni ? '🎓 Alumni Community Member' : rank.title;
       const remaining = Math.max(0, rank.nextXp - userProfile.xp);
       if (xpToNextEl) {
-        xpToNextEl.textContent = userProfile.xp >= 20000
-          ? 'Max Loyalty Rank!'
-          : `${remaining} XP to ${rank.nextTitle}`;
+        xpToNextEl.textContent = isAlumni
+          ? 'Practice & Word Notebook Active'
+          : (userProfile.xp >= 20000
+            ? 'Max Loyalty Rank!'
+            : `${remaining} XP to ${rank.nextTitle}`);
       }
 
-      const pct = rank.nextXp > rank.prevXp
-        ? Math.min(100, Math.round(((userProfile.xp - rank.prevXp) / (rank.nextXp - rank.prevXp)) * 100))
-        : 100;
+      const pct = isAlumni
+        ? 100
+        : (rank.nextXp > rank.prevXp
+          ? Math.min(100, Math.round(((userProfile.xp - rank.prevXp) / (rank.nextXp - rank.prevXp)) * 100))
+          : 100);
       if (xpBarEl) xpBarEl.style.width = `${pct}%`;
 
       if (badgesRow) {
@@ -3286,6 +3561,21 @@
       if (mediaBtn) {
         mediaBtn.textContent = isAdmin ? '+ Post Video / Podcast' : '+ Suggest Video / Podcast';
       }
+      const memBtn = document.getElementById('addMemoryBtn');
+      if (memBtn) {
+        memBtn.textContent = isAdmin ? '+ Add Project / Memory' : '+ Share Project / Memory';
+      }
+      const alumniCta = document.getElementById('alumniPrimaryCta');
+      if (alumniCta) {
+        if (isAdmin) {
+          alumniCta.textContent = 'Manage Pending Cards';
+        } else if (userProfile.isRegistered && isAlumniGrade(userProfile.grade)) {
+          const hasMine = alumniProfilesData.some(p => p && Number(p.userId) === Number(userProfile.userId));
+          alumniCta.textContent = hasMine ? '✏️ Edit My Alumni Card' : '+ Create My Alumni Card';
+        } else {
+          alumniCta.textContent = '🎓 Alumni? Sign Up';
+        }
+      }
     }
 
     const SECTION_TITLES = {
@@ -3296,7 +3586,9 @@
       yds: '🎯 Weekly Vocab & Skills Arena',
       leaderboard: '🏆 Leaderboard & Mastery Badges',
       announcements: '📢 Announcements & Events',
-      jobs: '💼 Tutoring, Internship & Jobs Board'
+      jobs: '💼 Tutoring, Internship & Jobs Board',
+      alumni: '🎓 NEF ELT Alumni Network',
+      memories: '🏛️ Faculty Projects, Posters & Memories'
     };
 
     function openNavDrawer() {
@@ -3336,7 +3628,7 @@
 
       if (coursesEl) coursesEl.textContent = String((coursesData || []).length || 44);
       if (weeklyEl) weeklyEl.textContent = String((Number(totalVocabCount) || 50) + (Number(totalSkillsCount) || 50));
-      if (scholarsEl) scholarsEl.textContent = String((leaderboardData || []).length || 0);
+      if (scholarsEl) scholarsEl.textContent = String((leaderboardData || []).filter(u => u && !isAlumniGrade(u.grade)).length || 0);
       if (rotEl) {
         const d = Number(weeklyMeta?.daysUntilNextMonday) || 7;
         rotEl.textContent = `${d} Day${d === 1 ? '' : 's'}`;
@@ -3443,6 +3735,13 @@
         localStorage.setItem('nef_elt_v3_jobs_seen_at', String(lastJobsSeenAt));
         renderJobs();
       }
+      if (target === 'alumni') {
+        renderAlumniDirectory();
+      }
+      if (target === 'memories') {
+        loadDepartmentMemories();
+        renderMemoriesGallery();
+      }
 
       updateAllUnreadBadges();
       updateHomeDashboard();
@@ -3459,8 +3758,10 @@
       const pendingAnnCount = announcementsData.filter(a => a.status === 'pending').length;
       const pendingJobsCount = jobsData.filter(j => j.status === 'pending').length;
       const pendingMediaCount = (Array.isArray(mediaPostsData) ? mediaPostsData : []).filter(m => m && m.status === 'pending').length;
+      const pendingAlumniCount = (Array.isArray(alumniProfilesData) ? alumniProfilesData : []).filter(p => p && p.status === 'pending').length;
+      const pendingMemoriesCount = (Array.isArray(memoriesData) ? memoriesData : []).filter(m => m && m.status === 'pending').length;
       const flaggedCount = Array.isArray(flaggedQuestionsData) ? flaggedQuestionsData.length : 0;
-      const totalPending = pendingNotesCount + pendingAnnCount + pendingJobsCount + pendingMediaCount + flaggedCount;
+      const totalPending = pendingNotesCount + pendingAnnCount + pendingJobsCount + pendingMediaCount + pendingAlumniCount + pendingMemoriesCount + flaggedCount;
       const badge = document.getElementById('pendingNotesBadge');
       if (badge) badge.textContent = totalPending;
       const badgePanel = document.getElementById('pendingNotesBadgePanel');
@@ -3470,7 +3771,7 @@
     let activePendingTab = 'all';
 
     function setPendingModalTab(tab) {
-      activePendingTab = ['all', 'notes', 'media', 'flags', 'announcements', 'jobs'].includes(tab) ? tab : 'all';
+      activePendingTab = ['all', 'notes', 'media', 'flags', 'announcements', 'jobs', 'alumni', 'memories'].includes(tab) ? tab : 'all';
       renderPendingNotesModal();
     }
 
@@ -3492,7 +3793,9 @@
       const flaggedItems = (Array.isArray(flaggedQuestionsData) ? flaggedQuestionsData : []).slice().sort(byNewest);
       const pendingAnns = announcementsData.filter(a => a.status === 'pending').sort(byNewest);
       const pendingJobs = jobsData.filter(j => j.status === 'pending').sort(byNewest);
-      const totalPending = pendingNotes.length + pendingMedia.length + flaggedItems.length + pendingAnns.length + pendingJobs.length;
+      const pendingAlumni = (Array.isArray(alumniProfilesData) ? alumniProfilesData : []).filter(p => p && p.status === 'pending').sort(byNewest);
+      const pendingMemories = (Array.isArray(memoriesData) ? memoriesData : []).filter(m => m && m.status === 'pending').sort((a, b) => (Number(b?.created_at || b?.id) || 0) - (Number(a?.created_at || a?.id) || 0));
+      const totalPending = pendingNotes.length + pendingMedia.length + flaggedItems.length + pendingAnns.length + pendingJobs.length + pendingAlumni.length + pendingMemories.length;
 
       if (totalPill) {
         totalPill.textContent = `${totalPending} pending`;
@@ -3507,7 +3810,9 @@
         { key: 'media', label: '🎙️ Video & Podcast', count: pendingMedia.length, hotCls: 'bg-amber-100 text-amber-900' },
         { key: 'flags', label: '🚩 Flagged', count: flaggedItems.length, hotCls: 'bg-red-100 text-red-800' },
         { key: 'announcements', label: '📢 Announcements', count: pendingAnns.length, hotCls: 'bg-sky-100 text-sky-900' },
-        { key: 'jobs', label: '💼 Jobs', count: pendingJobs.length, hotCls: 'bg-emerald-100 text-emerald-800' }
+        { key: 'jobs', label: '💼 Jobs', count: pendingJobs.length, hotCls: 'bg-emerald-100 text-emerald-800' },
+        { key: 'alumni', label: '🎓 Alumni', count: pendingAlumni.length, hotCls: 'bg-amber-100 text-amber-900' },
+        { key: 'memories', label: '🏛️ Projects & Memories', count: pendingMemories.length, hotCls: 'bg-indigo-100 text-indigo-900' }
       ];
 
       if (tabsEl) {
@@ -3533,7 +3838,7 @@
       if (totalPending === 0 || activeCount === 0) {
         const heading = totalPending === 0 ? 'All Caught Up!' : `No Pending ${activeTabDef.label.replace(/^[^\w]+/, '').trim()}`;
         const sub = totalPending === 0
-          ? 'There are no pending course notes, video/podcast suggestions, flagged questions, announcements, or job listings right now.'
+          ? 'There are no pending notes, video/podcast items, flagged questions, announcements, jobs, alumni cards, or projects/memories right now.'
           : 'This category is completely clear. Switch to another tab or view all pending items.';
         container.innerHTML = `
           <div class="text-center py-10 px-4 bg-slate-50 rounded-2xl border border-dashed border-slate-300 space-y-2.5">
@@ -3754,6 +4059,63 @@
                 <div><strong>📝 Details & Contact:</strong> ${linkifyText(j.desc || '-')}</div>
                 ${hasJobLink ? `<div class="pt-1"><a href="${escapeHtml(safeJobLink)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-900 hover:bg-blue-950 text-white text-[11px] font-bold">🔗 Open Listing / Application Link</a></div>` : ''}
               </div>
+            </div>
+          `;
+        }).join('');
+        html += `</div>`;
+      }
+
+      if ((activePendingTab === 'all' || activePendingTab === 'alumni') && pendingAlumni.length > 0) {
+        html += `<div class="space-y-2.5"><h4 class="text-xs font-extrabold text-amber-900 uppercase tracking-wide flex items-center justify-between"><span>🎓 Alumni Network Cards</span><span class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-300 text-amber-900 text-[10px]">${pendingAlumni.length}</span></h4>`;
+        html += pendingAlumni.map(p => `
+          <div class="p-4 rounded-xl bg-white border border-slate-200 border-l-4 border-l-amber-500 shadow-xs space-y-2.5">
+            <div class="flex items-start justify-between gap-2 flex-wrap">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-300 text-amber-900 text-[10px] font-bold">🎓 ${escapeHtml(p.gradYear ? 'Class of ' + p.gradYear : 'Alumni')}</span>
+                  <span class="text-xs font-extrabold text-slate-900">${escapeHtml(p.name || '-')}</span>
+                  <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-semibold">${escapeHtml(p.sector || '')}</span>
+                </div>
+                <div class="text-[11px] text-slate-600">${escapeHtml(p.roleTitle || '-')} ${p.city ? `• 📍 ${escapeHtml(p.city)}` : ''}</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="approvePendingAlumni(${p.id})" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-xs">✅ Approve</button>
+                <button onclick="rejectPendingAlumni(${p.id})" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold shadow-xs">✕ Reject</button>
+              </div>
+            </div>
+            ${p.bio ? `<div class="text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">${escapeHtml(p.bio)}</div>` : ''}
+            <div class="flex flex-wrap gap-2 text-[10.5px] text-slate-500">
+              ${p.contactEmail ? `<span>✉️ ${escapeHtml(p.contactEmail)}</span>` : ''}
+              ${p.linkedinUrl ? `<span>🔗 LinkedIn linked</span>` : ''}
+              ${p.websiteUrl ? `<span>🌐 Website linked</span>` : ''}
+            </div>
+          </div>
+        `).join('');
+        html += `</div>`;
+      }
+
+      if ((activePendingTab === 'all' || activePendingTab === 'memories') && pendingMemories.length > 0) {
+        html += `<div class="space-y-2.5"><h4 class="text-xs font-extrabold text-indigo-900 uppercase tracking-wide flex items-center justify-between"><span>🏛️ Projects, Posters &amp; Memories</span><span class="px-2 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-900 text-[10px]">${pendingMemories.length}</span></h4>`;
+        html += pendingMemories.map(m => {
+          const meta = MEMORY_CATEGORY_META[m.category] || MEMORY_CATEGORY_META.memories;
+          const preview = getMemoryImageSrc(m.image_data);
+          return `
+            <div class="p-4 rounded-xl bg-white border border-slate-200 border-l-4 border-l-indigo-600 shadow-xs space-y-2.5">
+              <div class="flex items-start justify-between gap-2 flex-wrap">
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="px-2 py-0.5 rounded border text-[10px] font-bold ${meta.cls}">${meta.short}</span>
+                    <span class="text-xs font-extrabold text-slate-900">${escapeHtml(m.title || '-')}</span>
+                  </div>
+                  <div class="text-[11px] text-slate-600">By <strong>${escapeHtml(formatDisplayAuthor(m.author_name || 'Member'))}</strong> ${m.event_date ? `• ${escapeHtml(m.event_date)}` : ''} ${m.people ? `• ${escapeHtml(m.people)}` : ''}</div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="approvePendingMemory(${m.id})" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-xs">✅ Approve</button>
+                  <button onclick="rejectPendingMemory(${m.id})" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold shadow-xs">✕ Reject</button>
+                </div>
+              </div>
+              ${m.description ? `<div class="text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">${escapeHtml(m.description)}</div>` : ''}
+              ${preview ? `<img src="${escapeHtml(preview)}" alt="" class="max-h-36 rounded-lg border border-slate-200 object-contain bg-slate-50" />` : ''}
             </div>
           `;
         }).join('');
@@ -4581,7 +4943,7 @@
                   <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold">⏳ ${formatRemainingDays(msg.createdAt)}</span>
                 </div>
                 <div class="text-[11px] text-slate-400">
-                  <strong>${escapeHtml(formatDisplayAuthor(msg.author))}</strong> (${escapeHtml(formatGradeLabel(msg.grade || 'Student'))}) • ${new Date(msg.createdAt).toLocaleString('en-US', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} ${msg.editedAt ? '<span class="text-[10px] text-slate-400 italic">(edited)</span>' : ''}
+                  <strong>${escapeHtml(formatDisplayAuthor(msg.author))}</strong> ${renderGradePill(msg.grade || 'Student')} • ${new Date(msg.createdAt).toLocaleString('en-US', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} ${msg.editedAt ? '<span class="text-[10px] text-slate-400 italic">(edited)</span>' : ''}
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
@@ -4612,7 +4974,7 @@
                   return `
                     <div class="bg-slate-50 rounded-lg px-3 py-2 text-xs">
                       <div class="flex items-center justify-between gap-2">
-                        <span class="font-bold text-slate-800">${escapeHtml(formatDisplayAuthor(r.author))} <span class="font-normal text-slate-400">(${escapeHtml(formatGradeLabel(r.grade || 'Student'))})</span> ${r.editedAt ? '<span class="text-[10px] font-normal text-slate-400 italic">(edited)</span>' : ''}</span>
+                        <span class="font-bold text-slate-800">${escapeHtml(formatDisplayAuthor(r.author))} ${renderGradePill(r.grade || 'Student')} ${r.editedAt ? '<span class="text-[10px] font-normal text-slate-400 italic">(edited)</span>' : ''}</span>
                         <div class="flex items-center gap-1.5 shrink-0">
                           <span class="text-[10px] text-amber-700 font-semibold">⏳ ${formatRemainingDays(r.createdAt)}</span>
                           ${canEditReply && !isEditingReply ? `<button type="button" onclick="startEditChatReply(${msg.id}, ${r.id})" class="px-1.5 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-700 text-[10px] font-bold transition" title="Edit within 15 min (${getEditRemainingMins(r)}m left)">✏️ Edit</button>` : ''}
@@ -5714,7 +6076,7 @@
       const nextMonthShort = EN_MONTH_SHORT[nextMonthIdx];
       const daysLeft = Math.max(1, tr.daysInMonth - tr.day + 1);
 
-      const monthlySorted = [...leaderboardData].sort((a, b) => {
+      const monthlySorted = leaderboardData.filter(u => u && !isAlumniGrade(u.grade)).sort((a, b) => {
         const mDiff = getEffectiveMonthlyXp(b) - getEffectiveMonthlyXp(a);
         if (mDiff !== 0) return mDiff;
         const nDiff = (Number(b.notesCount) || 0) - (Number(a.notesCount) || 0);
@@ -5837,9 +6199,15 @@
           : 'Showing permanent <strong>All-Time XP</strong> and long-term academic ranks across every semester. Switch to <strong>This Month</strong> for the live monthly race.';
       }
 
+      const alumniNotice = document.getElementById('leaderboardAlumniNotice');
+      if (alumniNotice) {
+        alumniNotice.classList.toggle('hidden', !(userProfile.isRegistered && isAlumniGrade(userProfile.grade)));
+      }
+
       renderMonthlyChampionsShowcase();
 
-      if (leaderboardData.length === 0) {
+      const studentBoard = leaderboardData.filter(u => u && !isAlumniGrade(u.grade));
+      if (studentBoard.length === 0) {
         container.innerHTML = `
           <div class="text-center py-8 bg-slate-50 rounded-xl border border-dashed border-slate-300">
             <p class="text-xs font-bold text-slate-600">No students registered on the Leaderboard yet.</p>
@@ -5849,7 +6217,7 @@
         return;
       }
 
-      const sorted = [...leaderboardData].sort((a, b) => {
+      const sorted = [...studentBoard].sort((a, b) => {
         if (isMonthly) {
           const mDiff = getEffectiveMonthlyXp(b) - getEffectiveMonthlyXp(a);
           if (mDiff !== 0) return mDiff;
@@ -6136,7 +6504,17 @@
         document.getElementById('signedInMemberEmail').textContent = userProfile.email || '';
         document.getElementById('signedInMemberGrade').textContent = formatGradeLabel(userProfile.grade);
         const cgSel = document.getElementById('changeGradeSelect');
-        if (cgSel) cgSel.value = formatGradeLabel(userProfile.grade);
+        const cgYr = document.getElementById('changeGradYearInput');
+        if (cgSel) {
+          if (isAlumniGrade(userProfile.grade)) {
+            cgSel.value = 'Alumni';
+            if (cgYr) cgYr.value = extractAlumniYear(userProfile.grade);
+          } else {
+            cgSel.value = formatGradeLabel(userProfile.grade);
+            if (cgYr) cgYr.value = '';
+          }
+          toggleChangeGradYear();
+        }
         const cgRem = document.getElementById('gradeChangesRemainingText');
         const rem = typeof userProfile.remainingGradeChanges === 'number'
           ? userProfile.remainingGradeChanges
@@ -6234,6 +6612,7 @@
     async function submitStudentRegister() {
       const name = document.getElementById('regName').value.trim();
       const grade = document.getElementById('regGrade').value;
+      const gradYear = grade === 'Alumni' ? (document.getElementById('regGradYear')?.value || '').trim() : '';
       const email = document.getElementById('regEmail').value.trim();
       const password = document.getElementById('regPassword').value;
       if (!name || !email || password.length < 6) {
@@ -6251,7 +6630,7 @@
         res = await fetch('/api/auth/register', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, grade, email, password })
+          body: JSON.stringify({ name, grade, gradYear, email, password })
         });
         data = await res.json().catch(() => ({}));
       } catch {
@@ -6372,6 +6751,9 @@
       announcementsData = [];
       jobsData = [];
       mediaPostsData = [];
+      alumniProfilesData = [];
+      memoriesData = [];
+      memoriesLoadedOnce = false;
       openMediaPickerKey = null;
       activeMediaPostId = null;
       activeMediaPlayerLoadedId = null;
@@ -6577,9 +6959,10 @@
             <div class="text-[11px] text-slate-600 mt-0.5 break-all">${escapeHtml(u.email)} <span class="text-slate-400">• ${used}/5 year changes used</span></div>
           </div>
           <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-            <select id="adminUserGrade-${u.id}" class="px-2 py-1 text-[11px] rounded-lg border border-slate-300 bg-white">
-              ${['Year 1','Year 2','Year 3','Year 4'].map(g => `<option value="${g}" ${yrLabel === g ? 'selected' : ''}>${g}</option>`).join('')}
+            <select id="adminUserGrade-${u.id}" onchange="const el=document.getElementById('adminUserGradYear-${u.id}'); if(el) el.classList.toggle('hidden', this.value!=='Alumni');" class="px-2 py-1 text-[11px] rounded-lg border border-slate-300 bg-white">
+              ${['Year 1','Year 2','Year 3','Year 4','Alumni'].map(g => `<option value="${g}" ${(g === 'Alumni' ? isAlumniGrade(yrLabel) : yrLabel === g) ? 'selected' : ''}>${g}</option>`).join('')}
             </select>
+            <input type="number" id="adminUserGradYear-${u.id}" min="1970" max="2035" placeholder="Year" value="${escapeHtml(extractAlumniYear(yrLabel))}" class="${isAlumniGrade(yrLabel) ? '' : 'hidden '}w-16 px-2 py-1 text-[11px] rounded-lg border border-slate-300 bg-white" title="Optional graduation year" />
             <button onclick="adminUpdateUserGrade(${u.id})" class="px-2.5 py-1.5 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-[11px] font-bold transition" title="Update year & reset 5-change limit">
               Save Year &amp; Reset 5/5
             </button>
@@ -6600,11 +6983,12 @@
       const container = document.getElementById('adminUsersListContainer');
       if (!container) return;
 
-      const years = ['Year 1', 'Year 2', 'Year 3', 'Year 4'];
+      const years = ['Year 1', 'Year 2', 'Year 3', 'Year 4', 'Alumni'];
       const total = adminUsersCache.length;
-      const counts = { 'Year 1': 0, 'Year 2': 0, 'Year 3': 0, 'Year 4': 0 };
+      const counts = { 'Year 1': 0, 'Year 2': 0, 'Year 3': 0, 'Year 4': 0, 'Alumni': 0 };
+      const getBucket = (g) => isAlumniGrade(g) ? 'Alumni' : formatGradeLabel(g);
       adminUsersCache.forEach(u => {
-        const y = formatGradeLabel(u.grade);
+        const y = getBucket(u.grade);
         if (counts[y] !== undefined) counts[y] += 1;
       });
 
@@ -6663,7 +7047,7 @@
       if (adminUsersViewMode === 'byYear') {
         const filtered = adminUsersCache.filter(matchesQuery);
         container.innerHTML = years.map(y => {
-          const list = filtered.filter(u => formatGradeLabel(u.grade) === y);
+          const list = filtered.filter(u => getBucket(u.grade) === y);
           const countLabel = `${list.length} ${list.length === 1 ? 'member' : 'members'}`;
           return `
             <div class="rounded-xl border border-slate-200 bg-white overflow-hidden">
@@ -6683,7 +7067,7 @@
       }
 
       const filtered = adminUsersCache.filter(u => {
-        if (adminUsersYearFilter !== 'ALL' && formatGradeLabel(u.grade) !== adminUsersYearFilter) return false;
+        if (adminUsersYearFilter !== 'ALL' && getBucket(u.grade) !== adminUsersYearFilter) return false;
         return matchesQuery(u);
       });
 
@@ -6878,6 +7262,7 @@
           updateActionButtonsForRole();
           closeModal('adminModal');
           syncFromCloud();
+          loadDepartmentMemories(true);
           showToast('Admin access enabled.');
         } else {
           showToast('Incorrect admin password!');
@@ -6898,6 +7283,7 @@
           isAdmin = true;
           applyAdminUI(true);
           updateActionButtonsForRole();
+          loadDepartmentMemories(true);
           renderAll();
         } else {
           adminToken = '';
@@ -6914,6 +7300,8 @@
       sessionStorage.removeItem('nef_elt_admin_token');
       applyAdminUI(false);
       updateActionButtonsForRole();
+      memoriesData = [];
+      memoriesLoadedOnce = false;
       syncFromCloud();
       showToast('Signed out of Admin Mode.');
     }
@@ -7604,7 +7992,7 @@
             <div class="flex items-start justify-between gap-2">
               <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
                 <strong class="text-slate-900">${escapeHtml(formatDisplayAuthor(c.author))}</strong>
-                ${c.grade ? `<span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[9.5px] font-semibold text-slate-500">${escapeHtml(formatGradeLabel(c.grade))}</span>` : ''}
+                ${c.grade ? renderGradePill(c.grade) : ''}
                 ${c.date ? `<span class="text-[10px] text-slate-400">• ${escapeHtml(c.date)}</span>` : ''}
                 ${c.editedAt ? '<span class="text-[10px] text-slate-400 italic">(edited)</span>' : ''}
               </div>
@@ -8510,6 +8898,7 @@
       const msgEl = document.getElementById('changeGradeMsg');
       if (!sel || !msgEl) return;
       const grade = sel.value;
+      const gradYear = grade === 'Alumni' ? (document.getElementById('changeGradYearInput')?.value || '').trim() : '';
 
       const showMsg = (text, isErr) => {
         msgEl.textContent = text;
@@ -8522,7 +8911,7 @@
         const res = await fetch('/api/auth/update-grade', {
           method: 'POST',
           headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
-          body: JSON.stringify({ grade })
+          body: JSON.stringify({ grade, gradYear })
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.ok) {
@@ -8551,11 +8940,12 @@
       const sel = document.getElementById(`adminUserGrade-${userId}`);
       if (!sel) return;
       const grade = sel.value;
+      const gradYear = grade === 'Alumni' ? (document.getElementById(`adminUserGradYear-${userId}`)?.value || '').trim() : '';
       try {
         const res = await fetch('/api/admin/update-user-grade', {
           method: 'POST',
           headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
-          body: JSON.stringify({ userId, grade, resetLimit: true })
+          body: JSON.stringify({ userId, grade, gradYear, resetLimit: true })
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.ok) {
@@ -8776,6 +9166,554 @@
       }
     }
 
+
+    /* === 7. ALUMNI NETWORK & FACULTY PROJECTS / MEMORIES === */
+    function toggleRegGradYear() {
+      const sel = document.getElementById('regGrade');
+      const wrap = document.getElementById('regGradYearWrap');
+      if (wrap) wrap.classList.toggle('hidden', !sel || sel.value !== 'Alumni');
+    }
+
+    function toggleChangeGradYear() {
+      const sel = document.getElementById('changeGradeSelect');
+      const wrap = document.getElementById('changeGradYearWrap');
+      if (wrap) wrap.classList.toggle('hidden', !sel || sel.value !== 'Alumni');
+    }
+
+    function getMemoryImageSrc(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      if (/^data:image\/(jpeg|jpg|png|webp);base64,/i.test(s)) return s;
+      if (/^https:\/\//i.test(s)) {
+        const driveMatch = s.match(/drive\.google\.com\/file\/d\/([^/]+)/i) || s.match(/drive\.google\.com\/open\?id=([^&]+)/i);
+        if (driveMatch && driveMatch[1]) {
+          return `https://drive.google.com/thumbnail?id=${driveMatch[1]}&sz=w1200`;
+        }
+        return s;
+      }
+      return '';
+    }
+
+    function handleAlumniPrimaryCta() {
+      if (isAdmin) {
+        activePendingTab = 'alumni';
+        openPendingNotesModal();
+        return;
+      }
+      if (!userProfile.isRegistered || !studentToken) {
+        openProfileModal('register');
+        setTimeout(() => {
+          const sel = document.getElementById('regGrade');
+          if (sel) { sel.value = 'Alumni'; toggleRegGradYear(); }
+        }, 40);
+        return;
+      }
+      if (!isAlumniGrade(userProfile.grade)) {
+        showToast('Alumni cards are for graduates. Update your status in Student Account if you have graduated!');
+        openProfileModal();
+        return;
+      }
+      openAlumniProfileModal();
+    }
+
+    function openAlumniProfileModal() {
+      const existing = alumniProfilesData.find(p => p && Number(p.userId) === Number(userProfile.userId)) || null;
+      document.getElementById('alumniGradYearInput').value = existing?.gradYear || extractAlumniYear(userProfile.grade) || '';
+      document.getElementById('alumniCityInput').value = existing?.city || '';
+      document.getElementById('alumniSectorInput').value = existing?.sector || ALUMNI_SECTORS_LIST[0];
+      document.getElementById('alumniRoleInput').value = existing?.roleTitle || '';
+      document.getElementById('alumniBioInput').value = existing?.bio || '';
+      document.getElementById('alumniEmailInput').value = existing?.contactEmail || '';
+      document.getElementById('alumniLinkedinInput').value = existing?.linkedinUrl || '';
+      document.getElementById('alumniWebsiteInput').value = existing?.websiteUrl || '';
+      const remBtn = document.getElementById('alumniRemoveSelfBtn');
+      if (remBtn) remBtn.classList.toggle('hidden', !existing);
+      document.getElementById('alumniProfileModal').classList.remove('hidden');
+    }
+
+    function submitAlumniCard() {
+      if (!userProfile.isRegistered || !studentToken) return;
+      const roleTitle = (document.getElementById('alumniRoleInput').value || '').trim();
+      if (roleTitle.length < 2) {
+        showToast('Please enter your current role & institution.');
+        return;
+      }
+      const gradYear = (document.getElementById('alumniGradYearInput').value || '').trim();
+      if (gradYear && !/^(19[7-9]\d|20[0-3]\d)$/.test(gradYear)) {
+        showToast('Please enter a valid 4-digit graduation year (1970–2035) or leave it blank.');
+        return;
+      }
+      const linkedinUrl = (document.getElementById('alumniLinkedinInput').value || '').trim();
+      const websiteUrl = (document.getElementById('alumniWebsiteInput').value || '').trim();
+      if ((linkedinUrl && !/^https:\/\//i.test(linkedinUrl)) || (websiteUrl && !/^https:\/\//i.test(websiteUrl))) {
+        showToast('Optional links must start with https://');
+        return;
+      }
+      const prev = alumniProfilesData.find(p => p && Number(p.userId) === Number(userProfile.userId)) || null;
+      const card = {
+        id: prev?.id || Date.now(),
+        userId: userProfile.userId,
+        name: userProfile.name,
+        gradYear,
+        city: (document.getElementById('alumniCityInput').value || '').trim(),
+        sector: document.getElementById('alumniSectorInput').value || ALUMNI_SECTORS_LIST[0],
+        roleTitle,
+        bio: (document.getElementById('alumniBioInput').value || '').trim(),
+        contactEmail: (document.getElementById('alumniEmailInput').value || '').trim(),
+        linkedinUrl,
+        websiteUrl,
+        status: prev && prev.status === 'approved' ? 'approved' : 'pending',
+        createdAt: prev?.createdAt || Date.now(),
+        updatedAt: Date.now()
+      };
+      alumniProfilesData = [card, ...alumniProfilesData.filter(p => p && Number(p.userId) !== Number(userProfile.userId))];
+      saveAllState();
+      closeModal('alumniProfileModal');
+      renderAlumniDirectory();
+      updateActionButtonsForRole();
+      showToast(card.status === 'approved' ? 'Alumni card updated!' : 'Alumni card submitted for Admin review!');
+    }
+
+    function removeMyAlumniCard() {
+      if (!confirm('Remove your Alumni Network card permanently?')) return;
+      alumniProfilesData = alumniProfilesData.filter(p => p && Number(p.userId) !== Number(userProfile.userId));
+      saveAllState();
+      closeModal('alumniProfileModal');
+      renderAlumniDirectory();
+      updateActionButtonsForRole();
+      showToast('Your Alumni card has been removed.');
+    }
+
+    function deleteAlumniCardAdmin(id) {
+      if (!isAdmin) return;
+      if (!confirm('Delete this Alumni Network card?')) return;
+      alumniProfilesData = alumniProfilesData.filter(p => p && Number(p.id) !== Number(id));
+      saveAllState();
+      updatePendingNotesBadge();
+      renderPendingNotesModal();
+      renderAlumniDirectory();
+      showToast('Alumni card deleted.');
+    }
+
+    function approvePendingAlumni(id) {
+      const card = alumniProfilesData.find(p => p && Number(p.id) === Number(id));
+      if (!card) return;
+      card.status = 'approved';
+      saveAllState();
+      updatePendingNotesBadge();
+      renderPendingNotesModal();
+      renderAlumniDirectory();
+      showToast(`✅ Approved ${card.name}'s Alumni card!`);
+    }
+
+    function rejectPendingAlumni(id) {
+      alumniProfilesData = alumniProfilesData.filter(p => p && Number(p.id) !== Number(id));
+      saveAllState();
+      updatePendingNotesBadge();
+      renderPendingNotesModal();
+      renderAlumniDirectory();
+      showToast('Alumni card rejected.');
+    }
+
+    function setAlumniSectorFilter(sec) {
+      activeAlumniSectorFilter = sec;
+      renderAlumniDirectory();
+    }
+
+    function renderAlumniDirectory() {
+      const filtersEl = document.getElementById('alumniSectorFilters');
+      const listEl = document.getElementById('alumniDirectoryList');
+      if (!listEl) return;
+
+      if (filtersEl) {
+        const tabs = [{ key: 'all', label: 'All Sectors' }, ...ALUMNI_SECTORS_LIST.map(s => ({ key: s, label: s }))];
+        filtersEl.innerHTML = tabs.map(t => {
+          const active = activeAlumniSectorFilter === t.key;
+          return `<button type="button" onclick="setAlumniSectorFilter('${escapeHtml(t.key)}')" class="px-3 py-1.5 rounded-full text-xs font-bold border transition ${active ? 'bg-blue-900 text-white border-blue-900' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'}">${escapeHtml(t.label)}</button>`;
+        }).join('');
+      }
+
+      if (!isMemberOrAdmin()) {
+        listEl.className = 'block';
+        listEl.innerHTML = renderVisitorLockCard(
+          'Alumni Network is Members Only',
+          'For KVKK privacy, please sign in or create a free account to browse NEF ELT graduate profiles and optional contact links.'
+        );
+        return;
+      }
+
+      const q = (document.getElementById('alumniSearchInput')?.value || '').trim().toLocaleLowerCase('tr-TR');
+      const visible = alumniProfilesData.filter(p => {
+        if (!p) return false;
+        const isMine = userProfile.isRegistered && Number(p.userId) === Number(userProfile.userId);
+        if (p.status !== 'approved' && !isAdmin && !isMine) return false;
+        if (activeAlumniSectorFilter !== 'all' && p.sector !== activeAlumniSectorFilter) return false;
+        if (!q) return true;
+        const hay = `${p.name || ''} ${p.city || ''} ${p.roleTitle || ''} ${p.sector || ''} ${p.gradYear || ''} ${p.bio || ''}`.toLocaleLowerCase('tr-TR');
+        return hay.includes(q);
+      });
+
+      listEl.className = 'grid grid-cols-1 md:grid-cols-2 gap-4';
+      if (visible.length === 0) {
+        listEl.className = 'block';
+        listEl.innerHTML = `
+          <div class="p-10 text-center rounded-2xl bg-slate-50 border border-dashed border-slate-300 space-y-2">
+            <div class="text-2xl">🎓</div>
+            <div class="text-sm font-extrabold text-slate-900">No Alumni Cards Yet</div>
+            <p class="text-xs text-slate-500 max-w-md mx-auto">Graduates can sign up using <strong>Alumni (Mezun)</strong> status to introduce themselves, share career advice, and optionally link email or LinkedIn.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = visible.map(p => {
+        const isMine = userProfile.isRegistered && Number(p.userId) === Number(userProfile.userId);
+        const yearBadge = p.gradYear ? `Class of ${escapeHtml(p.gradYear)}` : 'Alumni';
+        const initial = String(p.name || 'A').trim().charAt(0).toUpperCase();
+        const hasEmail = p.contactEmail && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(p.contactEmail);
+        const hasLinkedin = p.linkedinUrl && /^https:\/\//i.test(p.linkedinUrl);
+        const hasWeb = p.websiteUrl && /^https:\/\//i.test(p.websiteUrl);
+        const hasAnyContact = hasEmail || hasLinkedin || hasWeb;
+
+        return `
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-11 h-11 rounded-xl navy-gradient text-white font-extrabold text-base flex items-center justify-center shrink-0">${escapeHtml(initial)}</div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <h3 class="font-extrabold text-sm text-slate-900 truncate">${escapeHtml(p.name)}</h3>
+                      <span class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-300 text-amber-900 text-[10px] font-bold">🎓 ${yearBadge}</span>
+                      ${p.status === 'pending' ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[9.5px] font-extrabold">⏳ Pending Review</span>' : ''}
+                    </div>
+                    <div class="text-[11px] font-semibold text-blue-900 mt-0.5">${escapeHtml(p.sector || '')}</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${isMine ? `<button type="button" onclick="openAlumniProfileModal()" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10.5px] font-bold">✏️ Edit</button>` : ''}
+                  ${isAdmin ? `<button type="button" onclick="deleteAlumniCardAdmin(${p.id})" class="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-[10.5px] font-bold">Delete</button>` : ''}
+                </div>
+              </div>
+              <div class="text-xs text-slate-700 space-y-1">
+                <div class="font-bold text-slate-900">💼 ${escapeHtml(p.roleTitle || '')}</div>
+                ${p.city ? `<div class="text-slate-500">📍 ${escapeHtml(p.city)}</div>` : ''}
+              </div>
+              ${p.bio ? `<p class="text-xs text-slate-600 leading-relaxed bg-slate-50 border border-slate-200 rounded-xl p-3">${escapeHtml(p.bio)}</p>` : ''}
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+              ${hasEmail ? `<a href="mailto:${escapeHtml(p.contactEmail)}" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-900 text-[11px] font-bold transition">✉️ Email</a>` : ''}
+              ${hasLinkedin ? `<a href="${escapeHtml(p.linkedinUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-900 text-[11px] font-bold transition">🔗 LinkedIn</a>` : ''}
+              ${hasWeb ? `<a href="${escapeHtml(p.websiteUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[11px] font-bold transition">🌐 Website</a>` : ''}
+              ${!hasAnyContact ? `<button type="button" onclick="switchTab('chat')" class="text-[11px] font-semibold text-slate-500 hover:text-blue-900 hover:underline">💬 Connect publicly via Chat &amp; Q&amp;A</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function loadDepartmentMemories(force = false) {
+      if (!isMemberOrAdmin()) {
+        memoriesData = [];
+        return;
+      }
+      if (memoriesLoadedOnce && !force) return;
+      try {
+        const res = await fetch('/api/memories', { headers: getAuthHeaders(), cache: 'no-store' });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok && Array.isArray(data.memories)) {
+          memoriesData = data.memories;
+          memoriesLoadedOnce = true;
+          updatePendingNotesBadge();
+          if (activeTabName === 'memories') renderMemoriesGallery();
+        }
+      } catch {
+        // Non-fatal
+      }
+    }
+
+    function setMemoriesCategoryFilter(cat) {
+      activeMemoriesCategoryFilter = cat;
+      renderMemoriesGallery();
+    }
+
+    function openMemorySubmitModal() {
+      if (!isMemberOrAdmin()) {
+        openProfileModal('register');
+        showToast('Please sign in to share a project, poster, or memory.');
+        return;
+      }
+      document.getElementById('memoryCategoryInput').value = 'faculty_projects';
+      document.getElementById('memoryTitleInput').value = '';
+      document.getElementById('memoryDateInput').value = '';
+      document.getElementById('memoryPeopleInput').value = '';
+      document.getElementById('memoryDescInput').value = '';
+      document.getElementById('memoryFileInput').value = '';
+      document.getElementById('memoryImageUrlInput').value = '';
+      document.getElementById('memoryExternalLinkInput').value = '';
+      clearMemoryUploadPreview();
+      const titleEl = document.getElementById('memoryModalTitle');
+      const subEl = document.getElementById('memoryModalSubtitle');
+      const btnEl = document.getElementById('memorySubmitBtn');
+      if (isAdmin) {
+        if (titleEl) titleEl.textContent = '🏛️ Add Project, Poster or Memory';
+        if (subEl) subEl.textContent = 'As Admin, this entry publishes immediately. Images are auto-compressed to keep D1 fast and free.';
+        if (btnEl) btnEl.textContent = 'Publish Now';
+      } else {
+        if (titleEl) titleEl.textContent = '🏛️ Share Project, Poster or Memory';
+        if (subEl) subEl.textContent = 'Submissions appear after Admin approval. Images are compressed automatically to keep the portal fast and free.';
+        if (btnEl) btnEl.textContent = 'Submit for Review';
+      }
+      document.getElementById('memorySubmitModal').classList.remove('hidden');
+    }
+
+    function clearMemoryUploadPreview() {
+      pendingMemoryCompressedData = '';
+      const f = document.getElementById('memoryFileInput');
+      if (f) f.value = '';
+      const wrap = document.getElementById('memoryUploadPreviewWrap');
+      if (wrap) wrap.classList.add('hidden');
+    }
+
+    function handleMemoryFileSelect(evt) {
+      const file = evt?.target?.files?.[0];
+      if (!file) return;
+      if (!/^image\/(jpeg|jpg|png|webp)$/i.test(file.type)) {
+        showToast('Please select a JPG, PNG, or WebP image.');
+        clearMemoryUploadPreview();
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 960;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width >= height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          let dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+          if (dataUrl.length > 350000) dataUrl = canvas.toDataURL('image/jpeg', 0.65);
+          if (dataUrl.length > 350000) {
+            showToast('Image is still too large after compression. Please use a Google Drive link instead.');
+            clearMemoryUploadPreview();
+            return;
+          }
+          pendingMemoryCompressedData = dataUrl;
+          const kb = Math.round((dataUrl.length * 0.75) / 1024);
+          document.getElementById('memoryUploadPreviewImg').src = dataUrl;
+          document.getElementById('memoryUploadPreviewInfo').textContent = `Compressed cleanly (~${kb} KB)`;
+          document.getElementById('memoryUploadPreviewWrap').classList.remove('hidden');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function submitMemoryEntry() {
+      const category = document.getElementById('memoryCategoryInput').value;
+      const title = (document.getElementById('memoryTitleInput').value || '').trim();
+      const event_date = (document.getElementById('memoryDateInput').value || '').trim();
+      const people = (document.getElementById('memoryPeopleInput').value || '').trim();
+      const description = (document.getElementById('memoryDescInput').value || '').trim();
+      const urlImg = (document.getElementById('memoryImageUrlInput').value || '').trim();
+      const external_link = (document.getElementById('memoryExternalLinkInput').value || '').trim();
+      const image_data = pendingMemoryCompressedData || urlImg;
+
+      if (title.length < 2) {
+        showToast('Please enter a title.');
+        return;
+      }
+      if (!image_data && description.length < 10) {
+        showToast('Add a photo/poster OR write a short description (min 10 chars).');
+        return;
+      }
+      const btn = document.getElementById('memorySubmitBtn');
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch('/api/memories', {
+          method: 'POST',
+          headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ category, title, event_date, people, description, image_data, external_link })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          showToast(data.error || 'Could not save entry.');
+          return;
+        }
+        memoriesData = [data.memory, ...memoriesData];
+        memoriesLoadedOnce = true;
+        closeModal('memorySubmitModal');
+        updatePendingNotesBadge();
+        renderMemoriesGallery();
+        showToast(data.memory.status === 'approved' ? 'Published to Projects & Memories!' : 'Submitted for Admin approval!');
+      } catch {
+        showToast('Network error saving entry.');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function approvePendingMemory(id) {
+      if (!isAdmin) return;
+      try {
+        const res = await fetch('/api/memories', {
+          method: 'PATCH',
+          headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ id, action: 'approve' })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          showToast(data.error || 'Could not approve.');
+          return;
+        }
+        const m = memoriesData.find(x => Number(x.id) === Number(id));
+        if (m) m.status = 'approved';
+        updatePendingNotesBadge();
+        renderPendingNotesModal();
+        renderMemoriesGallery();
+        showToast('✅ Approved & published to Projects & Memories!');
+      } catch {
+        showToast('Network error approving item.');
+      }
+    }
+
+    async function rejectPendingMemory(id) {
+      await deleteMemoryEntry(id, true);
+    }
+
+    async function deleteMemoryEntry(id, fromPending = false) {
+      if (!fromPending && !confirm('Delete this project/memory entry?')) return;
+      try {
+        const res = await fetch(`/api/memories?id=${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+          headers: getAuthHeaders()
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          showToast(data.error || 'Could not delete.');
+          return;
+        }
+        memoriesData = memoriesData.filter(m => Number(m.id) !== Number(id));
+        updatePendingNotesBadge();
+        if (fromPending) renderPendingNotesModal();
+        renderMemoriesGallery();
+        showToast('Entry removed.');
+      } catch {
+        showToast('Network error deleting entry.');
+      }
+    }
+
+    function openMemoryLightbox(id) {
+      const m = memoriesData.find(x => Number(x.id) === Number(id));
+      if (!m) return;
+      const src = getMemoryImageSrc(m.image_data);
+      if (!src) return;
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightboxTitle').textContent = m.title || '';
+      const meta = MEMORY_CATEGORY_META[m.category] || MEMORY_CATEGORY_META.memories;
+      document.getElementById('lightboxMeta').textContent = [meta.short, m.event_date, m.people].filter(Boolean).join(' • ');
+      document.getElementById('lightboxDesc').textContent = m.description || '';
+      document.getElementById('memoryLightboxModal').classList.remove('hidden');
+    }
+
+    function renderMemoriesGallery() {
+      const filtersEl = document.getElementById('memoriesCategoryFilters');
+      const listEl = document.getElementById('memoriesGalleryList');
+      if (!listEl) return;
+
+      if (filtersEl) {
+        const tabs = [
+          { key: 'all', label: 'All' },
+          { key: 'faculty_projects', label: '🎓 Faculty Projects & Seminars' },
+          { key: 'posters', label: '🖼️ Posters & Conferences' },
+          { key: 'memories', label: '📸 Student Events & Memories' }
+        ];
+        filtersEl.innerHTML = tabs.map(t => {
+          const active = activeMemoriesCategoryFilter === t.key;
+          return `<button type="button" onclick="setMemoriesCategoryFilter('${t.key}')" class="px-3 py-1.5 rounded-full text-xs font-bold border transition ${active ? 'bg-blue-900 text-white border-blue-900' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'}">${escapeHtml(t.label)}</button>`;
+        }).join('');
+      }
+
+      if (!isMemberOrAdmin()) {
+        listEl.className = 'block';
+        listEl.innerHTML = renderVisitorLockCard(
+          'Projects & Memories is Members Only',
+          'Sign in or create a free account to explore faculty community projects, seminar posters, and department memories.'
+        );
+        return;
+      }
+
+      const q = (document.getElementById('memoriesSearchInput')?.value || '').trim().toLocaleLowerCase('tr-TR');
+      const visible = memoriesData.filter(m => {
+        if (!m) return false;
+        const isMine = userProfile.isRegistered && Number(m.author_user_id) === Number(userProfile.userId);
+        if (m.status !== 'approved' && !isAdmin && !isMine) return false;
+        if (activeMemoriesCategoryFilter !== 'all' && m.category !== activeMemoriesCategoryFilter) return false;
+        if (!q) return true;
+        const hay = `${m.title || ''} ${m.description || ''} ${m.people || ''} ${m.event_date || ''} ${m.author_name || ''}`.toLocaleLowerCase('tr-TR');
+        return hay.includes(q);
+      });
+
+      if (visible.length === 0) {
+        listEl.className = 'block';
+        listEl.innerHTML = `
+          <div class="p-10 text-center rounded-2xl bg-slate-50 border border-dashed border-slate-300 space-y-2">
+            <div class="text-2xl">🏛️</div>
+            <div class="text-sm font-extrabold text-slate-900">No Projects or Memories Yet</div>
+            <p class="text-xs text-slate-500 max-w-md mx-auto">Be the first to share a faculty project, seminar poster, conference highlight, or department memory!</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4';
+      listEl.innerHTML = visible.map(m => {
+        const meta = MEMORY_CATEGORY_META[m.category] || MEMORY_CATEGORY_META.memories;
+        const imgSrc = getMemoryImageSrc(m.image_data);
+        const isMine = userProfile.isRegistered && Number(m.author_user_id) === Number(userProfile.userId);
+        const safeExt = m.external_link && /^https:\/\//i.test(m.external_link) ? m.external_link : '';
+        return `
+          <article class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs flex flex-col">
+            ${imgSrc ? `
+              <button type="button" onclick="openMemoryLightbox(${m.id})" class="block w-full bg-slate-100 overflow-hidden group text-left" title="Tap to view full screen">
+                <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(m.title || '')}" loading="lazy" class="w-full h-48 object-cover group-hover:scale-[1.02] transition-transform duration-200" onerror="this.parentElement.style.display='none';" />
+              </button>
+            ` : ''}
+            <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${meta.cls}">${meta.short}</span>
+                  ${m.status === 'pending' ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[9.5px] font-extrabold">⏳ Pending</span>' : (m.event_date ? `<span class="text-[10.5px] font-semibold text-slate-400">${escapeHtml(m.event_date)}</span>` : '')}
+                </div>
+                <h3 class="font-extrabold text-sm text-slate-900 leading-snug">${escapeHtml(m.title || '')}</h3>
+                ${m.people ? `<div class="text-[11px] font-semibold text-blue-900">👥 ${escapeHtml(m.people)}</div>` : ''}
+                ${m.description ? `<p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(m.description)}</p>` : ''}
+              </div>
+              <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap text-[11px]">
+                <span class="text-slate-400 truncate">By ${escapeHtml(formatDisplayAuthor(m.author_name || 'Department'))}</span>
+                <div class="flex items-center gap-2 shrink-0">
+                  ${safeExt ? `<a href="${escapeHtml(safeExt)}" target="_blank" rel="noopener noreferrer" class="font-bold text-blue-900 hover:underline">🔗 Open Link</a>` : ''}
+                  ${(isAdmin || isMine) ? `<button type="button" onclick="deleteMemoryEntry(${m.id})" class="font-bold text-red-600 hover:underline">Delete</button>` : ''}
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
     function closeModal(id) {
       document.getElementById(id).classList.add('hidden');
     }
@@ -8794,6 +9732,8 @@
       if (isVisible('section-announcements')) renderAnnouncements();
       if (isVisible('section-jobs')) renderJobs();
       if (isVisible('section-media')) renderMediaPosts();
+      if (isVisible('section-alumni')) renderAlumniDirectory();
+      if (isVisible('section-memories')) renderMemoriesGallery();
       updateAllUnreadBadges();
       updateStudyProgressUI();
       updateHomeDashboard();

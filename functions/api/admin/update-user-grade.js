@@ -1,6 +1,4 @@
-import { isRequestAdmin, jsonResponse } from "../_auth.js";
-
-const VALID_GRADES = ["Year 1", "Year 2", "Year 3", "Year 4"];
+import { isRequestAdmin, jsonResponse, normalizeMemberGrade } from "../_auth.js";
 
 export async function onRequestPost({ request, env }) {
   if (!(await isRequestAdmin(request, env))) {
@@ -15,11 +13,11 @@ export async function onRequestPost({ request, env }) {
   }
 
   const userId = Number(body?.userId);
-  const nextGrade = String(body?.grade || "").trim();
+  const nextGrade = normalizeMemberGrade(body?.grade, body?.gradYear);
   const resetLimit = Boolean(body?.resetLimit);
 
-  if (!userId || !VALID_GRADES.includes(nextGrade)) {
-    return jsonResponse({ ok: false, error: "Provide a valid userId and academic year (Year 1–4)." }, 400);
+  if (!userId || !nextGrade) {
+    return jsonResponse({ ok: false, error: "Provide a valid userId and academic year (Year 1–4 or Alumni)." }, 400);
   }
 
   try {
