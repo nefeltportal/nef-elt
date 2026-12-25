@@ -22,6 +22,27 @@ function isGuestOrDeletedName(name) {
   return !n || n === "guest" || n === "guest student" || n === "deleted member" || n === "deleted user";
 }
 
+const MESSAGE_EDIT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
+
+function normTr(value) {
+  return String(value || "").trim().toLocaleLowerCase("tr-TR");
+}
+
+function canActorEditItem(prev, actorUser, nowMs) {
+  if (!prev || typeof prev !== "object" || !actorUser) return false;
+  const prevAuthorNorm = normTr(prev.author);
+  if (!prevAuthorNorm || prevAuthorNorm === "deleted member") return false;
+  const owns =
+    prev.authorUserId != null
+      ? Number(prev.authorUserId) === Number(actorUser.id)
+      : prevAuthorNorm === normTr(actorUser.name);
+  if (!owns) return false;
+  const created = Number(prev.createdAt) || 0;
+  if (!created) return false;
+  const elapsed = nowMs - created;
+  return elapsed >= 0 && elapsed <= MESSAGE_EDIT_WINDOW_MS;
+}
+
 function applyMonthlyRollover(state, nowMs = Date.now()) {
   const tr = getTurkeyDateInfo(nowMs);
   const currentMonth = tr.monthKey;
@@ -344,8 +365,8 @@ function mergePendingItems(existing, incoming) {
   return [...newItems, ...existing];
 }
 
-function mergeMediaPosts(existing, incoming, actorKey) {
-  const normActor = String(actorKey || "").trim().toLocaleLowerCase("tr-TR");
+function mergeMediaPosts(existing, incoming, actorKey, actorUser = null, nowMs = Date.now()) {
+  const normActor = normTr(actorKey);
   const incomingById = new Map();
   for (const item of incoming) {
     if (item && item.id != null) incomingById.set(String(item.id), item);
@@ -384,8 +405,8 @@ function mergeMediaPosts(existing, incoming, actorKey) {
           for (const emo of allEmojis) {
             const prevArr = Array.isArray(nextReactions[emo]) ? nextReactions[emo] : [];
             const incArr = Array.isArray(c.reactions[emo]) ? c.reactions[emo] : [];
-            const incHasActor = incArr.some((v) => String(v || "").trim().toLocaleLowerCase("tr-TR") === normActor);
-            const cleaned = prevArr.filter((v) => String(v || "").trim().toLocaleLowerCase("tr-TR") !== normActor);
+            const incHasActor = incArr.some((v) => normTr(v) === normActor);
+            const cleaned = prevArr.filter((v) => normTr(v) !== normActor);
             if (incHasActor) cleaned.push(normActor);
             if (cleaned.length > 0) {
               nextReactions[emo] = cleaned;
@@ -395,9 +416,23 @@ function mergeMediaPosts(existing, incoming, actorKey) {
           }
           prev.reactions = nextReactions;
         }
+        if (c.text !== undefined) {
+          const nextText = String(c.text || "").trim().slice(0, 2000);
+          if (nextText && nextText !== String(prev.text || "") && canActorEditItem(prev, actorUser, nowMs)) {
+            prev.text = nextText;
+            prev.editedAt = nowMs;
+          }
+        }
         byCommentId.set(ck, prev);
       } else {
-        byCommentId.set(ck, c);
+        const newComment = { ...c };
+        if (actorUser) {
+          newComment.author = actorUser.name;
+          newComment.authorUserId = actorUser.id;
+          newComment.createdAt = nowMs;
+          delete newComment.editedAt;
+        }
+        byCommentId.set(ck, newComment);
         order.push(ck);
       }
     }
@@ -417,8 +452,8 @@ function mergeMediaPosts(existing, incoming, actorKey) {
   return [...newItems, ...merged];
 }
 
-function mergeChatMessages(existing, incoming, actorName = "") {
-  const normActor = String(actorName || "").trim().toLocaleLowerCase("tr-TR");
+function mergeChatMessages(existing, incoming, actorName = "", actorUser = null, nowMs = Date.now()) {
+  const normActor = normTr(actorName);
   const incomingById = new Map();
   for (const msg of incoming) {
     if (msg && msg.id != null) incomingById.set(String(msg.id), msg);
@@ -433,24 +468,72 @@ function mergeChatMessages(existing, incoming, actorName = "") {
     const inc = incomingById.get(idStr);
     if (!inc) return ex;
     const updated = { ...ex };
+
+    // Author-only 15-minute edit for main chat message (keeps author, authorUserId, createdAt immutable)
+    if (inc.text !== undefined || inc.topic !== undefined) {
+      const nextText = inc.text !== undefined ? String(inc.text || "").trim().slice(0, 2000) : String(ex.text || "");
+      const nextTopic = inc.topic !== undefined ? String(inc.topic || "").trim().slice(0, 140) : String(ex.topic || "");
+      const textChanged = nextText.length > 0 && nextText !== String(ex.text || "");
+      const topicChanged = nextTopic !== String(ex.topic || "");
+      if ((textChanged || topicChanged) && canActorEditItem(ex, actorUser, nowMs)) {
+        if (textChanged) updated.text = nextText;
+        if (topicChanged) updated.topic = nextTopic;
+        updated.editedAt = nowMs;
+      }
+    }
+
     if (Array.isArray(inc.replies)) {
-      if (normActor) {
-        const prevReplyKeys = new Set(
-          (Array.isArray(ex.replies) ? ex.replies : [])
-            .filter(Boolean)
-            .map((r) => (r.id != null ? String(r.id) : `${r.author}|${r.text}|${r.createdAt || ""}`))
-        );
-        for (const r of inc.replies) {
-          if (!r) continue;
-          const rk = r.id != null ? String(r.id) : `${r.author}|${r.text}|${r.createdAt || ""}`;
-          const rAuthor = String(r.author || "").trim().toLocaleLowerCase("tr-TR");
-          if (!prevReplyKeys.has(rk) && rAuthor === normActor) {
+      const exReplies = Array.isArray(ex.replies) ? ex.replies : [];
+      const byReplyId = new Map();
+      const order = [];
+      for (const r of exReplies) {
+        if (!r) continue;
+        const rk = r.id != null ? String(r.id) : `${r.author}|${r.text}|${r.createdAt || ""}`;
+        byReplyId.set(rk, { ...r });
+        order.push(rk);
+      }
+      for (const r of inc.replies) {
+        if (!r) continue;
+        const rk = r.id != null ? String(r.id) : `${r.author}|${r.text}|${r.createdAt || ""}`;
+        if (byReplyId.has(rk)) {
+          const prev = byReplyId.get(rk);
+          if (r.reactions && typeof r.reactions === "object") {
+            const mergedReactions = { ...(prev.reactions && typeof prev.reactions === "object" ? prev.reactions : {}) };
+            for (const [emo, users] of Object.entries(r.reactions)) {
+              if (Array.isArray(users)) {
+                const set = new Set(Array.isArray(mergedReactions[emo]) ? mergedReactions[emo] : []);
+                users.forEach((u) => set.add(u));
+                mergedReactions[emo] = Array.from(set);
+              }
+            }
+            prev.reactions = mergedReactions;
+          }
+          if (r.text !== undefined) {
+            const nextReplyText = String(r.text || "").trim().slice(0, 2000);
+            if (nextReplyText && nextReplyText !== String(prev.text || "") && canActorEditItem(prev, actorUser, nowMs)) {
+              prev.text = nextReplyText;
+              prev.editedAt = nowMs;
+            }
+          }
+          byReplyId.set(rk, prev);
+        } else {
+          const newReply = { ...r };
+          if (actorUser) {
+            newReply.author = actorUser.name;
+            newReply.authorUserId = actorUser.id;
+            newReply.createdAt = nowMs;
+            delete newReply.editedAt;
+          }
+          if (normActor && normTr(newReply.author) === normActor) {
             newContribsByActor += 1;
           }
+          byReplyId.set(rk, newReply);
+          order.push(rk);
         }
       }
-      updated.replies = mergeCommentsAndReactions(ex.replies, inc.replies);
+      updated.replies = order.map((k) => byReplyId.get(k));
     }
+
     if (inc.reactions && typeof inc.reactions === "object") {
       const mergedReactions = { ...(ex.reactions && typeof ex.reactions === "object" ? ex.reactions : {}) };
       for (const [emo, users] of Object.entries(inc.reactions)) {
@@ -468,8 +551,15 @@ function mergeChatMessages(existing, incoming, actorName = "") {
   const newMsgs = [];
   for (const inc of incoming) {
     if (inc && inc.id != null && !existingIds.has(String(inc.id))) {
-      newMsgs.push(inc);
-      if (normActor && String(inc.author || "").trim().toLocaleLowerCase("tr-TR") === normActor) {
+      const newMsg = { ...inc };
+      if (actorUser) {
+        newMsg.author = actorUser.name;
+        newMsg.authorUserId = actorUser.id;
+        newMsg.createdAt = nowMs;
+        delete newMsg.editedAt;
+      }
+      newMsgs.push(newMsg);
+      if (normActor && normTr(newMsg.author) === normActor) {
         newContribsByActor += 1;
       }
     }
@@ -908,13 +998,13 @@ export async function onRequestPost({ request, env }) {
         statements.push(
           upsertStmt.bind(
             "mediaPosts",
-            JSON.stringify(mergeMediaPosts(current.mediaPosts, body.mediaPosts, actorName)),
+            JSON.stringify(mergeMediaPosts(current.mediaPosts, body.mediaPosts, actorName, auth.user, now)),
             now
           )
         );
       }
       if (Array.isArray(body.chatMessages)) {
-        const chatRes = mergeChatMessages(current.chatMessages, body.chatMessages, actorName);
+        const chatRes = mergeChatMessages(current.chatMessages, body.chatMessages, actorName, auth.user, now);
         newChatContribsByActor = chatRes.newContribsByActor;
         statements.push(upsertStmt.bind("chatMessages", JSON.stringify(chatRes.messages), now));
       }

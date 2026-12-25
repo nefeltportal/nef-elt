@@ -24,7 +24,7 @@
   <meta name="twitter:description" content="Course archive, weekly YDS Vocab & Skills practice, live Q&A, leaderboard & career board." />
   <meta name="twitter:image" content="https://nef-elt.pages.dev/og-image.png" />
 
-  <link rel="stylesheet" href="styles.css?v=20261224-4" />
+  <link rel="stylesheet" href="styles.css?v=20261225" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -4318,6 +4318,127 @@
       renderChatMessages();
     }
 
+    const MESSAGE_EDIT_WINDOW_MS = 15 * 60 * 1000;
+    let activeEditTarget = null; // { kind: 'chat-msg'|'chat-reply'|'media-comment', msgId?, replyId?, postId?, commentId? }
+
+    function canEditOwnMessage(item) {
+      if (!item || !userProfile.isRegistered || !studentToken) return false;
+      const authorNorm = String(item.author || '').trim().toLocaleLowerCase('tr-TR');
+      if (!authorNorm || authorNorm === 'deleted member') return false;
+      const owns = item.authorUserId != null && userProfile.userId != null
+        ? Number(item.authorUserId) === Number(userProfile.userId)
+        : authorNorm === String(userProfile.name || '').trim().toLocaleLowerCase('tr-TR');
+      if (!owns) return false;
+      const created = Number(item.createdAt) || 0;
+      if (!created) return false;
+      const elapsed = Date.now() - created;
+      return elapsed >= 0 && elapsed <= MESSAGE_EDIT_WINDOW_MS;
+    }
+
+    function getEditRemainingMins(item) {
+      const left = MESSAGE_EDIT_WINDOW_MS - (Date.now() - (Number(item?.createdAt) || 0));
+      return Math.max(1, Math.ceil(left / 60000));
+    }
+
+    function cancelInlineMessageEdit() {
+      const prev = activeEditTarget;
+      activeEditTarget = null;
+      if (prev && prev.kind === 'media-comment' && prev.postId != null) {
+        refreshMediaCommentsSection(prev.postId);
+      } else {
+        renderChatMessages();
+      }
+    }
+
+    function startEditChatMessage(msgId) {
+      const msg = chatMessagesData.find(m => String(m.id) === String(msgId));
+      if (!msg || !canEditOwnMessage(msg)) {
+        activeEditTarget = null;
+        renderChatMessages();
+        showToast('The 15-minute edit window has expired.');
+        return;
+      }
+      activeEditTarget = { kind: 'chat-msg', msgId: msg.id };
+      renderChatMessages();
+      const el = document.getElementById(`edit-chat-msg-text-${msg.id}`);
+      if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+    }
+
+    function saveEditChatMessage(msgId) {
+      const msg = chatMessagesData.find(m => String(m.id) === String(msgId));
+      if (!msg || !canEditOwnMessage(msg)) {
+        activeEditTarget = null;
+        renderChatMessages();
+        showToast('The 15-minute edit window has expired.');
+        return;
+      }
+      const topicEl = document.getElementById(`edit-chat-msg-topic-${msg.id}`);
+      const textEl = document.getElementById(`edit-chat-msg-text-${msg.id}`);
+      if (!textEl) return;
+      const nextText = textEl.value.trim().slice(0, 2000);
+      if (!nextText) {
+        showToast('Message cannot be empty.');
+        return;
+      }
+      const nextTopic = topicEl ? topicEl.value.trim().slice(0, 140) : (msg.topic || '');
+      if (nextText === String(msg.text || '') && nextTopic === String(msg.topic || '')) {
+        activeEditTarget = null;
+        renderChatMessages();
+        return;
+      }
+      msg.text = nextText;
+      msg.topic = nextTopic;
+      msg.editedAt = Date.now();
+      activeEditTarget = null;
+      saveAllState();
+      renderChatMessages();
+      showToast('✏️ Message updated.');
+    }
+
+    function startEditChatReply(msgId, replyId) {
+      const msg = chatMessagesData.find(m => String(m.id) === String(msgId));
+      const reply = msg && Array.isArray(msg.replies) ? msg.replies.find(r => String(r.id) === String(replyId)) : null;
+      if (!reply || !canEditOwnMessage(reply)) {
+        activeEditTarget = null;
+        renderChatMessages();
+        showToast('The 15-minute edit window has expired.');
+        return;
+      }
+      activeEditTarget = { kind: 'chat-reply', msgId: msg.id, replyId: reply.id };
+      renderChatMessages();
+      const el = document.getElementById(`edit-chat-reply-text-${msg.id}-${reply.id}`);
+      if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+    }
+
+    function saveEditChatReply(msgId, replyId) {
+      const msg = chatMessagesData.find(m => String(m.id) === String(msgId));
+      const reply = msg && Array.isArray(msg.replies) ? msg.replies.find(r => String(r.id) === String(replyId)) : null;
+      if (!reply || !canEditOwnMessage(reply)) {
+        activeEditTarget = null;
+        renderChatMessages();
+        showToast('The 15-minute edit window has expired.');
+        return;
+      }
+      const textEl = document.getElementById(`edit-chat-reply-text-${msg.id}-${reply.id}`);
+      if (!textEl) return;
+      const nextText = textEl.value.trim().slice(0, 2000);
+      if (!nextText) {
+        showToast('Reply cannot be empty.');
+        return;
+      }
+      if (nextText === String(reply.text || '')) {
+        activeEditTarget = null;
+        renderChatMessages();
+        return;
+      }
+      reply.text = nextText;
+      reply.editedAt = Date.now();
+      activeEditTarget = null;
+      saveAllState();
+      renderChatMessages();
+      showToast('✏️ Reply updated.');
+    }
+
     function postChatMessage() {
       if (!requireStudentSignIn('Please sign in via Student Sign In (top right) to post in Chat & Q&A.')) return;
       const cat = document.getElementById('chatCategorySelect').value;
@@ -4335,6 +4456,7 @@
         category: cat,
         topic: topic,
         author: userProfile.name,
+        authorUserId: userProfile.userId || null,
         grade: userProfile.grade,
         text: text,
         createdAt: now,
@@ -4375,6 +4497,7 @@
       msg.replies.push({
         id: now,
         author: userProfile.name,
+        authorUserId: userProfile.userId || null,
         grade: userProfile.grade,
         text: text,
         createdAt: now
@@ -4445,38 +4568,66 @@
 
       container.innerHTML = filtered.map(msg => {
         const replies = Array.isArray(msg.replies) ? msg.replies : [];
+        const isEditingMsg = activeEditTarget && activeEditTarget.kind === 'chat-msg' && String(activeEditTarget.msgId) === String(msg.id);
+        const canEditMsg = canEditOwnMessage(msg);
         return `
           <div class="border border-slate-200 rounded-xl p-4 bg-white space-y-2.5">
             <div class="flex items-start justify-between gap-2 flex-wrap">
               <div class="space-y-1">
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-900 text-[10px] font-bold">${escapeHtml(formatChatCategory(msg.category))}</span>
-                  ${msg.topic ? `<span class="text-xs font-extrabold text-slate-900">📌 ${escapeHtml(msg.topic)}</span>` : ''}
+                  ${msg.topic && !isEditingMsg ? `<span class="text-xs font-extrabold text-slate-900">📌 ${escapeHtml(msg.topic)}</span>` : ''}
                   <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold">⏳ ${formatRemainingDays(msg.createdAt)}</span>
                 </div>
                 <div class="text-[11px] text-slate-400">
-                  <strong>${escapeHtml(formatDisplayAuthor(msg.author))}</strong> (${escapeHtml(formatGradeLabel(msg.grade || 'Student'))}) • ${new Date(msg.createdAt).toLocaleString('en-US', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                  <strong>${escapeHtml(formatDisplayAuthor(msg.author))}</strong> (${escapeHtml(formatGradeLabel(msg.grade || 'Student'))}) • ${new Date(msg.createdAt).toLocaleString('en-US', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} ${msg.editedAt ? '<span class="text-[10px] text-slate-400 italic">(edited)</span>' : ''}
                 </div>
               </div>
-              ${isAdmin ? `<button onclick="confirmDeleteChatMessage(${msg.id})" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-700 text-[10px] font-bold">Delete</button>` : ''}
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${canEditMsg && !isEditingMsg ? `<button type="button" onclick="startEditChatMessage(${msg.id})" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold transition" title="Edit within 15 min (${getEditRemainingMins(msg)}m left)">✏️ Edit</button>` : ''}
+                ${isAdmin ? `<button onclick="confirmDeleteChatMessage(${msg.id})" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-700 text-[10px] font-bold">Delete</button>` : ''}
+              </div>
             </div>
 
-            <p class="text-xs md:text-sm text-slate-800 leading-relaxed">${linkifyText(msg.text)}</p>
+            ${isEditingMsg ? `
+              <div class="space-y-2 bg-slate-50 border border-blue-200 rounded-xl p-3">
+                <input type="text" id="edit-chat-msg-topic-${msg.id}" value="${escapeHtml(msg.topic || '')}" placeholder="Topic title (optional)" maxlength="140" class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:border-blue-800" onkeydown="if(event.key==='Escape') cancelInlineMessageEdit()" />
+                <textarea id="edit-chat-msg-text-${msg.id}" rows="2" maxlength="2000" class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:border-blue-800" onkeydown="if(event.key==='Escape') cancelInlineMessageEdit()">${escapeHtml(msg.text || '')}</textarea>
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="text-[10px] text-slate-500">Edit window: ${getEditRemainingMins(msg)} min left</span>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="cancelInlineMessageEdit()" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[10.5px] font-bold">Cancel</button>
+                    <button type="button" onclick="saveEditChatMessage(${msg.id})" class="px-3 py-1 rounded-lg navy-gradient text-white text-[10.5px] font-bold">Save</button>
+                  </div>
+                </div>
+              </div>
+            ` : `<p class="text-xs md:text-sm text-slate-800 leading-relaxed">${linkifyText(msg.text)}</p>`}
 
             ${replies.length > 0 ? `
               <div class="pl-3 border-l-2 border-blue-200 space-y-2 pt-1">
-                ${replies.map(r => `
-                  <div class="bg-slate-50 rounded-lg px-3 py-2 text-xs">
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="font-bold text-slate-800">${escapeHtml(formatDisplayAuthor(r.author))} <span class="font-normal text-slate-400">(${escapeHtml(formatGradeLabel(r.grade || 'Student'))})</span></span>
-                      <div class="flex items-center gap-2 shrink-0">
-                        <span class="text-[10px] text-amber-700 font-semibold">⏳ ${formatRemainingDays(r.createdAt)}</span>
-                        ${isAdmin ? `<button onclick="confirmDeleteChatReply(${msg.id}, ${r.id})" class="px-2 py-0.5 rounded bg-red-100 hover:bg-red-200 text-red-700 text-[10px] font-bold transition" title="Delete only this reply">Delete</button>` : ''}
+                ${replies.map(r => {
+                  const isEditingReply = activeEditTarget && activeEditTarget.kind === 'chat-reply' && String(activeEditTarget.msgId) === String(msg.id) && String(activeEditTarget.replyId) === String(r.id);
+                  const canEditReply = canEditOwnMessage(r);
+                  return `
+                    <div class="bg-slate-50 rounded-lg px-3 py-2 text-xs">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-slate-800">${escapeHtml(formatDisplayAuthor(r.author))} <span class="font-normal text-slate-400">(${escapeHtml(formatGradeLabel(r.grade || 'Student'))})</span> ${r.editedAt ? '<span class="text-[10px] font-normal text-slate-400 italic">(edited)</span>' : ''}</span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                          <span class="text-[10px] text-amber-700 font-semibold">⏳ ${formatRemainingDays(r.createdAt)}</span>
+                          ${canEditReply && !isEditingReply ? `<button type="button" onclick="startEditChatReply(${msg.id}, ${r.id})" class="px-1.5 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-700 text-[10px] font-bold transition" title="Edit within 15 min (${getEditRemainingMins(r)}m left)">✏️ Edit</button>` : ''}
+                          ${isAdmin ? `<button onclick="confirmDeleteChatReply(${msg.id}, ${r.id})" class="px-2 py-0.5 rounded bg-red-100 hover:bg-red-200 text-red-700 text-[10px] font-bold transition" title="Delete only this reply">Delete</button>` : ''}
+                        </div>
                       </div>
+                      ${isEditingReply ? `
+                        <div class="mt-1.5 flex items-center gap-1.5 flex-wrap">
+                          <input type="text" id="edit-chat-reply-text-${msg.id}-${r.id}" value="${escapeHtml(r.text || '')}" maxlength="2000" class="flex-1 min-w-[160px] px-2.5 py-1 text-xs border border-blue-300 rounded-lg bg-white focus:outline-none focus:border-blue-800" onkeydown="if(event.key==='Enter') saveEditChatReply(${msg.id}, ${r.id}); else if(event.key==='Escape') cancelInlineMessageEdit();" />
+                          <button type="button" onclick="saveEditChatReply(${msg.id}, ${r.id})" class="px-2.5 py-1 rounded-lg navy-gradient text-white text-[10px] font-bold shrink-0">Save</button>
+                          <button type="button" onclick="cancelInlineMessageEdit()" class="px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[10px] font-bold shrink-0">Cancel</button>
+                        </div>
+                      ` : `<p class="text-slate-700 mt-0.5 leading-snug">${linkifyText(r.text)}</p>`}
                     </div>
-                    <p class="text-slate-700 mt-0.5 leading-snug">${linkifyText(r.text)}</p>
-                  </div>
-                `).join('')}
+                  `;
+                }).join('')}
               </div>
             ` : ''}
 
@@ -7444,6 +7595,9 @@
           </div>
         ` : '';
 
+        const isEditingComment = activeEditTarget && activeEditTarget.kind === 'media-comment' && String(activeEditTarget.postId) === String(post.id) && String(activeEditTarget.commentId) === String(c.id);
+        const canEditComment = canEditOwnMessage(c);
+
         return `
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
             <div class="flex items-start justify-between gap-2">
@@ -7451,10 +7605,20 @@
                 <strong class="text-slate-900">${escapeHtml(formatDisplayAuthor(c.author))}</strong>
                 ${c.grade ? `<span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[9.5px] font-semibold text-slate-500">${escapeHtml(formatGradeLabel(c.grade))}</span>` : ''}
                 ${c.date ? `<span class="text-[10px] text-slate-400">• ${escapeHtml(c.date)}</span>` : ''}
+                ${c.editedAt ? '<span class="text-[10px] text-slate-400 italic">(edited)</span>' : ''}
               </div>
-              ${isAdmin ? `<button type="button" onclick="confirmDeleteMediaComment(${post.id}, ${c.id})" class="text-[10px] font-bold text-red-600 hover:underline shrink-0" title="Delete only this comment">Delete</button>` : ''}
+              <div class="flex items-center gap-2 shrink-0">
+                ${canEditComment && !isEditingComment ? `<button type="button" onclick="startEditMediaComment(${post.id}, ${c.id})" class="text-[10px] font-bold text-slate-500 hover:text-blue-900 hover:underline shrink-0" title="Edit within 15 min (${getEditRemainingMins(c)}m left)">Edit</button>` : ''}
+                ${isAdmin ? `<button type="button" onclick="confirmDeleteMediaComment(${post.id}, ${c.id})" class="text-[10px] font-bold text-red-600 hover:underline shrink-0" title="Delete only this comment">Delete</button>` : ''}
+              </div>
             </div>
-            <p class="text-xs text-slate-700 leading-relaxed whitespace-pre-line">${linkifyText(c.text || '')}</p>
+            ${isEditingComment ? `
+              <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
+                <input type="text" id="edit-media-comment-input-${post.id}-${c.id}" value="${escapeHtml(c.text || '')}" maxlength="2000" class="flex-1 min-w-[160px] px-2.5 py-1.5 text-xs border border-blue-300 rounded-lg bg-white focus:outline-none focus:border-blue-800" onfocus="setTimeout(syncMediaTheaterViewport, 120)" onblur="setTimeout(syncMediaTheaterViewport, 120)" onkeydown="if(event.key==='Enter') saveEditMediaComment(${post.id}, ${c.id}); else if(event.key==='Escape') cancelInlineMessageEdit();" />
+                <button type="button" onclick="saveEditMediaComment(${post.id}, ${c.id})" class="px-2.5 py-1 rounded-lg navy-gradient text-white text-[10px] font-bold shrink-0">Save</button>
+                <button type="button" onclick="cancelInlineMessageEdit()" class="px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[10px] font-bold shrink-0">Cancel</button>
+              </div>
+            ` : `<p class="text-xs text-slate-700 leading-relaxed whitespace-pre-line">${linkifyText(c.text || '')}</p>`}
             <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
               ${activePills}
               <button type="button" onclick="toggleMediaReactionPicker(${post.id}, ${c.id})" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-semibold border transition ${pickerOpen ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-white border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-100'}" aria-expanded="${pickerOpen ? 'true' : 'false'}" title="Add reaction">
@@ -7472,6 +7636,50 @@
         </div>
         <div class="space-y-2">${itemsHtml}</div>
       `;
+    }
+
+    function startEditMediaComment(postId, commentId) {
+      const post = (Array.isArray(mediaPostsData) ? mediaPostsData : []).find(m => m && String(m.id) === String(postId));
+      const comment = post && Array.isArray(post.comments) ? post.comments.find(c => c && String(c.id) === String(commentId)) : null;
+      if (!comment || !canEditOwnMessage(comment)) {
+        activeEditTarget = null;
+        refreshMediaCommentsSection(postId);
+        showToast('The 15-minute edit window has expired.');
+        return;
+      }
+      activeEditTarget = { kind: 'media-comment', postId: post.id, commentId: comment.id };
+      refreshMediaCommentsSection(post.id);
+      const el = document.getElementById(`edit-media-comment-input-${post.id}-${comment.id}`);
+      if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+    }
+
+    function saveEditMediaComment(postId, commentId) {
+      const post = (Array.isArray(mediaPostsData) ? mediaPostsData : []).find(m => m && String(m.id) === String(postId));
+      const comment = post && Array.isArray(post.comments) ? post.comments.find(c => c && String(c.id) === String(commentId)) : null;
+      if (!comment || !canEditOwnMessage(comment)) {
+        activeEditTarget = null;
+        refreshMediaCommentsSection(postId);
+        showToast('The 15-minute edit window has expired.');
+        return;
+      }
+      const el = document.getElementById(`edit-media-comment-input-${post.id}-${comment.id}`);
+      if (!el) return;
+      const nextText = el.value.trim().slice(0, 2000);
+      if (!nextText) {
+        showToast('Comment cannot be empty.');
+        return;
+      }
+      if (nextText === String(comment.text || '')) {
+        activeEditTarget = null;
+        refreshMediaCommentsSection(post.id);
+        return;
+      }
+      comment.text = nextText;
+      comment.editedAt = Date.now();
+      activeEditTarget = null;
+      refreshMediaCommentsSection(post.id);
+      saveAllState();
+      showToast('✏️ Comment updated.');
     }
 
     function refreshMediaCommentsSection(postId) {
@@ -7541,6 +7749,7 @@
       post.comments.push({
         id: Date.now(),
         author,
+        authorUserId: userProfile.isRegistered ? (userProfile.userId || null) : null,
         grade,
         text,
         date: dateStr,
