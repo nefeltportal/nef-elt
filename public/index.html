@@ -8,7 +8,7 @@
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0D1F3C" />
   <link rel="icon" type="image/png" href="favicon.png" />
-  <link rel="manifest" href="manifest.json" />
+  <link rel="manifest" href="manifest.json?v=20261226a" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -740,7 +740,7 @@
               <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold">⏳ 14-Day Dynamic Feed</span>
             </div>
             <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-              A shared space for course note requests, exam prep questions, and peer support across the department. <strong>Each message and reply stays live for 14 days from posting</strong>, then expires automatically to keep the feed clean.
+              A shared space for course note requests, exam prep questions, and peer support across the department. <strong>Active threads stay live for 14 days after the latest reply</strong>, then expire automatically to keep the feed clean.
             </p>
           </div>
           <div class="flex items-center gap-1.5 flex-wrap">
@@ -2963,7 +2963,7 @@
         topic: 'End-of-Term Prep & Resource Sharing',
         author: 'NEF ELT Coordination',
         grade: 'Department',
-        text: 'Hello everyone! Feel free to share exam-week note requests or course questions here. Each message and reply stays live for 14 days.',
+        text: 'Hello everyone! Feel free to share exam-week note requests or course questions here. Each thread stays live for 14 days after its latest reply.',
         createdAt: Date.now() - 3600000,
         replies: []
       }
@@ -2975,24 +2975,25 @@
       { id: 1, title: 'Primary & Middle School English Tutoring', location: 'Altıeylül / Balıkesir', desc: 'Seeking a Year 3 or Year 4 ELT student for 1-on-1 speaking practice and school support lessons twice a week.', link: '', author: 'NEF ELT Coordination', status: 'approved', publishedAt: Date.now() - 3600000 }
     ];
 
+    function getChatThreadLastActivity(msg) {
+      let latest = Number(msg?.createdAt) || 0;
+      const replies = Array.isArray(msg?.replies) ? msg.replies : [];
+      replies.forEach(rep => {
+        const rc = Number(rep?.createdAt) || 0;
+        if (rc > latest) latest = rc;
+      });
+      return latest || Date.now();
+    }
+
     function pruneExpiredChatMessages() {
       const now = Date.now();
       let changed = false;
       const filtered = [];
 
       (Array.isArray(chatMessagesData) ? chatMessagesData : []).forEach(msg => {
-        const created = Number(msg.createdAt) || now;
-        const validReplies = (Array.isArray(msg.replies) ? msg.replies : []).filter(rep => {
-          const repCreated = Number(rep.createdAt) || created;
-          return (now - repCreated) < CHAT_TTL_MS;
-        });
-
-        if (validReplies.length !== (Array.isArray(msg.replies) ? msg.replies.length : 0)) {
-          changed = true;
-        }
-
-        if ((now - created) < CHAT_TTL_MS || validReplies.length > 0) {
-          filtered.push({ ...msg, replies: validReplies });
+        const lastActivity = getChatThreadLastActivity(msg);
+        if ((now - lastActivity) < CHAT_TTL_MS) {
+          filtered.push({ ...msg, replies: Array.isArray(msg.replies) ? msg.replies : [] });
         } else {
           changed = true;
         }
@@ -5035,6 +5036,7 @@
 
       container.innerHTML = filtered.map(msg => {
         const replies = Array.isArray(msg.replies) ? msg.replies : [];
+        const threadLastActivity = getChatThreadLastActivity(msg);
         const isEditingMsg = activeEditTarget && activeEditTarget.kind === 'chat-msg' && String(activeEditTarget.msgId) === String(msg.id);
         const canEditMsg = canEditOwnMessage(msg);
         return `
@@ -5044,7 +5046,7 @@
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="px-2 py-0.5 rounded ${formatChatCategory(msg.category) === 'Ask Alumni' ? 'bg-amber-50 border border-amber-300 text-amber-900' : 'bg-blue-50 text-blue-900'} text-[10px] font-bold">${escapeHtml(formatChatCategory(msg.category))}</span>
                   ${msg.topic && !isEditingMsg ? `<span class="text-xs font-extrabold text-slate-900">📌 ${escapeHtml(msg.topic)}</span>` : ''}
-                  <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold">⏳ ${formatRemainingDays(msg.createdAt)}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold" title="Stays live for 14 days after the latest reply">⏳ ${formatRemainingDays(threadLastActivity)}</span>
                 </div>
                 <div class="text-[11px] text-slate-400">
                   <strong>${escapeHtml(formatDisplayAuthor(msg.author))}</strong> ${renderGradePill(msg.grade || 'Student')} • ${new Date(msg.createdAt).toLocaleString('en-US', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} ${msg.editedAt ? '<span class="text-[10px] text-slate-400 italic">(edited)</span>' : ''}
@@ -5080,7 +5082,7 @@
                       <div class="flex items-center justify-between gap-2">
                         <span class="font-bold text-slate-800">${escapeHtml(formatDisplayAuthor(r.author))} ${renderGradePill(r.grade || 'Student')} ${r.editedAt ? '<span class="text-[10px] font-normal text-slate-400 italic">(edited)</span>' : ''}</span>
                         <div class="flex items-center gap-1.5 shrink-0">
-                          <span class="text-[10px] text-amber-700 font-semibold">⏳ ${formatRemainingDays(r.createdAt)}</span>
+                          <span class="text-[10px] text-slate-400">${r.createdAt ? new Date(r.createdAt).toLocaleString('en-US', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''}</span>
                           ${canEditReply && !isEditingReply ? `<button type="button" onclick="startEditChatReply(${msg.id}, ${r.id})" class="px-1.5 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-700 text-[10px] font-bold transition" title="Edit within 15 min (${getEditRemainingMins(r)}m left)">✏️ Edit</button>` : ''}
                           ${isAdmin ? `<button onclick="confirmDeleteChatReply(${msg.id}, ${r.id})" class="px-2 py-0.5 rounded bg-red-100 hover:bg-red-200 text-red-700 text-[10px] font-bold transition" title="Delete only this reply">Delete</button>` : ''}
                         </div>
@@ -5099,7 +5101,7 @@
             ` : ''}
 
             <div class="flex items-center gap-2 pt-1">
-              <input type="text" id="chat-reply-input-${msg.id}" placeholder="Write a reply (starts its own 14-day timer)..." class="flex-1 px-3 py-1.5 text-xs border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-800" onkeydown="if(event.key==='Enter') postChatReply(${msg.id})" />
+              <input type="text" id="chat-reply-input-${msg.id}" placeholder="Write a reply (extends this thread for 14 days)..." class="flex-1 px-3 py-1.5 text-xs border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-800" onkeydown="if(event.key==='Enter') postChatReply(${msg.id})" />
               <button onclick="postChatReply(${msg.id})" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold shrink-0">
                 Reply
               </button>
