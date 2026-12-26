@@ -31,7 +31,7 @@
   {"@context":"https://schema.org","@type":"WebSite","name":"NEF ELT Academic Portal","alternateName":["NEF ELT","nefelt","nefelt.com"],"url":"https://nefelt.com/"}
   </script>
 
-  <link rel="stylesheet" href="styles.css?v=20261225e" />
+  <link rel="stylesheet" href="styles.css?v=20261225f" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -419,6 +419,9 @@
           </div>
         </div>
 
+        <!-- Proactive Free-Tier Quota Alert Strip (hidden when all quotas are comfortably below 80%) -->
+        <div id="adminQuotaAlertBar" class="hidden border-t border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-950 space-y-1.5"></div>
+
         <!-- Collapsible Spacious Tools Grid -->
         <div id="adminToolsPanel" class="hidden border-t border-slate-200 bg-white p-3">
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -432,7 +435,7 @@
             </button>
             <button type="button" onclick="closeAdminToolsPanel(); openEventPhotosModal();" class="text-left p-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 transition">
               <div class="text-xs font-extrabold text-blue-900">📸 Event Photos</div>
-              <div class="text-[10px] text-slate-600 mt-0.5">Up to 12 highlights</div>
+              <div class="text-[10px] text-slate-600 mt-0.5"><span id="adminToolsPhotosQuota">0 / 12 highlights</span></div>
             </button>
             <button type="button" onclick="closeAdminToolsPanel(); openBulkYdsModal();" class="text-left p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition">
               <div class="text-xs font-extrabold text-emerald-800">📥 Weekly YDS Pool</div>
@@ -1958,6 +1961,10 @@
         <button type="button" onclick="closeModal('eventPhotosModal')" class="text-xs font-bold text-slate-400 hover:text-slate-700 px-2 py-1">✕</button>
       </div>
 
+      <div id="eventPhotoNearLimitWarning" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950 font-semibold leading-relaxed">
+        ⚠️ <strong>Home Event Photos is nearly full (<span id="eventPhotoNearCount">10</span> / 12)!</strong> Tip: Delete an older photo below to keep room for upcoming department events (keeping the Home page fast and 100% free).
+      </div>
+
       <div id="eventPhotoLimitWarning" class="hidden p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800 font-semibold leading-relaxed">
         ⚠️ <strong>12 / 12 Photo Limit Reached!</strong> To keep the portal fast and 100% free, you cannot upload another photo until you delete at least one older photo below.
       </div>
@@ -2305,7 +2312,10 @@
         </div>
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
           <div class="text-[11px] font-extrabold text-slate-700">📸 Photo / Poster (Upload OR Paste https:// / Drive Link)</div>
-          <input type="file" id="memoryFileInput" accept="image/jpeg,image/png,image/webp" onchange="handleMemoryFileSelect(event)" class="w-full text-[11px] text-slate-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-blue-900 file:text-white hover:file:bg-blue-800" />
+          <div id="memoryQuotaStatusBox" class="p-2.5 rounded-xl border text-[11px] leading-snug bg-emerald-50 border-emerald-200 text-emerald-900">
+            Free archive meter: <strong>0 / 40</strong> uploaded images · <strong>0 / 200</strong> total entries. Google Drive links do not use the 40-image quota.
+          </div>
+          <input type="file" id="memoryFileInput" accept="image/jpeg,image/png,image/webp" onchange="handleMemoryFileSelect(event)" class="w-full text-[11px] text-slate-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-blue-900 file:text-white hover:file:bg-blue-800 disabled:opacity-50" />
           <div id="memoryUploadPreviewWrap" class="hidden flex items-center gap-3 p-2 rounded-lg bg-white border border-slate-200">
             <img id="memoryUploadPreviewImg" src="" alt="Preview" class="w-16 h-12 rounded-lg object-cover border border-slate-200 shrink-0" />
             <div class="text-[10.5px] text-emerald-700 font-semibold flex-1" id="memoryUploadPreviewInfo">Ready</div>
@@ -2333,7 +2343,7 @@
         <button type="button" onclick="closeModal('memoryLightboxModal')" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center shrink-0">✕</button>
       </div>
       <div class="flex-1 min-h-0 flex items-center justify-center bg-black/40 rounded-2xl p-2 overflow-auto">
-        <img id="lightboxImg" src="" alt="Full size view" class="max-h-[75vh] w-auto max-w-full rounded-xl object-contain" />
+        <img id="memoryLightboxImg" src="" alt="Full size view" class="max-h-[75vh] w-auto max-w-full rounded-xl object-contain" />
       </div>
       <p id="lightboxDesc" class="text-xs text-slate-200 leading-relaxed max-w-3xl"></p>
     </div>
@@ -7350,6 +7360,7 @@
         document.getElementById('addYdsBtn').classList.remove('hidden');
         document.getElementById('deleteYdsBtn').classList.remove('hidden');
         refreshAdminUsersCount();
+        updateAdminQuotaAlerts();
       } else {
         document.getElementById('adminStatusIcon').textContent = '🔒';
         document.getElementById('adminBtnText').textContent = 'Admin Login';
@@ -7360,6 +7371,7 @@
         document.getElementById('addCourseBtn').classList.add('hidden');
         document.getElementById('addYdsBtn').classList.add('hidden');
         document.getElementById('deleteYdsBtn').classList.add('hidden');
+        updateAdminQuotaAlerts();
       }
     }
 
@@ -9090,6 +9102,7 @@
         if (res.ok && data.ok && Array.isArray(data.photos)) {
           eventPhotosData = data.photos;
           renderHomeEventGallery();
+          updateAdminQuotaAlerts();
           if (!document.getElementById('eventPhotosModal').classList.contains('hidden')) {
             renderAdminEventPhotosList();
           }
@@ -9236,13 +9249,19 @@
       const cnt = document.getElementById('adminPhotosCount');
       if (cnt) cnt.textContent = String(eventPhotosData.length);
       const limitReached = eventPhotosData.length >= 12;
+      const nearLimit = eventPhotosData.length >= 10 && !limitReached;
+      const nearWarn = document.getElementById('eventPhotoNearLimitWarning');
+      const nearCnt = document.getElementById('eventPhotoNearCount');
       const warn = document.getElementById('eventPhotoLimitWarning');
       const box = document.getElementById('eventPhotoUploadBox');
       const capInp = document.getElementById('eventPhotoCaptionInput');
       const dateInp = document.getElementById('eventPhotoDateInput');
       const fileInp = document.getElementById('eventPhotoFileInput');
       const upBtn = document.getElementById('uploadEventPhotoBtn');
+      if (nearCnt) nearCnt.textContent = String(eventPhotosData.length);
+      if (nearWarn) nearWarn.classList.toggle('hidden', !nearLimit);
       if (warn) warn.classList.toggle('hidden', !limitReached);
+      updateAdminQuotaAlerts();
       if (box) box.classList.toggle('opacity-60', limitReached);
       if (capInp) capInp.disabled = limitReached;
       if (dateInp) dateInp.disabled = limitReached;
@@ -9654,6 +9673,8 @@
           memoriesData = data.memories;
           memoriesLoadedOnce = true;
           updatePendingNotesBadge();
+          renderMemoryQuotaStatus();
+          updateAdminQuotaAlerts();
           if (activeTabName === 'memories') renderMemoriesGallery();
         }
       } catch {
@@ -9664,6 +9685,102 @@
     function setMemoriesCategoryFilter(cat) {
       activeMemoriesCategoryFilter = cat;
       renderMemoriesGallery();
+    }
+
+    function getMemoriesQuotaStats() {
+      const list = Array.isArray(memoriesData) ? memoriesData : [];
+      const inlineCount = list.filter(m => m && String(m.image_data || '').startsWith('data:image/')).length;
+      return { inlineCount, totalCount: list.length, maxInline: 40, maxTotal: 200 };
+    }
+
+    function renderMemoryQuotaStatus() {
+      const box = document.getElementById('memoryQuotaStatusBox');
+      const fileInp = document.getElementById('memoryFileInput');
+      const submitBtn = document.getElementById('memorySubmitBtn');
+      const { inlineCount, totalCount, maxInline, maxTotal } = getMemoriesQuotaStats();
+      const totalFull = totalCount >= maxTotal;
+      const inlineFull = inlineCount >= maxInline;
+      const nearInline = inlineCount >= 32 && !inlineFull;
+      const nearTotal = totalCount >= 170 && !totalFull;
+
+      if (fileInp) fileInp.disabled = totalFull || inlineFull;
+      if (submitBtn) submitBtn.disabled = totalFull;
+      if (!box) return;
+
+      if (totalFull) {
+        box.className = 'p-2.5 rounded-xl border text-[11px] leading-snug bg-red-50 border-red-200 text-red-800 font-semibold';
+        box.innerHTML = `⛔ <strong>${totalCount} / ${maxTotal} total entries reached.</strong> Solution: Delete oldest entries in Projects &amp; Memories before adding new ones.`;
+      } else if (inlineFull) {
+        box.className = 'p-2.5 rounded-xl border text-[11px] leading-snug bg-red-50 border-red-200 text-red-800 font-semibold';
+        box.innerHTML = `⛔ <strong>${inlineCount} / ${maxInline} uploaded photo limit reached</strong> (${totalCount}/${maxTotal} total). File upload is locked to stay 100% free.<br/><strong>Solution:</strong> (1) Delete an older uploaded photo, <strong>OR</strong> (2) paste a free <strong>Google Drive / https://</strong> link below!`;
+      } else if (nearInline || nearTotal) {
+        box.className = 'p-2.5 rounded-xl border text-[11px] leading-snug bg-amber-50 border-amber-300 text-amber-950 font-semibold';
+        box.innerHTML = `⚠️ <strong>Almost full:</strong> ${inlineCount} / ${maxInline} uploaded images · ${totalCount} / ${maxTotal} total.<br/><strong>Tip:</strong> Delete older photos OR paste a free <strong>Google Drive</strong> link below (links do not use the 40-image quota).`;
+      } else {
+        box.className = 'p-2.5 rounded-xl border text-[11px] leading-snug bg-emerald-50 border-emerald-200 text-emerald-900';
+        box.innerHTML = `✅ Free archive meter: <strong>${inlineCount} / ${maxInline}</strong> uploaded images · <strong>${totalCount} / ${maxTotal}</strong> total entries. Google Drive links do not use the 40-image quota.`;
+      }
+    }
+
+    function updateAdminQuotaAlerts() {
+      const photosQuotaSpan = document.getElementById('adminToolsPhotosQuota');
+      const photoCount = Array.isArray(eventPhotosData) ? eventPhotosData.length : 0;
+      if (photosQuotaSpan) {
+        photosQuotaSpan.textContent = `${photoCount} / 12 highlights`;
+        photosQuotaSpan.className = photoCount >= 12 ? 'font-bold text-red-700' : (photoCount >= 10 ? 'font-bold text-amber-700' : '');
+      }
+
+      const bar = document.getElementById('adminQuotaAlertBar');
+      if (!bar) return;
+      if (!isAdmin) {
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+        return;
+      }
+
+      const { inlineCount, totalCount, maxInline, maxTotal } = getMemoriesQuotaStats();
+      const alerts = [];
+
+      if (photoCount >= 10) {
+        const isFull = photoCount >= 12;
+        alerts.push(`
+          <div class="flex items-center justify-between gap-2 flex-wrap ${isFull ? 'text-red-800' : 'text-amber-950'}">
+            <span>${isFull ? '⛔' : '⚠️'} <strong>Home Event Photos ${photoCount}/12${isFull ? ' (FULL)' : ' (nearly full)'}</strong> — Solution: Delete an older photo to make room.</span>
+            <button type="button" onclick="openEventPhotosModal()" class="px-2 py-0.5 rounded-lg bg-white border ${isFull ? 'border-red-300 text-red-800' : 'border-amber-300 text-amber-900'} text-[10.5px] font-bold hover:opacity-90 shrink-0">Manage Photos</button>
+          </div>
+        `);
+      }
+
+      if (inlineCount >= 32) {
+        const isFull = inlineCount >= maxInline;
+        alerts.push(`
+          <div class="flex items-center justify-between gap-2 flex-wrap ${isFull ? 'text-red-800' : 'text-amber-950'}">
+            <span>${isFull ? '⛔' : '⚠️'} <strong>Projects &amp; Memories Photos ${inlineCount}/${maxInline}${isFull ? ' (FULL)' : ' (nearly full)'}</strong> — Solution: Delete older photos OR switch to free Google Drive links.</span>
+            <button type="button" onclick="switchTab('memories')" class="px-2 py-0.5 rounded-lg bg-white border ${isFull ? 'border-red-300 text-red-800' : 'border-amber-300 text-amber-900'} text-[10.5px] font-bold hover:opacity-90 shrink-0">Open Archive</button>
+          </div>
+        `);
+      }
+
+      if (totalCount >= 170) {
+        const isFull = totalCount >= maxTotal;
+        alerts.push(`
+          <div class="flex items-center justify-between gap-2 flex-wrap ${isFull ? 'text-red-800' : 'text-amber-950'}">
+            <span>${isFull ? '⛔' : '⚠️'} <strong>Projects &amp; Memories Total ${totalCount}/${maxTotal}${isFull ? ' (FULL)' : ' (nearly full)'}</strong> — Solution: Delete oldest entries to keep D1 fast &amp; free.</span>
+            <button type="button" onclick="switchTab('memories')" class="px-2 py-0.5 rounded-lg bg-white border ${isFull ? 'border-red-300 text-red-800' : 'border-amber-300 text-amber-900'} text-[10.5px] font-bold hover:opacity-90 shrink-0">Open Archive</button>
+          </div>
+        `);
+      }
+
+      if (alerts.length === 0) {
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+        return;
+      }
+      const anyFull = photoCount >= 12 || inlineCount >= maxInline || totalCount >= maxTotal;
+      bar.className = anyFull
+        ? 'border-t border-red-200 bg-red-50 px-3 py-2 text-[11px] space-y-1.5'
+        : 'border-t border-amber-200 bg-amber-50 px-3 py-2 text-[11px] space-y-1.5';
+      bar.innerHTML = alerts.join('');
     }
 
     function openMemorySubmitModal() {
@@ -9681,6 +9798,7 @@
       document.getElementById('memoryImageUrlInput').value = '';
       document.getElementById('memoryExternalLinkInput').value = '';
       clearMemoryUploadPreview();
+      renderMemoryQuotaStatus();
       const titleEl = document.getElementById('memoryModalTitle');
       const subEl = document.getElementById('memoryModalSubtitle');
       const btnEl = document.getElementById('memorySubmitBtn');
@@ -9785,6 +9903,8 @@
         memoriesLoadedOnce = true;
         closeModal('memorySubmitModal');
         updatePendingNotesBadge();
+        renderMemoryQuotaStatus();
+        updateAdminQuotaAlerts();
         renderMemoriesGallery();
         showToast(data.memory.status === 'approved' ? 'Published to Projects & Memories!' : 'Submitted for Admin approval!');
       } catch {
@@ -9836,6 +9956,8 @@
         }
         memoriesData = memoriesData.filter(m => Number(m.id) !== Number(id));
         updatePendingNotesBadge();
+        renderMemoryQuotaStatus();
+        updateAdminQuotaAlerts();
         if (fromPending) renderPendingNotesModal();
         renderMemoriesGallery();
         showToast('Entry removed.');
@@ -9849,7 +9971,7 @@
       if (!m) return;
       const src = getMemoryImageSrc(m.image_data);
       if (!src) return;
-      document.getElementById('lightboxImg').src = src;
+      document.getElementById('memoryLightboxImg').src = src;
       document.getElementById('lightboxTitle').textContent = m.title || '';
       const meta = MEMORY_CATEGORY_META[m.category] || MEMORY_CATEGORY_META.memories;
       document.getElementById('lightboxMeta').textContent = [meta.short, m.event_date, m.people].filter(Boolean).join(' • ');
