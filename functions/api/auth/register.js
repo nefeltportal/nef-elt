@@ -1,12 +1,28 @@
 import {
   getTurkeyDateInfo,
   hashPassword,
+  isAlumniGrade,
   isValidEmail,
   jsonResponse,
   normalizeMemberGrade,
   randomSalt,
   signStudentToken,
 } from "../_auth.js";
+
+function foldNameTr(value) {
+  return String(value || "")
+    .trim()
+    .replace(/\s+/g, " ")
+    .replace(/İ/g, "i")
+    .replace(/I/g, "ı")
+    .toLowerCase()
+    .replace(/ç/g, "c")
+    .replace(/ğ/g, "g")
+    .replace(/ı/g, "i")
+    .replace(/ö/g, "o")
+    .replace(/ş/g, "s")
+    .replace(/ü/g, "u");
+}
 
 export async function onRequestPost({ request, env }) {
   if (!env.DB) return jsonResponse({ ok: false, error: "Database unavailable" }, 500);
@@ -72,27 +88,54 @@ export async function onRequestPost({ request, env }) {
     const { monthKey } = getTurkeyDateInfo(now);
     const alreadyLinked = lb.find((u) => u && Number(u.userId) === Number(userId));
     if (!alreadyLinked) {
-      lb.push({
-        id: now,
-        userId,
-        name,
-        grade,
-        xp: 0,
-        monthlyXp: 0,
-        monthlyXpMonth: monthKey,
-        notesCount: 0,
-        totalYdsCorrect: 0,
-        communityContribCount: 0,
-        streak: 0,
-        streakMonth: monthKey,
-        checkedInDays: [],
-        lastCheckInDate: "",
-        notebook: [],
-        savedNoteIds: [],
-        wrongQuestions: [],
-        skillStats: {},
-        dailyStudyStats: { date: new Date(now).toDateString(), solved: 0, correct: 0 },
-      });
+      const targetFold = foldNameTr(name);
+      const legacyIdx = !isAlumniGrade(grade)
+        ? lb.findIndex((u) => u && u.userId == null && foldNameTr(u.name) === targetFold)
+        : -1;
+      if (legacyIdx > -1) {
+        const legacy = lb[legacyIdx];
+        lb[legacyIdx] = {
+          ...legacy,
+          userId,
+          name,
+          grade,
+          monthlyXpMonth: legacy.monthlyXpMonth || monthKey,
+          notesCount: Number(legacy.notesCount) || 0,
+          totalYdsCorrect: Number(legacy.totalYdsCorrect) || 0,
+          communityContribCount: Number(legacy.communityContribCount) || 0,
+          streak: Number(legacy.streak) || 0,
+          streakMonth: legacy.streakMonth || monthKey,
+          checkedInDays: Array.isArray(legacy.checkedInDays) ? legacy.checkedInDays : [],
+          lastCheckInDate: legacy.lastCheckInDate || "",
+          notebook: Array.isArray(legacy.notebook) ? legacy.notebook : [],
+          savedNoteIds: Array.isArray(legacy.savedNoteIds) ? legacy.savedNoteIds : [],
+          wrongQuestions: Array.isArray(legacy.wrongQuestions) ? legacy.wrongQuestions : [],
+          skillStats: legacy.skillStats && typeof legacy.skillStats === "object" ? legacy.skillStats : {},
+          dailyStudyStats: legacy.dailyStudyStats || { date: new Date(now).toDateString(), solved: 0, correct: 0 },
+        };
+      } else {
+        lb.push({
+          id: now,
+          userId,
+          name,
+          grade,
+          xp: 0,
+          monthlyXp: 0,
+          monthlyXpMonth: monthKey,
+          notesCount: 0,
+          totalYdsCorrect: 0,
+          communityContribCount: 0,
+          streak: 0,
+          streakMonth: monthKey,
+          checkedInDays: [],
+          lastCheckInDate: "",
+          notebook: [],
+          savedNoteIds: [],
+          wrongQuestions: [],
+          skillStats: {},
+          dailyStudyStats: { date: new Date(now).toDateString(), solved: 0, correct: 0 },
+        });
+      }
       await env.DB.prepare(
         "INSERT INTO portal_state (key, data_json, updated_at) VALUES ('leaderboard', ?, ?) " +
           "ON CONFLICT(key) DO UPDATE SET data_json=excluded.data_json, updated_at=excluded.updated_at"

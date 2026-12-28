@@ -824,14 +824,41 @@ function mergeStudentOwnLeaderboard(
 
   const myKey = `uid:${studentUser.id}`;
   const legacyNameKey = `name:${String(studentUser.name || "").trim().toLowerCase()}`;
+  const foldNameTrLocal = (v) =>
+    String(v || "")
+      .trim()
+      .replace(/\s+/g, " ")
+      .replace(/İ/g, "i")
+      .replace(/I/g, "ı")
+      .toLowerCase()
+      .replace(/ç/g, "c")
+      .replace(/ğ/g, "g")
+      .replace(/ı/g, "i")
+      .replace(/ö/g, "o")
+      .replace(/ş/g, "s")
+      .replace(/ü/g, "u");
   let prev = byKey.get(myKey);
-  if (!prev && byKey.has(legacyNameKey)) {
-    prev = { ...byKey.get(legacyNameKey), userId: studentUser.id };
-    byKey.delete(legacyNameKey);
-    const oldIdx = order.indexOf(legacyNameKey);
-    if (oldIdx > -1) order[oldIdx] = myKey;
-    else order.push(myKey);
-    byKey.set(myKey, prev);
+  if (!prev && !isAlumniGrade(studentUser.grade)) {
+    let claimKey = byKey.has(legacyNameKey) ? legacyNameKey : "";
+    if (!claimKey) {
+      const targetFold = foldNameTrLocal(studentUser.name);
+      for (const k of order) {
+        if (!k.startsWith("name:")) continue;
+        const cand = byKey.get(k);
+        if (cand && cand.userId == null && foldNameTrLocal(cand.name) === targetFold) {
+          claimKey = k;
+          break;
+        }
+      }
+    }
+    if (claimKey) {
+      prev = { ...byKey.get(claimKey), userId: studentUser.id };
+      byKey.delete(claimKey);
+      const oldIdx = order.indexOf(claimKey);
+      if (oldIdx > -1) order[oldIdx] = myKey;
+      else order.push(myKey);
+      byKey.set(myKey, prev);
+    }
   }
 
   // Find authenticated student's incoming entry ONLY (cannot mutate other students)
