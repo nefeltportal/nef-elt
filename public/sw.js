@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nef-elt-shell-v17';
+const CACHE_NAME = 'nef-elt-shell-v18';
 const SHELL_ASSETS = [
   '/',
   '/styles.css',

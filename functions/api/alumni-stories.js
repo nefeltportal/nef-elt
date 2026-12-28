@@ -1,4 +1,4 @@
-import { getRequestAuth, getStudentTokenUser, isAlumniGrade, jsonResponse } from "./_auth.js";
+import { expandAlumniYear, getRequestAuth, getStudentTokenUser, isAlumniGrade, jsonResponse } from "./_auth.js";
 
 const VALID_CATEGORIES = [
   "Classroom & Teaching",
@@ -137,6 +137,7 @@ function emptyStats() {
     total: 0,
     uploadedImages: 0,
     myUploadedImages: 0,
+    byAuthor: {},
     maxPerAlumni: MAX_UPLOADED_PHOTOS_PER_ALUMNI,
     maxUploadedImages: MAX_GLOBAL_UPLOADED_PHOTOS,
     maxTotal: MAX_TOTAL_STORIES,
@@ -149,6 +150,7 @@ export async function onRequestGet({ request, env }) {
     let limit = 10;
     let offset = 0;
     let categoryFilter = "";
+    let authorIdFilter = 0;
     let searchQ = "";
     try {
       const url = new URL(request.url);
@@ -158,6 +160,8 @@ export async function onRequestGet({ request, env }) {
       if (Number.isInteger(rawOffset) && rawOffset >= 0) offset = rawOffset;
       const rawCat = String(url.searchParams.get("category") || "").trim();
       if (VALID_CATEGORIES.includes(rawCat)) categoryFilter = rawCat;
+      const rawAuthorId = Number(url.searchParams.get("authorId"));
+      if (Number.isInteger(rawAuthorId) && rawAuthorId > 0) authorIdFilter = rawAuthorId;
       searchQ = String(url.searchParams.get("q") || "").trim().toLowerCase().slice(0, 100);
     } catch {
       // ignore malformed URL params
@@ -188,10 +192,21 @@ export async function onRequestGet({ request, env }) {
     const studentUser = auth.role === "student" ? auth.user : await getStudentTokenUser(request, env);
     const myUploadedImages = studentUser ? countUploadedPhotos(rows, null, studentUser.id) : 0;
 
+    const byAuthor = {};
+    for (const row of rows) {
+      const uid = String(row.author_user_id);
+      if (!byAuthor[uid]) byAuthor[uid] = { stories: 0, photos: 0 };
+      byAuthor[uid].stories += 1;
+      const imgs = safeParseJson(row.images_json, []);
+      if (Array.isArray(imgs)) byAuthor[uid].photos += imgs.length;
+    }
+
     const filteredRows = rows.filter((row) => {
       if (categoryFilter && row.category !== categoryFilter) return false;
+      if (authorIdFilter && Number(row.author_user_id) !== authorIdFilter) return false;
       if (!searchQ) return true;
-      const hay = `${row.title || ""} ${row.story_text || ""} ${row.author_name || ""} ${row.author_grade || ""} ${row.category || ""}`.toLowerCase();
+      const fullYear = expandAlumniYear(row.author_grade);
+      const hay = `${row.title || ""} ${row.story_text || ""} ${row.author_name || ""} ${row.author_grade || ""} ${fullYear} ${row.category || ""}`.toLowerCase();
       return hay.includes(searchQ);
     });
     const pageRows = filteredRows.slice(offset, offset + limit);
@@ -212,6 +227,7 @@ export async function onRequestGet({ request, env }) {
           total: rows.length,
           uploadedImages,
           myUploadedImages,
+          byAuthor,
           maxPerAlumni: MAX_UPLOADED_PHOTOS_PER_ALUMNI,
           maxUploadedImages: MAX_GLOBAL_UPLOADED_PHOTOS,
           maxTotal: MAX_TOTAL_STORIES,

@@ -31,7 +31,7 @@
   {"@context":"https://schema.org","@type":"WebSite","name":"NEF ELT Academic Portal","alternateName":["NEF ELT","nefelt","nefelt.com"],"url":"https://nefelt.com/"}
   </script>
 
-  <link rel="stylesheet" href="styles.css?v=20261228b" />
+  <link rel="stylesheet" href="styles.css?v=20261228c" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1213,7 +1213,12 @@
       <div id="alumniSubpane-wall" class="space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div id="alumniSectorFilters" class="flex flex-wrap items-center gap-1.5"></div>
-          <input type="text" id="alumniSearchInput" oninput="renderAlumniDirectory()" placeholder="Search name, city, year, or role..." class="w-full sm:w-64 px-3 py-1.5 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <select id="alumniYearFilterSelect" onchange="setAlumniYearFilter(this.value)" aria-label="Filter by graduation year" class="px-3 py-1.5 text-xs font-bold border border-slate-300 rounded-xl bg-white text-slate-700 focus:outline-none focus:border-blue-800 shrink-0">
+              <option value="all">🎓 All Years</option>
+            </select>
+            <input type="text" id="alumniSearchInput" oninput="renderAlumniDirectory()" placeholder="Search name, year (2026), city..." class="w-full sm:w-60 px-3 py-1.5 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+          </div>
         </div>
         <div id="alumniDirectoryList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </div>
@@ -1224,6 +1229,7 @@
           <div id="alumniStoryCategoryFilters" class="flex flex-wrap items-center gap-1.5"></div>
           <input type="text" id="alumniStoriesSearchInput" oninput="handleAlumniStoriesSearchInput()" placeholder="Search title, work, year, or graduate..." class="w-full sm:w-64 px-3 py-1.5 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
         </div>
+        <div id="alumniStoryAuthorFilterBanner" class="hidden"></div>
         <div id="alumniStoriesList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         <div id="alumniStoriesLoadMoreWrap" class="hidden pt-2 flex flex-col items-center gap-1.5"></div>
       </div>
@@ -2877,14 +2883,16 @@
     let memoriesLoadedOnce = false;
     let alumniStoriesData = [];
     let alumniStoriesLoadedOnce = false;
-    let alumniStoriesStats = { total: 0, uploadedImages: 0, myUploadedImages: 0, maxPerAlumni: 3, maxUploadedImages: 120, maxTotal: 250 };
+    let alumniStoriesStats = { total: 0, uploadedImages: 0, myUploadedImages: 0, byAuthor: {}, maxPerAlumni: 3, maxUploadedImages: 120, maxTotal: 250 };
     const ALUMNI_STORIES_PAGE_SIZE = 10;
     let alumniStoriesHasMore = false;
     let alumniStoriesFilteredTotal = 0;
     let alumniStoriesLoadingMore = false;
     let alumniStoriesSearchTimer = null;
     let activeAlumniSubtab = 'wall';
+    let activeAlumniYearFilter = 'all';
     let activeAlumniStoryCategoryFilter = 'all';
+    let activeAlumniStoryAuthorFilter = null;
     let editingAlumniStoryId = null;
     let draftAlumniStoryImages = [];
     let activeReaderStoryId = null;
@@ -9680,14 +9688,37 @@
       showToast('Alumni card rejected.');
     }
 
+    function normalizeAlumniWallYear(raw) {
+      const s = String(raw || '').trim();
+      const mFull = s.match(/(19[7-9]\d|20[0-3]\d)/);
+      if (mFull) return mFull[1];
+      const mShort = s.match(/^['’]?(\d{2})$/);
+      if (mShort) return Number(mShort[1]) <= 35 ? `20${mShort[1]}` : `19${mShort[1]}`;
+      return '';
+    }
+
     function setAlumniSectorFilter(sec) {
       activeAlumniSectorFilter = sec;
+      renderAlumniDirectory();
+    }
+
+    function setAlumniYearFilter(yr) {
+      activeAlumniYearFilter = String(yr || 'all').trim() || 'all';
+      renderAlumniDirectory();
+    }
+
+    function resetAlumniDirectoryFilters() {
+      activeAlumniSectorFilter = 'all';
+      activeAlumniYearFilter = 'all';
+      const searchEl = document.getElementById('alumniSearchInput');
+      if (searchEl) searchEl.value = '';
       renderAlumniDirectory();
     }
 
     function renderAlumniDirectory() {
       updateAlumniTabCountBadges();
       const filtersEl = document.getElementById('alumniSectorFilters');
+      const yearSelectEl = document.getElementById('alumniYearFilterSelect');
       const listEl = document.getElementById('alumniDirectoryList');
       if (!listEl) return;
 
@@ -9700,6 +9731,11 @@
       }
 
       if (!isMemberOrAdmin()) {
+        if (yearSelectEl) {
+          yearSelectEl.innerHTML = '<option value="all">🎓 All Years</option>';
+          yearSelectEl.value = 'all';
+          yearSelectEl.disabled = true;
+        }
         listEl.className = 'block';
         listEl.innerHTML = renderVisitorLockCard(
           'Alumni Network is Members Only',
@@ -9708,20 +9744,45 @@
         return;
       }
 
-      const q = (document.getElementById('alumniSearchInput')?.value || '').trim().toLocaleLowerCase('tr-TR');
-      const visible = alumniProfilesData.filter(p => {
+      const allowedCards = alumniProfilesData.filter(p => {
         if (!p) return false;
         const isMine = userProfile.isRegistered && Number(p.userId) === Number(userProfile.userId);
-        if (p.status !== 'approved' && !isAdmin && !isMine) return false;
+        return p.status === 'approved' || isAdmin || isMine;
+      });
+
+      if (yearSelectEl) {
+        yearSelectEl.disabled = false;
+        const yearCounts = {};
+        allowedCards.forEach(p => {
+          const yr = normalizeAlumniWallYear(p.gradYear);
+          if (yr) yearCounts[yr] = (yearCounts[yr] || 0) + 1;
+        });
+        const sortedYears = Object.keys(yearCounts).sort((a, b) => Number(b) - Number(a));
+        if (activeAlumniYearFilter !== 'all' && !yearCounts[activeAlumniYearFilter]) {
+          activeAlumniYearFilter = 'all';
+        }
+        yearSelectEl.innerHTML = [
+          `<option value="all">🎓 All Years (${allowedCards.length})</option>`,
+          ...sortedYears.map(yr => `<option value="${escapeHtml(yr)}">Class of ${escapeHtml(yr)} (${yearCounts[yr]})</option>`)
+        ].join('');
+        yearSelectEl.value = activeAlumniYearFilter;
+      }
+
+      const q = (document.getElementById('alumniSearchInput')?.value || '').trim().toLocaleLowerCase('tr-TR');
+      const visible = allowedCards.filter(p => {
         if (activeAlumniSectorFilter !== 'all' && p.sector !== activeAlumniSectorFilter) return false;
+        const fullYear = normalizeAlumniWallYear(p.gradYear);
+        if (activeAlumniYearFilter !== 'all' && fullYear !== activeAlumniYearFilter) return false;
         if (!q) return true;
-        const hay = `${p.name || ''} ${p.city || ''} ${p.roleTitle || ''} ${p.sector || ''} ${p.gradYear || ''} ${p.bio || ''}`.toLocaleLowerCase('tr-TR');
+        const shortYear = fullYear ? `'${fullYear.slice(-2)}` : '';
+        const hay = `${p.name || ''} ${p.city || ''} ${p.roleTitle || ''} ${p.sector || ''} ${p.gradYear || ''} ${fullYear} ${shortYear} ${p.bio || ''}`.toLocaleLowerCase('tr-TR');
         return hay.includes(q);
       });
 
       const actorIsAlumni = Boolean(userProfile.isRegistered && studentToken && isAlumniGrade(userProfile.grade));
       const actorHasCard = actorIsAlumni && alumniProfilesData.some(p => p && Number(p.userId) === Number(userProfile.userId));
-      const showPinTile = actorIsAlumni && !actorHasCard && activeAlumniSectorFilter === 'all' && !q;
+      const hasAnyFilter = activeAlumniSectorFilter !== 'all' || activeAlumniYearFilter !== 'all' || Boolean(q);
+      const showPinTile = actorIsAlumni && !actorHasCard && !hasAnyFilter;
 
       const pinTileHtml = showPinTile ? `
         <button type="button" onclick="openAlumniProfileModal()" class="text-left p-5 rounded-2xl border-2 border-dashed border-amber-300 bg-amber-50/60 hover:bg-amber-50 transition flex flex-col items-center justify-center text-center gap-2.5 min-h-[220px] shadow-xs group">
@@ -9734,13 +9795,22 @@
 
       if (visible.length === 0 && !showPinTile) {
         listEl.className = 'block';
-        listEl.innerHTML = `
-          <div class="p-10 text-center rounded-2xl bg-slate-50 border border-dashed border-slate-300 space-y-2">
-            <div class="text-2xl">📌</div>
-            <div class="text-sm font-extrabold text-slate-900">No Alumni Posts Yet</div>
-            <p class="text-xs text-slate-500 max-w-md mx-auto">Graduates signed in with <strong>Alumni (Mezun)</strong> accounts can optionally pin an intro card here so every registered member can connect.</p>
-          </div>
-        `;
+        listEl.innerHTML = hasAnyFilter
+          ? `
+            <div class="p-10 text-center rounded-2xl bg-slate-50 border border-dashed border-slate-300 space-y-3">
+              <div class="text-2xl">🎓</div>
+              <div class="text-sm font-extrabold text-slate-900">No Matching Alumni Cards</div>
+              <p class="text-xs text-slate-500 max-w-md mx-auto">No graduate profiles match the current sector, graduation year, or search filter.</p>
+              <button type="button" onclick="resetAlumniDirectoryFilters()" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-xs font-extrabold transition">Reset Filters</button>
+            </div>
+          `
+          : `
+            <div class="p-10 text-center rounded-2xl bg-slate-50 border border-dashed border-slate-300 space-y-2">
+              <div class="text-2xl">📌</div>
+              <div class="text-sm font-extrabold text-slate-900">No Alumni Posts Yet</div>
+              <p class="text-xs text-slate-500 max-w-md mx-auto">Graduates signed in with <strong>Alumni (Mezun)</strong> accounts can optionally pin an intro card here so every registered member can connect.</p>
+            </div>
+          `;
         return;
       }
 
@@ -9757,6 +9827,9 @@
         const hasWeb = p.websiteUrl && /^https:\/\//i.test(p.websiteUrl);
         const hasAnyContact = hasEmail || hasLinkedin || hasWeb;
         const reactionsObj = (p.reactions && typeof p.reactions === 'object' && !Array.isArray(p.reactions)) ? p.reactions : {};
+        const authorMeta = alumniStoriesStats?.byAuthor?.[String(p.userId)];
+        const authorStoryCount = Number(authorMeta?.stories || 0);
+        const authorPhotoCount = Number(authorMeta?.photos || 0);
 
         return `
           <article class="bg-white border border-slate-200 ${theme.border} rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-4 hover:shadow-md transition">
@@ -9787,6 +9860,15 @@
               ${p.status === 'pending' ? '<span class="inline-block px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[9.5px] font-extrabold">⏳ Pending Review</span>' : ''}
             </div>
             <div class="space-y-2.5 pt-2.5 border-t border-slate-100">
+              ${authorStoryCount > 0 ? `
+                <button type="button" onclick="openAlumniAuthorStories(${Number(p.userId)})" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 text-[11px] font-extrabold transition shadow-xs">
+                  <span class="inline-flex items-center gap-1.5">
+                    <span>🌟</span>
+                    <span>${authorStoryCount} Career ${authorStoryCount === 1 ? 'Story' : 'Stories'}${authorPhotoCount > 0 ? ` · 📷 ${authorPhotoCount}` : ''}</span>
+                  </span>
+                  <span class="text-amber-800">View →</span>
+                </button>
+              ` : ''}
               <div class="flex flex-wrap items-center gap-1.5">
                 ${ALUMNI_REACTIONS_LIST.map(emo => {
                   const arr = Array.isArray(reactionsObj[emo]) ? reactionsObj[emo] : [];
@@ -9898,22 +9980,34 @@
         total: 0,
         uploadedImages: 0,
         myUploadedImages: 0,
+        byAuthor: {},
         maxPerAlumni: 3,
         maxUploadedImages: maxGlobal,
         maxTotal: 250
       };
+      activeAlumniStoryAuthorFilter = null;
       alumniStoriesHasMore = false;
       alumniStoriesFilteredTotal = 0;
       updateAlumniTabCountBadges();
       updateAdminQuotaAlerts();
     }
 
-    function adjustAlumniStoriesStatsDelta({ totalDelta = 0, uploadedDelta = 0, myUploadedDelta = 0, filteredDelta = 0 } = {}) {
+    function adjustAlumniStoriesStatsDelta({ totalDelta = 0, uploadedDelta = 0, myUploadedDelta = 0, filteredDelta = 0, authorUserId = null, authorStoriesDelta = 0 } = {}) {
+      const nextByAuthor = { ...(alumniStoriesStats?.byAuthor && typeof alumniStoriesStats.byAuthor === 'object' ? alumniStoriesStats.byAuthor : {}) };
+      if (authorUserId != null && (authorStoriesDelta !== 0 || uploadedDelta !== 0)) {
+        const key = String(authorUserId);
+        const cur = nextByAuthor[key] || { stories: 0, photos: 0 };
+        const nextStories = Math.max(0, Number(cur.stories || 0) + authorStoriesDelta);
+        const nextPhotos = Math.max(0, Number(cur.photos || 0) + uploadedDelta);
+        if (nextStories > 0) nextByAuthor[key] = { stories: nextStories, photos: nextPhotos };
+        else delete nextByAuthor[key];
+      }
       alumniStoriesStats = {
         ...alumniStoriesStats,
         total: Math.max(0, Number(alumniStoriesStats?.total || 0) + totalDelta),
         uploadedImages: Math.max(0, Number(alumniStoriesStats?.uploadedImages || 0) + uploadedDelta),
         myUploadedImages: Math.max(0, Number(alumniStoriesStats?.myUploadedImages || 0) + myUploadedDelta),
+        byAuthor: nextByAuthor,
         maxPerAlumni: Number(alumniStoriesStats?.maxPerAlumni || 3),
         maxUploadedImages: Number(alumniStoriesStats?.maxUploadedImages || 120),
         maxTotal: Number(alumniStoriesStats?.maxTotal || 250)
@@ -9940,6 +10034,9 @@
         if (activeAlumniStoryCategoryFilter && activeAlumniStoryCategoryFilter !== 'all') {
           params.set('category', activeAlumniStoryCategoryFilter);
         }
+        if (activeAlumniStoryAuthorFilter && activeAlumniStoryAuthorFilter.userId) {
+          params.set('authorId', String(activeAlumniStoryAuthorFilter.userId));
+        }
         const q = (document.getElementById('alumniStoriesSearchInput')?.value || '').trim();
         if (q) params.set('q', q);
 
@@ -9961,11 +10058,32 @@
           }
           updateAlumniTabCountBadges();
           updateAdminQuotaAlerts();
-          if (activeTabName === 'alumni') renderAlumniStories();
+          if (activeTabName === 'alumni') {
+            renderAlumniDirectory();
+            renderAlumniStories();
+          }
         }
       } catch {
         // Non-fatal
       }
+    }
+
+    function openAlumniAuthorStories(userId) {
+      const uid = Number(userId);
+      if (!uid) return;
+      const profile = (Array.isArray(alumniProfilesData) ? alumniProfilesData : []).find(p => p && Number(p.userId) === uid);
+      activeAlumniStoryAuthorFilter = { userId: uid, name: profile?.name || 'NEF ELT Alumni' };
+      activeAlumniStoryCategoryFilter = 'all';
+      const searchEl = document.getElementById('alumniStoriesSearchInput');
+      if (searchEl) searchEl.value = '';
+      setAlumniSubtab('stories');
+      loadAlumniStories(true, { append: false });
+    }
+
+    function clearAlumniStoryAuthorFilter() {
+      activeAlumniStoryAuthorFilter = null;
+      renderAlumniStories();
+      loadAlumniStories(true, { append: false });
     }
 
     async function loadMoreAlumniStories() {
@@ -10232,24 +10350,27 @@
           const newCount = Array.isArray(data.story.images) ? data.story.images.length : 0;
           const delta = newCount - oldCount;
           alumniStoriesData = alumniStoriesData.map(s => Number(s.id) === Number(data.story.id) ? data.story : s);
-          adjustAlumniStoriesStatsDelta({ uploadedDelta: delta, myUploadedDelta: delta });
+          adjustAlumniStoriesStatsDelta({ uploadedDelta: delta, myUploadedDelta: delta, authorUserId: data.story.author_user_id, authorStoriesDelta: 0 });
           showToast('✅ Story updated!');
         } else {
           const newCount = Array.isArray(data.story.images) ? data.story.images.length : 0;
           const q = (document.getElementById('alumniStoriesSearchInput')?.value || '').trim().toLocaleLowerCase('tr-TR');
           const matchesCat = activeAlumniStoryCategoryFilter === 'all' || data.story.category === activeAlumniStoryCategoryFilter;
-          const hay = `${data.story.title || ''} ${data.story.story_text || ''} ${data.story.author_name || ''} ${data.story.author_grade || ''} ${data.story.category || ''}`.toLocaleLowerCase('tr-TR');
+          const matchesAuthor = !activeAlumniStoryAuthorFilter || Number(data.story.author_user_id) === Number(activeAlumniStoryAuthorFilter.userId);
+          const fullYear = normalizeAlumniWallYear(data.story.author_grade);
+          const hay = `${data.story.title || ''} ${data.story.story_text || ''} ${data.story.author_name || ''} ${data.story.author_grade || ''} ${fullYear} ${data.story.category || ''}`.toLocaleLowerCase('tr-TR');
           const matchesQ = !q || hay.includes(q);
-          if (matchesCat && matchesQ) {
+          if (matchesCat && matchesAuthor && matchesQ) {
             alumniStoriesData = [data.story, ...alumniStoriesData];
-            adjustAlumniStoriesStatsDelta({ totalDelta: 1, uploadedDelta: newCount, myUploadedDelta: newCount, filteredDelta: 1 });
+            adjustAlumniStoriesStatsDelta({ totalDelta: 1, uploadedDelta: newCount, myUploadedDelta: newCount, filteredDelta: 1, authorUserId: data.story.author_user_id, authorStoriesDelta: 1 });
           } else {
-            adjustAlumniStoriesStatsDelta({ totalDelta: 1, uploadedDelta: newCount, myUploadedDelta: newCount });
+            adjustAlumniStoriesStatsDelta({ totalDelta: 1, uploadedDelta: newCount, myUploadedDelta: newCount, authorUserId: data.story.author_user_id, authorStoriesDelta: 1 });
           }
           showToast('🌟 Story published live to all NEF ELT members!');
         }
         closeModal('alumniStoryComposerModal');
         setAlumniSubtab('stories');
+        renderAlumniDirectory();
         renderAlumniStories();
         if (activeReaderStoryId && Number(activeReaderStoryId) === Number(data.story.id)) {
           openAlumniStoryReader(data.story.id);
@@ -10309,10 +10430,13 @@
           totalDelta: -1,
           uploadedDelta: -removedCount,
           myUploadedDelta: removedMine ? -removedCount : 0,
-          filteredDelta: -1
+          filteredDelta: -1,
+          authorUserId: oldStory ? oldStory.author_user_id : null,
+          authorStoriesDelta: oldStory ? -1 : 0
         });
         closeModal('alumniStoryReaderModal');
         closeModal('alumniStoryComposerModal');
+        renderAlumniDirectory();
         renderAlumniStories();
         showToast('Story deleted.');
       } catch {
@@ -10410,6 +10534,7 @@
     function renderAlumniStories() {
       updateAlumniTabCountBadges();
       const filtersEl = document.getElementById('alumniStoryCategoryFilters');
+      const authorBannerEl = document.getElementById('alumniStoryAuthorFilterBanner');
       const listEl = document.getElementById('alumniStoriesList');
       const loadMoreWrap = document.getElementById('alumniStoriesLoadMoreWrap');
       if (!listEl) return;
@@ -10423,6 +10548,7 @@
       }
 
       if (!isMemberOrAdmin()) {
+        if (authorBannerEl) { authorBannerEl.classList.add('hidden'); authorBannerEl.innerHTML = ''; }
         listEl.className = 'block';
         listEl.innerHTML = renderVisitorLockCard(
           'Alumni Career Stories are Members Only',
@@ -10432,17 +10558,33 @@
         return;
       }
 
+      if (authorBannerEl) {
+        if (activeAlumniStoryAuthorFilter && activeAlumniStoryAuthorFilter.userId) {
+          authorBannerEl.className = 'px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 flex items-center justify-between gap-2 flex-wrap text-xs';
+          authorBannerEl.innerHTML = `
+            <span>🎓 Viewing Career &amp; Work Stories by <strong>${escapeHtml(activeAlumniStoryAuthorFilter.name || 'NEF ELT Alumni')}</strong></span>
+            <button type="button" onclick="clearAlumniStoryAuthorFilter()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-100 border border-amber-300 text-amber-950 text-[11px] font-extrabold transition">✕ Show All Stories</button>
+          `;
+        } else {
+          authorBannerEl.className = 'hidden';
+          authorBannerEl.innerHTML = '';
+        }
+      }
+
       const q = (document.getElementById('alumniStoriesSearchInput')?.value || '').trim().toLocaleLowerCase('tr-TR');
       const visible = (Array.isArray(alumniStoriesData) ? alumniStoriesData : []).filter(s => {
         if (!s) return false;
         if (activeAlumniStoryCategoryFilter !== 'all' && s.category !== activeAlumniStoryCategoryFilter) return false;
+        if (activeAlumniStoryAuthorFilter && Number(s.author_user_id) !== Number(activeAlumniStoryAuthorFilter.userId)) return false;
         if (!q) return true;
-        const hay = `${s.title || ''} ${s.story_text || ''} ${s.author_name || ''} ${s.author_grade || ''} ${s.category || ''}`.toLocaleLowerCase('tr-TR');
+        const fullYear = normalizeAlumniWallYear(s.author_grade);
+        const shortYear = fullYear ? `'${fullYear.slice(-2)}` : '';
+        const hay = `${s.title || ''} ${s.story_text || ''} ${s.author_name || ''} ${s.author_grade || ''} ${fullYear} ${shortYear} ${s.category || ''}`.toLocaleLowerCase('tr-TR');
         return hay.includes(q);
       });
 
       const actorIsAlumni = Boolean(userProfile.isRegistered && studentToken && isAlumniGrade(userProfile.grade));
-      const showInviteTile = actorIsAlumni && activeAlumniStoryCategoryFilter === 'all' && !q;
+      const showInviteTile = actorIsAlumni && activeAlumniStoryCategoryFilter === 'all' && !activeAlumniStoryAuthorFilter && !q;
       const myUsed = getMyOtherUploadedStoryPhotosCount(null);
 
       const inviteTileHtml = showInviteTile ? `
