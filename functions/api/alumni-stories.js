@@ -1,4 +1,4 @@
-import { getRequestAuth, isAlumniGrade, jsonResponse } from "./_auth.js";
+import { getRequestAuth, getStudentTokenUser, isAlumniGrade, jsonResponse } from "./_auth.js";
 
 const VALID_CATEGORIES = [
   "Classroom & Teaching",
@@ -159,8 +159,8 @@ export async function onRequestGet({ request, env }) {
     ).all();
     const rows = results || [];
     const uploadedImages = countUploadedPhotos(rows);
-    const myUploadedImages =
-      auth.role === "student" ? countUploadedPhotos(rows, null, auth.user.id) : 0;
+    const studentUser = auth.role === "student" ? auth.user : await getStudentTokenUser(request, env);
+    const myUploadedImages = studentUser ? countUploadedPhotos(rows, null, studentUser.id) : 0;
 
     return jsonResponse(
       {
@@ -186,8 +186,8 @@ export async function onRequestGet({ request, env }) {
 export async function onRequestPost({ request, env }) {
   if (!env.DB) return jsonResponse({ ok: false, error: "Database unavailable" }, 500);
 
-  const auth = await getRequestAuth(request, env);
-  if (auth.role !== "student" || !isAlumniGrade(auth.user?.grade)) {
+  const studentUser = await getStudentTokenUser(request, env);
+  if (!studentUser || !isAlumniGrade(studentUser.grade)) {
     return jsonResponse(
       { ok: false, error: "Only NEF ELT Alumni accounts can publish Career & Work Stories." },
       403
@@ -237,7 +237,7 @@ export async function onRequestPost({ request, env }) {
     }
 
     if (imgCheck.images.length > 0) {
-      const myCurrentPhotos = countUploadedPhotos(rows, null, auth.user.id);
+      const myCurrentPhotos = countUploadedPhotos(rows, null, studentUser.id);
       if (myCurrentPhotos + imgCheck.images.length > MAX_UPLOADED_PHOTOS_PER_ALUMNI) {
         return jsonResponse(
           {
@@ -266,9 +266,9 @@ export async function onRequestPost({ request, env }) {
         "VALUES (?, ?, ?, ?, ?, ?, ?, ?, '{}', ?, ?)"
     )
       .bind(
-        auth.user.id,
-        auth.user.name,
-        auth.user.grade,
+        studentUser.id,
+        studentUser.name,
+        studentUser.grade,
         category,
         title,
         storyText,
@@ -281,9 +281,9 @@ export async function onRequestPost({ request, env }) {
 
     const story = formatStoryRow({
       id: res.meta?.last_row_id,
-      author_user_id: auth.user.id,
-      author_name: auth.user.name,
-      author_grade: auth.user.grade,
+      author_user_id: studentUser.id,
+      author_name: studentUser.name,
+      author_grade: studentUser.grade,
       category,
       title,
       story_text: storyText,
@@ -354,7 +354,8 @@ export async function onRequestPut({ request, env }) {
     }
 
     // Branch 2: Edit own story (Author Alumni ONLY)
-    if (auth.role !== "student" || !isAlumniGrade(auth.user?.grade)) {
+    const studentUser = auth.role === "student" ? auth.user : await getStudentTokenUser(request, env);
+    if (!studentUser || !isAlumniGrade(studentUser.grade)) {
       return jsonResponse({ ok: false, error: "Only the Alumni author can edit this story." }, 403);
     }
 
@@ -362,7 +363,7 @@ export async function onRequestPut({ request, env }) {
       .bind(storyId)
       .first();
     if (!existing) return jsonResponse({ ok: false, error: "Story not found." }, 404);
-    if (Number(existing.author_user_id) !== Number(auth.user.id)) {
+    if (Number(existing.author_user_id) !== Number(studentUser.id)) {
       return jsonResponse({ ok: false, error: "You can only edit your own story." }, 403);
     }
 
@@ -402,7 +403,7 @@ export async function onRequestPut({ request, env }) {
       ).all();
       const rows = results || [];
 
-      const myOtherPhotos = countUploadedPhotos(rows, storyId, auth.user.id);
+      const myOtherPhotos = countUploadedPhotos(rows, storyId, studentUser.id);
       if (myOtherPhotos + imgCheck.images.length > MAX_UPLOADED_PHOTOS_PER_ALUMNI) {
         return jsonResponse(
           {
