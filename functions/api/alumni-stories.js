@@ -9,7 +9,7 @@ const VALID_CATEGORIES = [
 ];
 const VALID_REACTIONS = ["clap", "heart", "grad"];
 const MAX_UPLOADED_PHOTOS_PER_ALUMNI = 3;
-const MAX_GLOBAL_UPLOADED_PHOTOS = 80;
+const MAX_GLOBAL_UPLOADED_PHOTOS = 120;
 const MAX_TOTAL_STORIES = 250;
 const MAX_SINGLE_IMAGE_DATA_LEN = 300000; // ~220 KB raw image after client compression
 const MAX_TITLE_LEN = 140;
@@ -146,11 +146,37 @@ function emptyStats() {
 export async function onRequestGet({ request, env }) {
   if (!env.DB) return jsonResponse({ ok: false, error: "Database unavailable" }, 500);
   try {
+    let limit = 10;
+    let offset = 0;
+    let categoryFilter = "";
+    let searchQ = "";
+    try {
+      const url = new URL(request.url);
+      const rawLimit = Number(url.searchParams.get("limit"));
+      if (Number.isInteger(rawLimit) && rawLimit > 0) limit = Math.min(rawLimit, 50);
+      const rawOffset = Number(url.searchParams.get("offset"));
+      if (Number.isInteger(rawOffset) && rawOffset >= 0) offset = rawOffset;
+      const rawCat = String(url.searchParams.get("category") || "").trim();
+      if (VALID_CATEGORIES.includes(rawCat)) categoryFilter = rawCat;
+      searchQ = String(url.searchParams.get("q") || "").trim().toLowerCase().slice(0, 100);
+    } catch {
+      // ignore malformed URL params
+    }
+
     await ensureAlumniStoriesTable(env.DB);
     const auth = await getRequestAuth(request, env);
 
     if (auth.role === "visitor") {
-      return jsonResponse({ ok: true, access: "visitor", stories: [], stats: emptyStats() }, 200);
+      return jsonResponse(
+        {
+          ok: true,
+          access: "visitor",
+          stories: [],
+          pagination: { offset: 0, limit, returned: 0, filteredTotal: 0, hasMore: false },
+          stats: emptyStats(),
+        },
+        200
+      );
     }
 
     const { results } = await env.DB.prepare(
@@ -162,11 +188,26 @@ export async function onRequestGet({ request, env }) {
     const studentUser = auth.role === "student" ? auth.user : await getStudentTokenUser(request, env);
     const myUploadedImages = studentUser ? countUploadedPhotos(rows, null, studentUser.id) : 0;
 
+    const filteredRows = rows.filter((row) => {
+      if (categoryFilter && row.category !== categoryFilter) return false;
+      if (!searchQ) return true;
+      const hay = `${row.title || ""} ${row.story_text || ""} ${row.author_name || ""} ${row.author_grade || ""} ${row.category || ""}`.toLowerCase();
+      return hay.includes(searchQ);
+    });
+    const pageRows = filteredRows.slice(offset, offset + limit);
+
     return jsonResponse(
       {
         ok: true,
         access: auth.role,
-        stories: rows.map(formatStoryRow),
+        stories: pageRows.map(formatStoryRow),
+        pagination: {
+          offset,
+          limit,
+          returned: pageRows.length,
+          filteredTotal: filteredRows.length,
+          hasMore: offset + pageRows.length < filteredRows.length,
+        },
         stats: {
           total: rows.length,
           uploadedImages,

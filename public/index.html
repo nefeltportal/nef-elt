@@ -31,7 +31,7 @@
   {"@context":"https://schema.org","@type":"WebSite","name":"NEF ELT Academic Portal","alternateName":["NEF ELT","nefelt","nefelt.com"],"url":"https://nefelt.com/"}
   </script>
 
-  <link rel="stylesheet" href="styles.css?v=20261228a" />
+  <link rel="stylesheet" href="styles.css?v=20261228b" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1222,9 +1222,10 @@
       <div id="alumniSubpane-stories" class="hidden space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div id="alumniStoryCategoryFilters" class="flex flex-wrap items-center gap-1.5"></div>
-          <input type="text" id="alumniStoriesSearchInput" oninput="renderAlumniStories()" placeholder="Search title, work, year, or graduate..." class="w-full sm:w-64 px-3 py-1.5 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+          <input type="text" id="alumniStoriesSearchInput" oninput="handleAlumniStoriesSearchInput()" placeholder="Search title, work, year, or graduate..." class="w-full sm:w-64 px-3 py-1.5 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
         </div>
         <div id="alumniStoriesList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        <div id="alumniStoriesLoadMoreWrap" class="hidden pt-2 flex flex-col items-center gap-1.5"></div>
       </div>
     </section>
 
@@ -2876,7 +2877,12 @@
     let memoriesLoadedOnce = false;
     let alumniStoriesData = [];
     let alumniStoriesLoadedOnce = false;
-    let alumniStoriesStats = { total: 0, uploadedImages: 0, myUploadedImages: 0, maxPerAlumni: 3, maxUploadedImages: 80, maxTotal: 250 };
+    let alumniStoriesStats = { total: 0, uploadedImages: 0, myUploadedImages: 0, maxPerAlumni: 3, maxUploadedImages: 120, maxTotal: 250 };
+    const ALUMNI_STORIES_PAGE_SIZE = 10;
+    let alumniStoriesHasMore = false;
+    let alumniStoriesFilteredTotal = 0;
+    let alumniStoriesLoadingMore = false;
+    let alumniStoriesSearchTimer = null;
     let activeAlumniSubtab = 'wall';
     let activeAlumniStoryCategoryFilter = 'all';
     let editingAlumniStoryId = null;
@@ -9834,7 +9840,7 @@
         wallBadge.textContent = String(wallCount);
       }
       if (storiesBadge) {
-        storiesBadge.textContent = String((Array.isArray(alumniStoriesData) ? alumniStoriesData : []).length);
+        storiesBadge.textContent = String(Number(alumniStoriesStats?.total ?? (Array.isArray(alumniStoriesData) ? alumniStoriesData.length : 0)));
       }
     }
 
@@ -9863,52 +9869,95 @@
 
     function getMyOtherUploadedStoryPhotosCount(excludeStoryId = null) {
       if (!userProfile.isRegistered || !userProfile.userId) return 0;
-      return (Array.isArray(alumniStoriesData) ? alumniStoriesData : []).reduce((sum, s) => {
-        if (!s || Number(s.author_user_id) !== Number(userProfile.userId)) return sum;
-        if (excludeStoryId != null && Number(s.id) === Number(excludeStoryId)) return sum;
-        return sum + (Array.isArray(s.images) ? s.images.length : 0);
-      }, 0);
+      const base = Number(alumniStoriesStats?.myUploadedImages || 0);
+      let deduct = 0;
+      if (excludeStoryId != null) {
+        const target = (Array.isArray(alumniStoriesData) ? alumniStoriesData : []).find(
+          s => s && Number(s.id) === Number(excludeStoryId) && Number(s.author_user_id) === Number(userProfile.userId)
+        );
+        if (target && Array.isArray(target.images)) deduct = target.images.length;
+      }
+      return Math.max(0, base - deduct);
     }
 
     function getGlobalOtherUploadedStoryPhotosCount(excludeStoryId = null) {
-      return (Array.isArray(alumniStoriesData) ? alumniStoriesData : []).reduce((sum, s) => {
-        if (!s) return sum;
-        if (excludeStoryId != null && Number(s.id) === Number(excludeStoryId)) return sum;
-        return sum + (Array.isArray(s.images) ? s.images.length : 0);
-      }, 0);
+      const base = Number(alumniStoriesStats?.uploadedImages || 0);
+      let deduct = 0;
+      if (excludeStoryId != null) {
+        const target = (Array.isArray(alumniStoriesData) ? alumniStoriesData : []).find(
+          s => s && Number(s.id) === Number(excludeStoryId)
+        );
+        if (target && Array.isArray(target.images)) deduct = target.images.length;
+      }
+      return Math.max(0, base - deduct);
     }
 
-    function syncAlumniStoriesStatsLocal() {
-      const list = Array.isArray(alumniStoriesData) ? alumniStoriesData : [];
+    function resetAlumniStoriesVisitorState() {
+      const maxGlobal = Number(alumniStoriesStats?.maxUploadedImages || 120);
       alumniStoriesStats = {
-        total: list.length,
-        uploadedImages: getGlobalOtherUploadedStoryPhotosCount(null),
-        myUploadedImages: getMyOtherUploadedStoryPhotosCount(null),
+        total: 0,
+        uploadedImages: 0,
+        myUploadedImages: 0,
         maxPerAlumni: 3,
-        maxUploadedImages: 80,
+        maxUploadedImages: maxGlobal,
         maxTotal: 250
       };
+      alumniStoriesHasMore = false;
+      alumniStoriesFilteredTotal = 0;
       updateAlumniTabCountBadges();
       updateAdminQuotaAlerts();
     }
 
-    async function loadAlumniStories(force = false) {
+    function adjustAlumniStoriesStatsDelta({ totalDelta = 0, uploadedDelta = 0, myUploadedDelta = 0, filteredDelta = 0 } = {}) {
+      alumniStoriesStats = {
+        ...alumniStoriesStats,
+        total: Math.max(0, Number(alumniStoriesStats?.total || 0) + totalDelta),
+        uploadedImages: Math.max(0, Number(alumniStoriesStats?.uploadedImages || 0) + uploadedDelta),
+        myUploadedImages: Math.max(0, Number(alumniStoriesStats?.myUploadedImages || 0) + myUploadedDelta),
+        maxPerAlumni: Number(alumniStoriesStats?.maxPerAlumni || 3),
+        maxUploadedImages: Number(alumniStoriesStats?.maxUploadedImages || 120),
+        maxTotal: Number(alumniStoriesStats?.maxTotal || 250)
+      };
+      alumniStoriesFilteredTotal = Math.max(0, Number(alumniStoriesFilteredTotal || 0) + filteredDelta);
+      updateAlumniTabCountBadges();
+      updateAdminQuotaAlerts();
+    }
+
+    async function loadAlumniStories(force = false, opts = {}) {
+      const append = Boolean(opts && opts.append);
       if (!isMemberOrAdmin()) {
         alumniStoriesData = [];
-        syncAlumniStoriesStatsLocal();
+        resetAlumniStoriesVisitorState();
         return;
       }
-      if (alumniStoriesLoadedOnce && !force) return;
+      if (alumniStoriesLoadedOnce && !force && !append) return;
       try {
-        const res = await fetch('/api/alumni-stories', { headers: getAuthHeaders(), cache: 'no-store' });
+        const offset = append ? alumniStoriesData.length : 0;
+        const params = new URLSearchParams({
+          limit: String(ALUMNI_STORIES_PAGE_SIZE),
+          offset: String(offset)
+        });
+        if (activeAlumniStoryCategoryFilter && activeAlumniStoryCategoryFilter !== 'all') {
+          params.set('category', activeAlumniStoryCategoryFilter);
+        }
+        const q = (document.getElementById('alumniStoriesSearchInput')?.value || '').trim();
+        if (q) params.set('q', q);
+
+        const res = await fetch(`/api/alumni-stories?${params.toString()}`, { headers: getAuthHeaders(), cache: 'no-store' });
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.ok && Array.isArray(data.stories)) {
-          alumniStoriesData = data.stories;
+          if (append) {
+            const seen = new Set(alumniStoriesData.map(s => Number(s?.id)));
+            const fresh = data.stories.filter(s => s && !seen.has(Number(s.id)));
+            alumniStoriesData = [...alumniStoriesData, ...fresh];
+          } else {
+            alumniStoriesData = data.stories;
+          }
           alumniStoriesLoadedOnce = true;
+          alumniStoriesHasMore = Boolean(data.pagination?.hasMore);
+          alumniStoriesFilteredTotal = Number(data.pagination?.filteredTotal ?? alumniStoriesData.length);
           if (data.stats && typeof data.stats === 'object') {
             alumniStoriesStats = { ...alumniStoriesStats, ...data.stats };
-          } else {
-            syncAlumniStoriesStatsLocal();
           }
           updateAlumniTabCountBadges();
           updateAdminQuotaAlerts();
@@ -9919,9 +9968,30 @@
       }
     }
 
+    async function loadMoreAlumniStories() {
+      if (alumniStoriesLoadingMore || !alumniStoriesHasMore) return;
+      alumniStoriesLoadingMore = true;
+      renderAlumniStories();
+      try {
+        await loadAlumniStories(true, { append: true });
+      } finally {
+        alumniStoriesLoadingMore = false;
+        renderAlumniStories();
+      }
+    }
+
     function setAlumniStoryCategoryFilter(cat) {
       activeAlumniStoryCategoryFilter = cat;
       renderAlumniStories();
+      loadAlumniStories(true, { append: false });
+    }
+
+    function handleAlumniStoriesSearchInput() {
+      renderAlumniStories();
+      if (alumniStoriesSearchTimer) clearTimeout(alumniStoriesSearchTimer);
+      alumniStoriesSearchTimer = setTimeout(() => {
+        loadAlumniStories(true, { append: false });
+      }, 280);
     }
 
     function updateAlumniStoryCharCount() {
@@ -9937,12 +10007,13 @@
       const box = document.getElementById('alumniStoryQuotaBox');
       const fileInp = document.getElementById('alumniStoryFileInput');
       const draftLbl = document.getElementById('alumniStoryDraftCount');
+      const maxGlobal = Number(alumniStoriesStats?.maxUploadedImages || 120);
       const otherMine = getMyOtherUploadedStoryPhotosCount(editingAlumniStoryId);
       const usedMine = otherMine + draftAlumniStoryImages.length;
       const remMine = Math.max(0, 3 - usedMine);
       const otherGlobal = getGlobalOtherUploadedStoryPhotosCount(editingAlumniStoryId);
       const usedGlobal = otherGlobal + draftAlumniStoryImages.length;
-      const remGlobal = Math.max(0, 80 - usedGlobal);
+      const remGlobal = Math.max(0, maxGlobal - usedGlobal);
       const canAddMore = remMine > 0 && remGlobal > 0;
 
       if (draftLbl) draftLbl.textContent = `${draftAlumniStoryImages.length} attached · ${remMine} slot${remMine === 1 ? '' : 's'} left`;
@@ -9951,13 +10022,13 @@
 
       if (remGlobal === 0) {
         box.className = 'p-2.5 rounded-xl border text-[11px] leading-snug bg-red-50 border-red-200 text-red-800 font-semibold';
-        box.innerHTML = '⛔ Shared free-tier photo archive (<strong>80 / 80</strong>) is full. File upload is paused — please share unlimited <strong>Google Drive, YouTube, or portfolio links</strong> below!';
+        box.innerHTML = `⛔ Shared free-tier photo archive (<strong>${maxGlobal} / ${maxGlobal}</strong>) is full. File upload is paused — please share unlimited <strong>Google Drive, YouTube, or portfolio links</strong> below!`;
       } else if (usedMine >= 3) {
         box.className = 'p-2.5 rounded-xl border text-[11px] leading-snug bg-amber-50 border-amber-300 text-amber-950 font-semibold';
         box.innerHTML = `📸 You have reached your <strong>3 / 3</strong> uploaded photo allowance. You can remove a photo to replace it, OR add unlimited free <strong>Google Drive / YouTube</strong> links below!`;
       } else {
         box.className = 'p-2.5 rounded-xl border text-[11px] leading-snug bg-emerald-50 border-emerald-200 text-emerald-900';
-        box.innerHTML = `📸 Your photo allowance: <strong>${usedMine} / 3</strong> used (${remMine} left across your stories) · Archive: ${usedGlobal} / 80. <strong>Links are unlimited &amp; free!</strong>`;
+        box.innerHTML = `📸 Your photo allowance: <strong>${usedMine} / 3</strong> used (${remMine} left across your stories) · Archive: ${usedGlobal} / ${maxGlobal}. <strong>Links are unlimited &amp; free!</strong>`;
       }
     }
 
@@ -9997,7 +10068,7 @@
           const img = new Image();
           img.onerror = () => reject(new Error('Invalid image file.'));
           img.onload = () => {
-            const maxDim = 900;
+            const maxDim = 760;
             let w = img.naturalWidth || img.width;
             let h = img.naturalHeight || img.height;
             if (w > maxDim || h > maxDim) {
@@ -10009,18 +10080,25 @@
             canvas.height = h;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, w, h);
-            let quality = 0.78;
+            let quality = 0.74;
             let dataUrl = canvas.toDataURL('image/jpeg', quality);
-            while (dataUrl.length > 290000 && quality > 0.42) {
-              quality -= 0.12;
+            while (dataUrl.length > 152000 && quality > 0.42) {
+              quality -= 0.08;
               dataUrl = canvas.toDataURL('image/jpeg', quality);
             }
-            if (dataUrl.length > 295000) {
+            if (dataUrl.length > 158000) {
               const scale = 0.72;
-              canvas.width = Math.max(320, Math.round(w * scale));
-              canvas.height = Math.max(320, Math.round(h * scale));
+              canvas.width = Math.max(300, Math.round(w * scale));
+              canvas.height = Math.max(300, Math.round(h * scale));
               canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-              dataUrl = canvas.toDataURL('image/jpeg', 0.68);
+              dataUrl = canvas.toDataURL('image/jpeg', 0.62);
+            }
+            if (dataUrl.length > 180000) {
+              const scale = 0.75;
+              canvas.width = Math.max(260, Math.round(canvas.width * scale));
+              canvas.height = Math.max(260, Math.round(canvas.height * scale));
+              canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+              dataUrl = canvas.toDataURL('image/jpeg', 0.54);
             }
             if (dataUrl.length > 300000) {
               reject(new Error('Photo is still too large after compression. Please choose a smaller image or use a Google Drive link.'));
@@ -10039,9 +10117,10 @@
       const statusEl = document.getElementById('alumniStoryUploadStatus');
       if (files.length === 0) return;
 
+      const maxGlobal = Number(alumniStoriesStats?.maxUploadedImages || 120);
       const otherMine = getMyOtherUploadedStoryPhotosCount(editingAlumniStoryId);
       const otherGlobal = getGlobalOtherUploadedStoryPhotosCount(editingAlumniStoryId);
-      const allowed = Math.max(0, Math.min(3 - (otherMine + draftAlumniStoryImages.length), 80 - (otherGlobal + draftAlumniStoryImages.length)));
+      const allowed = Math.max(0, Math.min(3 - (otherMine + draftAlumniStoryImages.length), maxGlobal - (otherGlobal + draftAlumniStoryImages.length)));
       if (allowed <= 0) {
         input.value = '';
         showToast('Photo limit reached (3/3 per graduate). You can add unlimited Drive / YouTube links instead!');
@@ -10148,13 +10227,27 @@
           return;
         }
         if (isEdit) {
+          const oldStory = alumniStoriesData.find(s => s && Number(s.id) === Number(data.story.id));
+          const oldCount = Array.isArray(oldStory?.images) ? oldStory.images.length : 0;
+          const newCount = Array.isArray(data.story.images) ? data.story.images.length : 0;
+          const delta = newCount - oldCount;
           alumniStoriesData = alumniStoriesData.map(s => Number(s.id) === Number(data.story.id) ? data.story : s);
+          adjustAlumniStoriesStatsDelta({ uploadedDelta: delta, myUploadedDelta: delta });
           showToast('✅ Story updated!');
         } else {
-          alumniStoriesData = [data.story, ...alumniStoriesData];
+          const newCount = Array.isArray(data.story.images) ? data.story.images.length : 0;
+          const q = (document.getElementById('alumniStoriesSearchInput')?.value || '').trim().toLocaleLowerCase('tr-TR');
+          const matchesCat = activeAlumniStoryCategoryFilter === 'all' || data.story.category === activeAlumniStoryCategoryFilter;
+          const hay = `${data.story.title || ''} ${data.story.story_text || ''} ${data.story.author_name || ''} ${data.story.author_grade || ''} ${data.story.category || ''}`.toLocaleLowerCase('tr-TR');
+          const matchesQ = !q || hay.includes(q);
+          if (matchesCat && matchesQ) {
+            alumniStoriesData = [data.story, ...alumniStoriesData];
+            adjustAlumniStoriesStatsDelta({ totalDelta: 1, uploadedDelta: newCount, myUploadedDelta: newCount, filteredDelta: 1 });
+          } else {
+            adjustAlumniStoriesStatsDelta({ totalDelta: 1, uploadedDelta: newCount, myUploadedDelta: newCount });
+          }
           showToast('🌟 Story published live to all NEF ELT members!');
         }
-        syncAlumniStoriesStatsLocal();
         closeModal('alumniStoryComposerModal');
         setAlumniSubtab('stories');
         renderAlumniStories();
@@ -10208,8 +10301,16 @@
           showToast(data.error || 'Could not delete story.');
           return;
         }
+        const oldStory = alumniStoriesData.find(s => s && Number(s.id) === Number(storyId));
+        const removedCount = Array.isArray(oldStory?.images) ? oldStory.images.length : 0;
+        const removedMine = Boolean(oldStory && userProfile.isRegistered && Number(oldStory.author_user_id) === Number(userProfile.userId));
         alumniStoriesData = alumniStoriesData.filter(s => s && Number(s.id) !== Number(storyId));
-        syncAlumniStoriesStatsLocal();
+        adjustAlumniStoriesStatsDelta({
+          totalDelta: -1,
+          uploadedDelta: -removedCount,
+          myUploadedDelta: removedMine ? -removedCount : 0,
+          filteredDelta: -1
+        });
         closeModal('alumniStoryReaderModal');
         closeModal('alumniStoryComposerModal');
         renderAlumniStories();
@@ -10310,6 +10411,7 @@
       updateAlumniTabCountBadges();
       const filtersEl = document.getElementById('alumniStoryCategoryFilters');
       const listEl = document.getElementById('alumniStoriesList');
+      const loadMoreWrap = document.getElementById('alumniStoriesLoadMoreWrap');
       if (!listEl) return;
 
       if (filtersEl) {
@@ -10326,6 +10428,7 @@
           'Alumni Career Stories are Members Only',
           'Sign in or create a free account to read detailed graduate stories, classroom materials, photos, and advice from NEF ELT alumni.'
         );
+        if (loadMoreWrap) { loadMoreWrap.classList.add('hidden'); loadMoreWrap.innerHTML = ''; }
         return;
       }
 
@@ -10360,6 +10463,7 @@
             <p class="text-xs text-slate-500 max-w-md mx-auto">NEF ELT graduates can share detailed stories, classroom materials, up to 3 photos, and YouTube / Google Drive links to inspire students.</p>
           </div>
         `;
+        if (loadMoreWrap) { loadMoreWrap.classList.add('hidden'); loadMoreWrap.innerHTML = ''; }
         return;
       }
 
@@ -10423,6 +10527,22 @@
           </article>
         `;
       }).join('');
+
+      if (loadMoreWrap) {
+        if (!isMemberOrAdmin() || !alumniStoriesHasMore) {
+          loadMoreWrap.classList.add('hidden');
+          loadMoreWrap.innerHTML = '';
+        } else {
+          const remaining = Math.max(0, alumniStoriesFilteredTotal - alumniStoriesData.length);
+          loadMoreWrap.classList.remove('hidden');
+          loadMoreWrap.innerHTML = `
+            <button type="button" onclick="loadMoreAlumniStories()" ${alumniStoriesLoadingMore ? 'disabled' : ''} class="px-5 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-xs font-extrabold shadow-xs transition disabled:opacity-60">
+              ${alumniStoriesLoadingMore ? 'Loading more stories...' : `Show More Stories (${remaining > 0 ? remaining + ' more' : 'Load next 10'}) ↓`}
+            </button>
+            <div class="text-[11px] font-medium text-slate-400">Showing ${alumniStoriesData.length} of ${alumniStoriesFilteredTotal} stories</div>
+          `;
+        }
+      }
     }
 
     async function loadDepartmentMemories(force = false) {
@@ -10537,8 +10657,8 @@
       }
 
       const alumniImgCount = Number(alumniStoriesStats?.uploadedImages || 0);
-      const alumniImgMax = Number(alumniStoriesStats?.maxUploadedImages || 80);
-      if (alumniImgCount >= 64) {
+      const alumniImgMax = Number(alumniStoriesStats?.maxUploadedImages || 120);
+      if (alumniImgCount >= Math.ceil(alumniImgMax * 0.8)) {
         const isFull = alumniImgCount >= alumniImgMax;
         alerts.push(`
           <div class="flex items-center justify-between gap-2 flex-wrap ${isFull ? 'text-red-800' : 'text-amber-950'}">
