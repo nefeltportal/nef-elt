@@ -31,7 +31,7 @@
   {"@context":"https://schema.org","@type":"WebSite","name":"NEF ELT Academic Portal","alternateName":["NEF ELT","nefelt","nefelt.com"],"url":"https://nefelt.com/"}
   </script>
 
-  <link rel="stylesheet" href="styles.css?v=20261228c" />
+  <link rel="stylesheet" href="styles.css?v=20261228d" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -2303,6 +2303,7 @@
           <div class="text-[11px] font-extrabold text-slate-700">🔒 Optional Contact Links (KVKK: leave blank if you prefer not to share)</div>
           <input type="email" id="alumniEmailInput" maxlength="120" placeholder="Contact email (optional)" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
           <input type="url" id="alumniLinkedinInput" maxlength="300" placeholder="https://www.linkedin.com/in/... (optional)" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+          <input type="text" id="alumniInstagramInput" maxlength="300" placeholder="Instagram: @username or https://www.instagram.com/... (optional)" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
           <input type="url" id="alumniWebsiteInput" maxlength="300" placeholder="https://... personal site / portfolio (optional)" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
         </div>
       </div>
@@ -9556,20 +9557,71 @@
       });
     }
 
+    function isInstagramUrl(url) {
+      return /^https?:\/\/(?:www\.)?(?:instagram\.com|instagr\.am)\b/i.test(String(url || '').trim());
+    }
+
+    function normalizeAlumniInstagramInput(raw) {
+      let s = String(raw || '').trim();
+      if (!s) return { ok: true, value: '' };
+      if (/^http:\/\//i.test(s)) s = 'https://' + s.slice(7);
+      if (/^(?:www\.)?(?:instagram\.com|instagr\.am)\//i.test(s)) s = 'https://' + s;
+      if (/^https:\/\/[^\s]+$/i.test(s)) return { ok: true, value: s };
+      const handle = s.replace(/^@+/, '');
+      if (/^[A-Za-z0-9._]{1,40}$/.test(handle)) {
+        return { ok: true, value: `https://www.instagram.com/${handle}` };
+      }
+      return { ok: false, error: 'Please enter a valid Instagram @username or https://instagram.com/... link.' };
+    }
+
+    function getAlumniSocialButtonInfo(url, fallbackKind) {
+      const lower = String(url || '').toLowerCase();
+      if (lower.includes('instagram.com') || lower.includes('instagr.am')) {
+        return { label: '📸 Instagram', cls: 'bg-rose-50 hover:bg-rose-100 border-rose-200 text-rose-800' };
+      }
+      if (lower.includes('linkedin.com')) {
+        return { label: '🔗 LinkedIn', cls: 'bg-indigo-50 hover:bg-indigo-100 border-indigo-200 text-indigo-900' };
+      }
+      if (lower.includes('youtube.com') || lower.includes('youtu.be')) {
+        return { label: '▶️ YouTube', cls: 'bg-red-50 hover:bg-red-100 border-red-200 text-red-800' };
+      }
+      if (lower.includes('x.com') || lower.includes('twitter.com')) {
+        return { label: '𝕏 X', cls: 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-800' };
+      }
+      if (fallbackKind === 'instagram') {
+        return { label: '📸 Instagram', cls: 'bg-rose-50 hover:bg-rose-100 border-rose-200 text-rose-800' };
+      }
+      if (fallbackKind === 'linkedin') {
+        return { label: '🔗 LinkedIn', cls: 'bg-indigo-50 hover:bg-indigo-100 border-indigo-200 text-indigo-900' };
+      }
+      return { label: '🌐 Website', cls: 'bg-emerald-50 hover:bg-emerald-100 border-emerald-200 text-emerald-800' };
+    }
+
     function openAlumniProfileModal() {
       if (!userProfile.isRegistered || !studentToken || !isAlumniGrade(userProfile.grade)) {
         showToast('Only Alumni accounts can post on the Alumni Wall.');
         return;
       }
       const existing = alumniProfilesData.find(p => p && Number(p.userId) === Number(userProfile.userId)) || null;
+      let preLinkedin = existing?.linkedinUrl || '';
+      let preInstagram = existing?.instagramUrl || '';
+      let preWebsite = existing?.websiteUrl || '';
+      if (!preInstagram && isInstagramUrl(preLinkedin)) {
+        preInstagram = preLinkedin;
+        preLinkedin = '';
+      } else if (!preInstagram && isInstagramUrl(preWebsite)) {
+        preInstagram = preWebsite;
+        preWebsite = '';
+      }
       document.getElementById('alumniGradYearInput').value = existing?.gradYear || extractAlumniYear(userProfile.grade) || '';
       document.getElementById('alumniCityInput').value = existing?.city || '';
       document.getElementById('alumniSectorInput').value = existing?.sector || ALUMNI_SECTORS_LIST[0];
       document.getElementById('alumniRoleInput').value = existing?.roleTitle || '';
       document.getElementById('alumniBioInput').value = existing?.bio || '';
       document.getElementById('alumniEmailInput').value = existing?.contactEmail || '';
-      document.getElementById('alumniLinkedinInput').value = existing?.linkedinUrl || '';
-      document.getElementById('alumniWebsiteInput').value = existing?.websiteUrl || '';
+      document.getElementById('alumniLinkedinInput').value = preLinkedin;
+      document.getElementById('alumniInstagramInput').value = preInstagram;
+      document.getElementById('alumniWebsiteInput').value = preWebsite;
       selectAlumniTheme(existing?.theme || 'amber');
       const remBtn = document.getElementById('alumniRemoveSelfBtn');
       if (remBtn) remBtn.classList.toggle('hidden', !existing);
@@ -9591,6 +9643,12 @@
       }
       const linkedinUrl = (document.getElementById('alumniLinkedinInput').value || '').trim();
       const websiteUrl = (document.getElementById('alumniWebsiteInput').value || '').trim();
+      const igCheck = normalizeAlumniInstagramInput(document.getElementById('alumniInstagramInput').value || '');
+      if (!igCheck.ok) {
+        showToast(igCheck.error);
+        return;
+      }
+      const instagramUrl = igCheck.value;
       if ((linkedinUrl && !/^https:\/\//i.test(linkedinUrl)) || (websiteUrl && !/^https:\/\//i.test(websiteUrl))) {
         showToast('Optional links must start with https://');
         return;
@@ -9609,6 +9667,7 @@
         bio,
         contactEmail: (document.getElementById('alumniEmailInput').value || '').trim(),
         linkedinUrl,
+        instagramUrl,
         websiteUrl,
         reactions: prev?.reactions && typeof prev.reactions === 'object' ? prev.reactions : {},
         status: 'approved',
@@ -9823,9 +9882,17 @@
         const initial = String(p.name || 'A').trim().charAt(0).toUpperCase();
         const theme = ALUMNI_THEME_STYLES[p.theme] || ALUMNI_THEME_STYLES.amber;
         const hasEmail = p.contactEmail && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(p.contactEmail);
-        const hasLinkedin = p.linkedinUrl && /^https:\/\//i.test(p.linkedinUrl);
-        const hasWeb = p.websiteUrl && /^https:\/\//i.test(p.websiteUrl);
-        const hasAnyContact = hasEmail || hasLinkedin || hasWeb;
+        const socialLinks = [];
+        const seenSocialUrls = new Set();
+        [[p.linkedinUrl, 'linkedin'], [p.instagramUrl, 'instagram'], [p.websiteUrl, 'website']].forEach(([rawUrl, fallbackKind]) => {
+          const url = String(rawUrl || '').trim();
+          if (!/^https:\/\//i.test(url)) return;
+          const normKey = url.toLowerCase().replace(/\/+$/, '');
+          if (seenSocialUrls.has(normKey)) return;
+          seenSocialUrls.add(normKey);
+          socialLinks.push({ url, ...getAlumniSocialButtonInfo(url, fallbackKind) });
+        });
+        const hasAnyContact = Boolean(hasEmail || socialLinks.length > 0);
         const reactionsObj = (p.reactions && typeof p.reactions === 'object' && !Array.isArray(p.reactions)) ? p.reactions : {};
         const authorMeta = alumniStoriesStats?.byAuthor?.[String(p.userId)];
         const authorStoryCount = Number(authorMeta?.stories || 0);
@@ -9878,8 +9945,7 @@
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 ${hasEmail ? `<a href="mailto:${escapeHtml(p.contactEmail)}" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-900 text-[10.5px] font-bold transition">✉️ Email</a>` : ''}
-                ${hasLinkedin ? `<a href="${escapeHtml(p.linkedinUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-900 text-[10.5px] font-bold transition">🔗 LinkedIn</a>` : ''}
-                ${hasWeb ? `<a href="${escapeHtml(p.websiteUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[10.5px] font-bold transition">🌐 Website</a>` : ''}
+                ${socialLinks.map(link => `<a href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg border text-[10.5px] font-bold transition ${link.cls}">${link.label}</a>`).join('')}
                 ${!hasAnyContact ? `<button type="button" onclick="openAskAlumniChat()" class="text-[10.5px] font-bold text-amber-800 hover:text-blue-900 hover:underline">💬 Ask Alumni →</button>` : ''}
               </div>
             </div>

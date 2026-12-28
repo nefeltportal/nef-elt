@@ -34,6 +34,17 @@ function sanitizeHttpsUrl(raw) {
   return /^https:\/\/[^\s]+$/i.test(s) ? s : "";
 }
 
+function sanitizeInstagramUrl(raw) {
+  let s = String(raw || "").trim().slice(0, 300);
+  if (!s) return "";
+  if (/^http:\/\//i.test(s)) s = `https://${s.slice(7)}`;
+  if (/^(?:www\.)?(?:instagram\.com|instagr\.am)\//i.test(s)) s = `https://${s}`;
+  if (/^https:\/\/[^\s]+$/i.test(s)) return s;
+  const handle = s.replace(/^@+/, "");
+  if (/^[A-Za-z0-9._]{1,40}$/.test(handle)) return `https://www.instagram.com/${handle}`;
+  return "";
+}
+
 function mergeCardReactions(prevReactions, incReactions, actorName) {
   const base =
     prevReactions && typeof prevReactions === "object" && !Array.isArray(prevReactions)
@@ -130,6 +141,7 @@ function mergeAlumniProfiles(existing, incoming, actorUser, nowMs = Date.now()) 
   const rawEmail = String(myIncoming.contactEmail || "").trim().toLowerCase().slice(0, 120);
   const contactEmail = rawEmail && isValidEmail(rawEmail) ? rawEmail : "";
   const linkedinUrl = sanitizeHttpsUrl(myIncoming.linkedinUrl);
+  const instagramUrl = sanitizeInstagramUrl(myIncoming.instagramUrl);
   const websiteUrl = sanitizeHttpsUrl(myIncoming.websiteUrl);
 
   // Require at least a short role OR intro bio to publish a Padlet post
@@ -149,6 +161,7 @@ function mergeAlumniProfiles(existing, incoming, actorUser, nowMs = Date.now()) 
     bio,
     contactEmail,
     linkedinUrl,
+    instagramUrl,
     websiteUrl,
     reactions: mergeCardReactions(prev?.reactions, myIncoming.reactions, actorName),
     // Padlet-style wall: Alumni posts publish immediately to all registered members (Admin retains 1-click Delete)
