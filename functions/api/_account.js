@@ -304,5 +304,45 @@ export async function purgeUserAccount(db, user) {
     // Table may not exist yet
   }
 
+  // 8. Delete alumni_stories authored by deleted user & scrub reaction votes (KVKK erasure)
+  try {
+    await db
+      .prepare("DELETE FROM alumni_stories WHERE author_user_id = ?")
+      .bind(userId)
+      .run();
+    const { results: storyRows } = await db
+      .prepare("SELECT id, reactions_json FROM alumni_stories")
+      .all();
+    const uidKey = String(userId);
+    for (const row of storyRows || []) {
+      let reactions;
+      try {
+        reactions = JSON.parse(String(row.reactions_json || "{}"));
+      } catch {
+        continue;
+      }
+      if (!reactions || typeof reactions !== "object" || Array.isArray(reactions)) continue;
+      let changed = false;
+      for (const [k, voters] of Object.entries(reactions)) {
+        if (Array.isArray(voters)) {
+          const filtered = voters.filter((v) => String(v) !== uidKey);
+          if (filtered.length !== voters.length) {
+            changed = true;
+            if (filtered.length > 0) reactions[k] = filtered;
+            else delete reactions[k];
+          }
+        }
+      }
+      if (changed) {
+        await db
+          .prepare("UPDATE alumni_stories SET reactions_json = ? WHERE id = ?")
+          .bind(JSON.stringify(reactions), row.id)
+          .run();
+      }
+    }
+  } catch {
+    // Table may not exist yet
+  }
+
   return { leaderboardRemoved, anonymizedCollections };
 }

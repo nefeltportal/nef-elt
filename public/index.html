@@ -31,7 +31,7 @@
   {"@context":"https://schema.org","@type":"WebSite","name":"NEF ELT Academic Portal","alternateName":["NEF ELT","nefelt","nefelt.com"],"url":"https://nefelt.com/"}
   </script>
 
-  <link rel="stylesheet" href="styles.css?v=20261225f" />
+  <link rel="stylesheet" href="styles.css?v=20261228a" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1162,21 +1162,24 @@
         <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div class="space-y-2 max-w-2xl">
             <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 border border-white/20 text-[10px] font-bold uppercase tracking-wider text-amber-300">
-              <span>🎓 Graduates Community &amp; Career Map</span>
+              <span>🎓 Graduates Community &amp; Inspiration Hub</span>
             </div>
             <h2 class="font-editorial text-2xl sm:text-3xl font-semibold tracking-tight leading-tight">
-              NEF ELT Alumni Wall
+              NEF ELT Alumni Network
             </h2>
             <p class="text-xs sm:text-sm text-blue-100/90 leading-relaxed">
-              A Padlet-style pinboard where NEF ELT graduates can optionally introduce themselves, share career paths, and offer advice. Published cards are visible to all registered members.
+              Meet our graduates on the Padlet-style intro wall and explore their detailed <strong>Career &amp; Work Stories</strong> — complete with photos, classroom materials, projects, and YouTube / Drive links to inspire current students.
             </p>
             <div class="flex flex-wrap items-center gap-2 pt-0.5 text-[10px] font-semibold text-blue-100">
               <span class="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15">Members Only</span>
-              <span class="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15">Optional Alumni Padlet</span>
-              <span class="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15">KVKK Contact Control</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15">Up to 3 Photos + Unlimited Links</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15">Instant Publish · 0 XP</span>
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" id="alumniNewStoryBtn" onclick="openAlumniStoryComposer()" class="hidden px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow-lg transition whitespace-nowrap">
+              ✨ + Share Work Story
+            </button>
             <button type="button" id="alumniPrimaryCta" onclick="handleAlumniPrimaryCta()" class="px-4 py-2.5 rounded-xl gold-badge text-white text-xs font-extrabold shadow-lg hover:opacity-95 transition whitespace-nowrap">
               + Create Alumni Card
             </button>
@@ -1187,12 +1190,42 @@
         </div>
       </div>
 
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div id="alumniSectorFilters" class="flex flex-wrap items-center gap-1.5"></div>
-        <input type="text" id="alumniSearchInput" oninput="renderAlumniDirectory()" placeholder="Search name, city, year, or role..." class="w-full sm:w-64 px-3 py-1.5 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+      <!-- Clean Editorial Sub-tab Switcher -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5 bg-white border border-slate-200 rounded-2xl p-2 shadow-xs">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" id="alumniSubtabWallBtn" onclick="setAlumniSubtab('wall')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold navy-gradient text-white shadow-xs transition">
+            <span>📌</span>
+            <span>Alumni Wall</span>
+            <span id="alumniWallCountBadge" class="px-1.5 py-0.5 rounded-full bg-white/20 text-[10px] font-bold">0</span>
+          </button>
+          <button type="button" id="alumniSubtabStoriesBtn" onclick="setAlumniSubtab('stories')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 transition">
+            <span>🌟</span>
+            <span>Career &amp; Work Stories</span>
+            <span id="alumniStoriesCountBadge" class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">0</span>
+          </button>
+        </div>
+        <span class="hidden sm:inline-flex items-center gap-1 text-[10.5px] font-semibold text-slate-500 px-2">
+          <span>📸 Graduates share classroom work, photos &amp; videos to motivate students</span>
+        </span>
       </div>
 
-      <div id="alumniDirectoryList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <!-- Subpane 1: Padlet-Style Intro Wall -->
+      <div id="alumniSubpane-wall" class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div id="alumniSectorFilters" class="flex flex-wrap items-center gap-1.5"></div>
+          <input type="text" id="alumniSearchInput" oninput="renderAlumniDirectory()" placeholder="Search name, city, year, or role..." class="w-full sm:w-64 px-3 py-1.5 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+        </div>
+        <div id="alumniDirectoryList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Subpane 2: Rich Career & Work Stories Showcase -->
+      <div id="alumniSubpane-stories" class="hidden space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div id="alumniStoryCategoryFilters" class="flex flex-wrap items-center gap-1.5"></div>
+          <input type="text" id="alumniStoriesSearchInput" oninput="renderAlumniStories()" placeholder="Search title, work, year, or graduate..." class="w-full sm:w-64 px-3 py-1.5 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+        </div>
+        <div id="alumniStoriesList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
     </section>
 
     <!-- TAB 9: FACULTY PROJECTS, POSTERS & DEPARTMENT MEMORIES -->
@@ -2232,8 +2265,11 @@
           <input type="text" id="alumniRoleInput" maxlength="120" placeholder="e.g., English Teacher at Atatürk Anatolian High School" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Short Intro / Advice for Students</label>
-          <textarea id="alumniBioInput" rows="3" maxlength="500" placeholder="Say hello, share where you are now, or drop a quick tip on KPSS, MA/PhD, teaching abroad, or Year 4!" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800"></textarea>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <label class="block text-xs font-bold text-slate-700">Intro / Advice for Students</label>
+            <span class="text-[10px] text-slate-400">Up to 1,200 characters</span>
+          </div>
+          <textarea id="alumniBioInput" rows="4" maxlength="1200" placeholder="Say hello, share where you are now, or drop detailed advice on KPSS, MA/PhD, teaching abroad, or Year 4!" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800"></textarea>
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1.5">🎨 Card Accent Color (Padlet Style)</label>
@@ -2271,6 +2307,77 @@
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- MODAL: CREATE / EDIT ALUMNI CAREER & WORK STORY -->
+  <div id="alumniStoryComposerModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('alumniStoryComposerModal')">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 id="alumniStoryModalTitle" class="text-lg font-extrabold text-slate-900">✨ Share a Career &amp; Work Story</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Inspire current students with your classroom work, materials, projects, or career journey. Publishes immediately (0 XP · Admin can moderate anytime).</p>
+        </div>
+        <button type="button" onclick="closeModal('alumniStoryComposerModal')" class="text-xs font-bold text-slate-400 hover:text-slate-700 px-2 py-1">✕</button>
+      </div>
+
+      <div id="alumniStoryQuotaBox" class="p-2.5 rounded-xl border text-[11px] leading-snug bg-emerald-50 border-emerald-200 text-emerald-900">
+        📸 Photo allowance: <strong>0 / 3</strong> uploaded photos used. You can also attach unlimited Google Drive, YouTube, or portfolio links!
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Story Category *</label>
+          <select id="alumniStoryCategoryInput" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800">
+            <option value="Classroom & Teaching">🏫 Classroom &amp; Teaching</option>
+            <option value="Projects & Materials">🎨 Projects &amp; Materials</option>
+            <option value="Career & Exams">🚀 Career &amp; Exams</option>
+            <option value="Abroad & MA/PhD">🌍 Abroad &amp; MA/PhD</option>
+            <option value="Advice & Motivation">💡 Advice &amp; Motivation</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Headline / Title *</label>
+          <input type="text" id="alumniStoryTitleInput" maxlength="140" placeholder="e.g., How We Built an Interactive Speaking Corner in Year 1" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <label class="block text-xs font-bold text-slate-700">Your Story, Work &amp; Advice *</label>
+            <span id="alumniStoryCharCount" class="text-[10.5px] font-semibold text-slate-400">0 / 3,000</span>
+          </div>
+          <textarea id="alumniStoryTextInput" rows="7" maxlength="3000" oninput="updateAlumniStoryCharCount()" placeholder="Share what you worked on, challenges you solved, resources you created, or tips that would motivate current NEF ELT students..." class="w-full px-3 py-2.5 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800 leading-relaxed"></textarea>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <label class="text-xs font-bold text-slate-800">📸 Upload Photos (Auto-Compressed · Max 3 Total)</label>
+            <span id="alumniStoryDraftCount" class="text-[10.5px] font-semibold text-slate-500">0 attached</span>
+          </div>
+          <input type="file" id="alumniStoryFileInput" accept="image/jpeg,image/png,image/webp" multiple onchange="handleAlumniStoryFilesSelected(this)" class="block w-full text-[11px] text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-blue-900 file:text-white hover:file:bg-blue-950 disabled:opacity-50" />
+          <div id="alumniStoryUploadStatus" class="hidden text-[10.5px] font-semibold text-blue-900"></div>
+          <div id="alumniStoryPreviews" class="hidden grid grid-cols-3 gap-2 pt-1"></div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">🔗 Optional Link (Google Drive, YouTube, Canva, LinkedIn, Portfolio — Unlimited &amp; Free)</label>
+          <input type="url" id="alumniStoryLinkInput" maxlength="500" placeholder="https://drive.google.com/... or https://youtu.be/..." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-1 flex-wrap">
+        <button type="button" id="alumniStoryDeleteInModalBtn" onclick="deleteEditingAlumniStory()" class="hidden px-3 py-2 rounded-xl text-xs font-bold bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 transition">Delete Story</button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button type="button" onclick="closeModal('alumniStoryComposerModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">Cancel</button>
+          <button type="button" id="alumniStorySubmitBtn" onclick="submitAlumniStory()" class="px-4 py-2 rounded-xl text-xs font-extrabold navy-gradient text-white hover:opacity-95 transition">✨ Publish Story Now</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: FULL ALUMNI STORY READER & PHOTO GALLERY -->
+  <div id="alumniStoryReaderModal" class="hidden fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-5" onclick="if(event.target===this) closeModal('alumniStoryReaderModal')">
+    <div id="alumniStoryReaderContent" class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto"></div>
   </div>
 
   <!-- MODAL: SUBMIT PROJECT / POSTER / MEMORY -->
@@ -2767,6 +2874,27 @@
     let alumniProfilesData = JSON.parse(localStorage.getItem('nef_elt_v3_alumni')) || [];
     let memoriesData = [];
     let memoriesLoadedOnce = false;
+    let alumniStoriesData = [];
+    let alumniStoriesLoadedOnce = false;
+    let alumniStoriesStats = { total: 0, uploadedImages: 0, myUploadedImages: 0, maxPerAlumni: 3, maxUploadedImages: 80, maxTotal: 250 };
+    let activeAlumniSubtab = 'wall';
+    let activeAlumniStoryCategoryFilter = 'all';
+    let editingAlumniStoryId = null;
+    let draftAlumniStoryImages = [];
+    let activeReaderStoryId = null;
+    let activeReaderImageIdx = 0;
+    const ALUMNI_STORY_CATEGORIES = [
+      { key: 'Classroom & Teaching', label: 'Classroom & Teaching', icon: '🏫', chip: 'bg-blue-50 border-blue-200 text-blue-900', bar: 'from-blue-900 to-indigo-800' },
+      { key: 'Projects & Materials', label: 'Projects & Materials', icon: '🎨', chip: 'bg-emerald-50 border-emerald-200 text-emerald-800', bar: 'from-emerald-700 to-teal-700' },
+      { key: 'Career & Exams', label: 'Career & Exams', icon: '🚀', chip: 'bg-amber-50 border-amber-300 text-amber-900', bar: 'from-amber-600 to-orange-600' },
+      { key: 'Abroad & MA/PhD', label: 'Abroad & MA/PhD', icon: '🌍', chip: 'bg-indigo-50 border-indigo-200 text-indigo-900', bar: 'from-indigo-800 to-purple-800' },
+      { key: 'Advice & Motivation', label: 'Advice & Motivation', icon: '💡', chip: 'bg-rose-50 border-rose-200 text-rose-900', bar: 'from-rose-700 to-pink-700' }
+    ];
+    const ALUMNI_STORY_REACTIONS = [
+      { key: 'clap', emoji: '👏' },
+      { key: 'heart', emoji: '❤️' },
+      { key: 'grad', emoji: '🎓' }
+    ];
     let activeAlumniSectorFilter = 'all';
     let activeMemoriesCategoryFilter = 'all';
     let pendingMemoryCompressedData = '';
@@ -3655,6 +3783,11 @@
       if (memBtn) {
         memBtn.textContent = isAdmin ? '+ Add Project / Memory' : '+ Share Project / Memory';
       }
+      const alumniStoryBtn = document.getElementById('alumniNewStoryBtn');
+      if (alumniStoryBtn) {
+        const canShareStory = Boolean(userProfile.isRegistered && studentToken && isAlumniGrade(userProfile.grade));
+        alumniStoryBtn.classList.toggle('hidden', !canShareStory);
+      }
       const alumniCta = document.getElementById('alumniPrimaryCta');
       if (alumniCta) {
         if (isAdmin) {
@@ -3833,7 +3966,9 @@
         renderJobs();
       }
       if (target === 'alumni') {
+        loadAlumniStories();
         renderAlumniDirectory();
+        renderAlumniStories();
       }
       if (target === 'memories') {
         loadDepartmentMemories();
@@ -7399,6 +7534,7 @@
           closeModal('adminModal');
           syncFromCloud();
           loadDepartmentMemories(true);
+          loadAlumniStories(true);
           showToast('Admin access enabled.');
         } else {
           showToast('Incorrect admin password!');
@@ -7420,6 +7556,7 @@
           applyAdminUI(true);
           updateActionButtonsForRole();
           loadDepartmentMemories(true);
+          loadAlumniStories(true);
           renderAll();
         } else {
           adminToken = '';
@@ -9543,6 +9680,7 @@
     }
 
     function renderAlumniDirectory() {
+      updateAlumniTabCountBadges();
       const filtersEl = document.getElementById('alumniSectorFilters');
       const listEl = document.getElementById('alumniDirectoryList');
       if (!listEl) return;
@@ -9662,6 +9800,631 @@
       }).join('');
     }
 
+    function setAlumniSubtab(tab) {
+      activeAlumniSubtab = tab === 'stories' ? 'stories' : 'wall';
+      const wallPane = document.getElementById('alumniSubpane-wall');
+      const storiesPane = document.getElementById('alumniSubpane-stories');
+      const wallBtn = document.getElementById('alumniSubtabWallBtn');
+      const storiesBtn = document.getElementById('alumniSubtabStoriesBtn');
+      if (wallPane) wallPane.classList.toggle('hidden', activeAlumniSubtab !== 'wall');
+      if (storiesPane) storiesPane.classList.toggle('hidden', activeAlumniSubtab !== 'stories');
+      if (wallBtn) {
+        wallBtn.className = activeAlumniSubtab === 'wall'
+          ? 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold navy-gradient text-white shadow-xs transition'
+          : 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 transition';
+      }
+      if (storiesBtn) {
+        storiesBtn.className = activeAlumniSubtab === 'stories'
+          ? 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold navy-gradient text-white shadow-xs transition'
+          : 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 transition';
+      }
+      if (activeAlumniSubtab === 'stories') {
+        loadAlumniStories();
+        renderAlumniStories();
+      } else {
+        renderAlumniDirectory();
+      }
+    }
+
+    function updateAlumniTabCountBadges() {
+      const wallBadge = document.getElementById('alumniWallCountBadge');
+      const storiesBadge = document.getElementById('alumniStoriesCountBadge');
+      if (wallBadge) {
+        const wallCount = (Array.isArray(alumniProfilesData) ? alumniProfilesData : []).filter(p => p && p.status === 'approved').length;
+        wallBadge.textContent = String(wallCount);
+      }
+      if (storiesBadge) {
+        storiesBadge.textContent = String((Array.isArray(alumniStoriesData) ? alumniStoriesData : []).length);
+      }
+    }
+
+    function getAlumniStoryCategoryMeta(catKey) {
+      return ALUMNI_STORY_CATEGORIES.find(c => c.key === catKey) || ALUMNI_STORY_CATEGORIES[0];
+    }
+
+    function formatAlumniExternalLinkInfo(rawUrl) {
+      const url = String(rawUrl || '').trim();
+      if (!/^https?:\/\//i.test(url)) return null;
+      const lower = url.toLowerCase();
+      if (lower.includes('youtube.com') || lower.includes('youtu.be')) {
+        return { url, label: 'Watch on YouTube', short: '▶️ YouTube', cls: 'bg-red-50 hover:bg-red-100 border-red-200 text-red-800' };
+      }
+      if (lower.includes('drive.google.com') || lower.includes('docs.google.com')) {
+        return { url, label: 'Open Google Drive', short: '📂 Google Drive', cls: 'bg-emerald-50 hover:bg-emerald-100 border-emerald-200 text-emerald-800' };
+      }
+      if (lower.includes('linkedin.com')) {
+        return { url, label: 'View on LinkedIn', short: '🔗 LinkedIn', cls: 'bg-indigo-50 hover:bg-indigo-100 border-indigo-200 text-indigo-900' };
+      }
+      if (lower.includes('canva.com')) {
+        return { url, label: 'View on Canva', short: '🎨 Canva', cls: 'bg-purple-50 hover:bg-purple-100 border-purple-200 text-purple-900' };
+      }
+      return { url, label: 'Open Shared Link', short: '🔗 Open Link', cls: 'bg-blue-50 hover:bg-blue-100 border-blue-200 text-blue-900' };
+    }
+
+    function getMyOtherUploadedStoryPhotosCount(excludeStoryId = null) {
+      if (!userProfile.isRegistered || !userProfile.userId) return 0;
+      return (Array.isArray(alumniStoriesData) ? alumniStoriesData : []).reduce((sum, s) => {
+        if (!s || Number(s.author_user_id) !== Number(userProfile.userId)) return sum;
+        if (excludeStoryId != null && Number(s.id) === Number(excludeStoryId)) return sum;
+        return sum + (Array.isArray(s.images) ? s.images.length : 0);
+      }, 0);
+    }
+
+    function getGlobalOtherUploadedStoryPhotosCount(excludeStoryId = null) {
+      return (Array.isArray(alumniStoriesData) ? alumniStoriesData : []).reduce((sum, s) => {
+        if (!s) return sum;
+        if (excludeStoryId != null && Number(s.id) === Number(excludeStoryId)) return sum;
+        return sum + (Array.isArray(s.images) ? s.images.length : 0);
+      }, 0);
+    }
+
+    function syncAlumniStoriesStatsLocal() {
+      const list = Array.isArray(alumniStoriesData) ? alumniStoriesData : [];
+      alumniStoriesStats = {
+        total: list.length,
+        uploadedImages: getGlobalOtherUploadedStoryPhotosCount(null),
+        myUploadedImages: getMyOtherUploadedStoryPhotosCount(null),
+        maxPerAlumni: 3,
+        maxUploadedImages: 80,
+        maxTotal: 250
+      };
+      updateAlumniTabCountBadges();
+      updateAdminQuotaAlerts();
+    }
+
+    async function loadAlumniStories(force = false) {
+      if (!isMemberOrAdmin()) {
+        alumniStoriesData = [];
+        syncAlumniStoriesStatsLocal();
+        return;
+      }
+      if (alumniStoriesLoadedOnce && !force) return;
+      try {
+        const res = await fetch('/api/alumni-stories', { headers: getAuthHeaders(), cache: 'no-store' });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok && Array.isArray(data.stories)) {
+          alumniStoriesData = data.stories;
+          alumniStoriesLoadedOnce = true;
+          if (data.stats && typeof data.stats === 'object') {
+            alumniStoriesStats = { ...alumniStoriesStats, ...data.stats };
+          } else {
+            syncAlumniStoriesStatsLocal();
+          }
+          updateAlumniTabCountBadges();
+          updateAdminQuotaAlerts();
+          if (activeTabName === 'alumni') renderAlumniStories();
+        }
+      } catch {
+        // Non-fatal
+      }
+    }
+
+    function setAlumniStoryCategoryFilter(cat) {
+      activeAlumniStoryCategoryFilter = cat;
+      renderAlumniStories();
+    }
+
+    function updateAlumniStoryCharCount() {
+      const inp = document.getElementById('alumniStoryTextInput');
+      const lbl = document.getElementById('alumniStoryCharCount');
+      if (!inp || !lbl) return;
+      const len = inp.value.length;
+      lbl.textContent = `${len.toLocaleString('en-US')} / 3,000`;
+      lbl.className = len >= 2900 ? 'text-[10.5px] font-bold text-amber-700' : 'text-[10.5px] font-semibold text-slate-400';
+    }
+
+    function updateAlumniStoryQuotaUI() {
+      const box = document.getElementById('alumniStoryQuotaBox');
+      const fileInp = document.getElementById('alumniStoryFileInput');
+      const draftLbl = document.getElementById('alumniStoryDraftCount');
+      const otherMine = getMyOtherUploadedStoryPhotosCount(editingAlumniStoryId);
+      const usedMine = otherMine + draftAlumniStoryImages.length;
+      const remMine = Math.max(0, 3 - usedMine);
+      const otherGlobal = getGlobalOtherUploadedStoryPhotosCount(editingAlumniStoryId);
+      const usedGlobal = otherGlobal + draftAlumniStoryImages.length;
+      const remGlobal = Math.max(0, 80 - usedGlobal);
+      const canAddMore = remMine > 0 && remGlobal > 0;
+
+      if (draftLbl) draftLbl.textContent = `${draftAlumniStoryImages.length} attached · ${remMine} slot${remMine === 1 ? '' : 's'} left`;
+      if (fileInp) fileInp.disabled = !canAddMore;
+      if (!box) return;
+
+      if (remGlobal === 0) {
+        box.className = 'p-2.5 rounded-xl border text-[11px] leading-snug bg-red-50 border-red-200 text-red-800 font-semibold';
+        box.innerHTML = '⛔ Shared free-tier photo archive (<strong>80 / 80</strong>) is full. File upload is paused — please share unlimited <strong>Google Drive, YouTube, or portfolio links</strong> below!';
+      } else if (usedMine >= 3) {
+        box.className = 'p-2.5 rounded-xl border text-[11px] leading-snug bg-amber-50 border-amber-300 text-amber-950 font-semibold';
+        box.innerHTML = `📸 You have reached your <strong>3 / 3</strong> uploaded photo allowance. You can remove a photo to replace it, OR add unlimited free <strong>Google Drive / YouTube</strong> links below!`;
+      } else {
+        box.className = 'p-2.5 rounded-xl border text-[11px] leading-snug bg-emerald-50 border-emerald-200 text-emerald-900';
+        box.innerHTML = `📸 Your photo allowance: <strong>${usedMine} / 3</strong> used (${remMine} left across your stories) · Archive: ${usedGlobal} / 80. <strong>Links are unlimited &amp; free!</strong>`;
+      }
+    }
+
+    function renderAlumniStoryPreviews() {
+      const wrap = document.getElementById('alumniStoryPreviews');
+      if (!wrap) return;
+      if (draftAlumniStoryImages.length === 0) {
+        wrap.classList.add('hidden');
+        wrap.innerHTML = '';
+        updateAlumniStoryQuotaUI();
+        return;
+      }
+      wrap.classList.remove('hidden');
+      wrap.innerHTML = draftAlumniStoryImages.map((src, idx) => `
+        <div class="relative rounded-xl overflow-hidden border border-slate-200 bg-white aspect-square group">
+          <img src="${src}" alt="Preview ${idx + 1}" class="w-full h-full object-cover" />
+          <button type="button" onclick="removeDraftAlumniStoryImage(${idx})" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-slate-900/80 hover:bg-red-600 text-white text-[11px] font-bold flex items-center justify-center transition" title="Remove photo">✕</button>
+        </div>
+      `).join('');
+      updateAlumniStoryQuotaUI();
+    }
+
+    function removeDraftAlumniStoryImage(idx) {
+      draftAlumniStoryImages.splice(idx, 1);
+      renderAlumniStoryPreviews();
+    }
+
+    function compressAlumniStoryImage(file) {
+      return new Promise((resolve, reject) => {
+        if (!file || !/^image\/(jpeg|jpg|png|webp)$/i.test(file.type)) {
+          reject(new Error('Only JPG, PNG, or WebP images are supported.'));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Could not read file.'));
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Invalid image file.'));
+          img.onload = () => {
+            const maxDim = 900;
+            let w = img.naturalWidth || img.width;
+            let h = img.naturalHeight || img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            let quality = 0.78;
+            let dataUrl = canvas.toDataURL('image/jpeg', quality);
+            while (dataUrl.length > 290000 && quality > 0.42) {
+              quality -= 0.12;
+              dataUrl = canvas.toDataURL('image/jpeg', quality);
+            }
+            if (dataUrl.length > 295000) {
+              const scale = 0.72;
+              canvas.width = Math.max(320, Math.round(w * scale));
+              canvas.height = Math.max(320, Math.round(h * scale));
+              canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+              dataUrl = canvas.toDataURL('image/jpeg', 0.68);
+            }
+            if (dataUrl.length > 300000) {
+              reject(new Error('Photo is still too large after compression. Please choose a smaller image or use a Google Drive link.'));
+              return;
+            }
+            resolve(dataUrl);
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleAlumniStoryFilesSelected(input) {
+      const files = Array.from(input?.files || []);
+      const statusEl = document.getElementById('alumniStoryUploadStatus');
+      if (files.length === 0) return;
+
+      const otherMine = getMyOtherUploadedStoryPhotosCount(editingAlumniStoryId);
+      const otherGlobal = getGlobalOtherUploadedStoryPhotosCount(editingAlumniStoryId);
+      const allowed = Math.max(0, Math.min(3 - (otherMine + draftAlumniStoryImages.length), 80 - (otherGlobal + draftAlumniStoryImages.length)));
+      if (allowed <= 0) {
+        input.value = '';
+        showToast('Photo limit reached (3/3 per graduate). You can add unlimited Drive / YouTube links instead!');
+        updateAlumniStoryQuotaUI();
+        return;
+      }
+
+      const toProcess = files.slice(0, allowed);
+      if (files.length > allowed) {
+        showToast(`Adding ${allowed} photo${allowed === 1 ? '' : 's'} (3/3 total photo allowance). Use a link for extra photos!`);
+      }
+      if (statusEl) {
+        statusEl.classList.remove('hidden');
+        statusEl.textContent = `Compressing ${toProcess.length} photo${toProcess.length === 1 ? '' : 's'}...`;
+      }
+      try {
+        for (const f of toProcess) {
+          const compressed = await compressAlumniStoryImage(f);
+          draftAlumniStoryImages.push(compressed);
+        }
+        renderAlumniStoryPreviews();
+        if (statusEl) {
+          statusEl.textContent = `✅ Added ${toProcess.length} compressed photo${toProcess.length === 1 ? '' : 's'}.`;
+          setTimeout(() => { if (statusEl) statusEl.classList.add('hidden'); }, 2200);
+        }
+      } catch (err) {
+        if (statusEl) statusEl.classList.add('hidden');
+        showToast(err?.message || 'Could not process image.');
+      } finally {
+        input.value = '';
+      }
+    }
+
+    function openAlumniStoryComposer(storyId = null) {
+      if (!userProfile.isRegistered || !studentToken || !isAlumniGrade(userProfile.grade)) {
+        showToast('Only NEF ELT Alumni accounts can publish Career & Work Stories.');
+        return;
+      }
+      const existing = storyId != null
+        ? alumniStoriesData.find(s => s && Number(s.id) === Number(storyId))
+        : null;
+      if (storyId != null && (!existing || Number(existing.author_user_id) !== Number(userProfile.userId))) {
+        showToast('You can only edit your own story.');
+        return;
+      }
+
+      editingAlumniStoryId = existing ? existing.id : null;
+      draftAlumniStoryImages = existing && Array.isArray(existing.images) ? [...existing.images] : [];
+      document.getElementById('alumniStoryModalTitle').textContent = existing ? '✏️ Edit Career & Work Story' : '✨ Share a Career & Work Story';
+      document.getElementById('alumniStorySubmitBtn').textContent = existing ? 'Save Changes' : '✨ Publish Story Now';
+      document.getElementById('alumniStoryCategoryInput').value = existing?.category || ALUMNI_STORY_CATEGORIES[0].key;
+      document.getElementById('alumniStoryTitleInput').value = existing?.title || '';
+      document.getElementById('alumniStoryTextInput').value = existing?.story_text || '';
+      document.getElementById('alumniStoryLinkInput').value = existing?.external_link || '';
+      document.getElementById('alumniStoryFileInput').value = '';
+      const statusEl = document.getElementById('alumniStoryUploadStatus');
+      if (statusEl) statusEl.classList.add('hidden');
+      const delBtn = document.getElementById('alumniStoryDeleteInModalBtn');
+      if (delBtn) delBtn.classList.toggle('hidden', !existing);
+      updateAlumniStoryCharCount();
+      renderAlumniStoryPreviews();
+      document.getElementById('alumniStoryComposerModal').classList.remove('hidden');
+    }
+
+    async function submitAlumniStory() {
+      if (!userProfile.isRegistered || !studentToken || !isAlumniGrade(userProfile.grade)) return;
+      const category = document.getElementById('alumniStoryCategoryInput').value || ALUMNI_STORY_CATEGORIES[0].key;
+      const title = (document.getElementById('alumniStoryTitleInput').value || '').trim();
+      const storyText = (document.getElementById('alumniStoryTextInput').value || '').trim();
+      const externalLink = (document.getElementById('alumniStoryLinkInput').value || '').trim();
+
+      if (title.length < 2) {
+        showToast('Please enter a short headline (at least 2 characters).');
+        return;
+      }
+      if (storyText.length < 15) {
+        showToast('Please share at least 15 characters about your work or experience.');
+        return;
+      }
+      if (externalLink && !/^(https?:\/\/|www\.)/i.test(externalLink)) {
+        showToast('External link must start with https:// or http://');
+        return;
+      }
+
+      const btn = document.getElementById('alumniStorySubmitBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Publishing...'; }
+      try {
+        const isEdit = editingAlumniStoryId != null;
+        const res = await fetch('/api/alumni-stories', {
+          method: isEdit ? 'PUT' : 'POST',
+          headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+          body: JSON.stringify({
+            ...(isEdit ? { id: editingAlumniStoryId } : {}),
+            category,
+            title,
+            story_text: storyText,
+            images: draftAlumniStoryImages,
+            external_link: externalLink
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok || !data.story) {
+          showToast(data.error || 'Could not save story.');
+          return;
+        }
+        if (isEdit) {
+          alumniStoriesData = alumniStoriesData.map(s => Number(s.id) === Number(data.story.id) ? data.story : s);
+          showToast('✅ Story updated!');
+        } else {
+          alumniStoriesData = [data.story, ...alumniStoriesData];
+          showToast('🌟 Story published live to all NEF ELT members!');
+        }
+        syncAlumniStoriesStatsLocal();
+        closeModal('alumniStoryComposerModal');
+        setAlumniSubtab('stories');
+        renderAlumniStories();
+        if (activeReaderStoryId && Number(activeReaderStoryId) === Number(data.story.id)) {
+          openAlumniStoryReader(data.story.id);
+        }
+      } catch {
+        showToast('Network error. Please try again.');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = editingAlumniStoryId != null ? 'Save Changes' : '✨ Publish Story Now'; }
+      }
+    }
+
+    async function toggleAlumniStoryReaction(storyId, reactionKey) {
+      if (!isMemberOrAdmin()) {
+        showToast('Please sign in to react.');
+        openProfileModal('login');
+        return;
+      }
+      try {
+        const res = await fetch('/api/alumni-stories', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+          body: JSON.stringify({ id: storyId, action: 'react', reaction: reactionKey })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) return;
+        const target = alumniStoriesData.find(s => s && Number(s.id) === Number(storyId));
+        if (target) target.reactions = data.reactions || {};
+        renderAlumniStories();
+        if (activeReaderStoryId && Number(activeReaderStoryId) === Number(storyId) && !document.getElementById('alumniStoryReaderModal')?.classList.contains('hidden')) {
+          openAlumniStoryReader(storyId, activeReaderImageIdx);
+        }
+      } catch {
+        // ignore
+      }
+    }
+
+    async function deleteAlumniStory(storyId) {
+      const confirmMsg = isAdmin
+        ? 'Delete this Alumni Career & Work Story permanently?'
+        : 'Delete your Career & Work Story? Your uploaded photo slots will be freed immediately.';
+      if (!confirm(confirmMsg)) return;
+      try {
+        const res = await fetch(`/api/alumni-stories?id=${encodeURIComponent(storyId)}`, {
+          method: 'DELETE',
+          headers: getAuthHeaders()
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          showToast(data.error || 'Could not delete story.');
+          return;
+        }
+        alumniStoriesData = alumniStoriesData.filter(s => s && Number(s.id) !== Number(storyId));
+        syncAlumniStoriesStatsLocal();
+        closeModal('alumniStoryReaderModal');
+        closeModal('alumniStoryComposerModal');
+        renderAlumniStories();
+        showToast('Story deleted.');
+      } catch {
+        showToast('Network error while deleting.');
+      }
+    }
+
+    function deleteEditingAlumniStory() {
+      if (editingAlumniStoryId != null) deleteAlumniStory(editingAlumniStoryId);
+    }
+
+    function setReaderActiveImage(idx) {
+      activeReaderImageIdx = idx;
+      if (activeReaderStoryId != null) openAlumniStoryReader(activeReaderStoryId, idx);
+    }
+
+    function openAlumniStoryReader(storyId, imgIdx = 0) {
+      const story = alumniStoriesData.find(s => s && Number(s.id) === Number(storyId));
+      const content = document.getElementById('alumniStoryReaderContent');
+      const modal = document.getElementById('alumniStoryReaderModal');
+      if (!story || !content || !modal) return;
+
+      activeReaderStoryId = story.id;
+      const imgs = Array.isArray(story.images) ? story.images : [];
+      activeReaderImageIdx = imgs.length > 0 ? Math.min(Math.max(0, imgIdx), imgs.length - 1) : 0;
+      const meta = getAlumniStoryCategoryMeta(story.category);
+      const linkInfo = formatAlumniExternalLinkInfo(story.external_link);
+      const isMine = userProfile.isRegistered && Number(story.author_user_id) === Number(userProfile.userId);
+      const actorKey = isAdmin ? 'admin' : String(userProfile.userId || '');
+      const rx = (story.reactions && typeof story.reactions === 'object') ? story.reactions : {};
+      const dateStr = story.created_at ? new Date(story.created_at).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+
+      content.innerHTML = `
+        <div class="relative">
+          ${imgs.length > 0 ? `
+            <div class="bg-slate-950 flex flex-col">
+              <div class="relative max-h-[55vh] flex items-center justify-center overflow-hidden bg-slate-950">
+                <img src="${imgs[activeReaderImageIdx]}" alt="${escapeHtml(story.title)}" class="w-full max-h-[55vh] object-contain" />
+                <button type="button" onclick="closeModal('alumniStoryReaderModal')" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-900/75 hover:bg-slate-900 text-white text-sm font-bold flex items-center justify-center shadow-lg">✕</button>
+              </div>
+              ${imgs.length > 1 ? `
+                <div class="flex items-center gap-2 p-2.5 bg-slate-900 overflow-x-auto">
+                  ${imgs.map((src, i) => `
+                    <button type="button" onclick="setReaderActiveImage(${i})" class="w-16 h-12 rounded-lg overflow-hidden shrink-0 border-2 transition ${i === activeReaderImageIdx ? 'border-amber-400 opacity-100' : 'border-transparent opacity-60 hover:opacity-100'}">
+                      <img src="${src}" alt="Photo ${i + 1}" class="w-full h-full object-cover" />
+                    </button>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+          ` : `
+            <div class="h-24 bg-gradient-to-r ${meta.bar} p-5 flex items-start justify-between text-white rounded-t-2xl">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 border border-white/25 text-[11px] font-bold">${meta.icon} ${escapeHtml(meta.label)}</span>
+              <button type="button" onclick="closeModal('alumniStoryReaderModal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-sm font-bold flex items-center justify-center">✕</button>
+            </div>
+          `}
+        </div>
+        <div class="p-5 sm:p-6 space-y-4">
+          <div class="space-y-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              ${imgs.length > 0 ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border ${meta.chip} text-[10.5px] font-bold">${meta.icon} ${escapeHtml(meta.label)}</span>` : ''}
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-300 text-amber-900 text-[10.5px] font-bold">🎓 ${escapeHtml(formatGradeLabel(story.author_grade || 'Alumni'))}</span>
+              ${dateStr ? `<span class="text-[11px] text-slate-400 font-medium">${escapeHtml(dateStr)}</span>` : ''}
+            </div>
+            <h3 class="font-editorial text-xl sm:text-2xl font-semibold text-slate-900 leading-snug">${escapeHtml(story.title)}</h3>
+            <div class="text-xs font-bold text-slate-600">By ${escapeHtml(story.author_name || 'NEF ELT Alumni')}</div>
+          </div>
+
+          <div class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line bg-slate-50 border border-slate-100 rounded-2xl p-4">${linkifyText(story.story_text || '')}</div>
+
+          ${linkInfo ? `
+            <a href="${escapeHtml(linkInfo.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border text-xs font-extrabold transition ${linkInfo.cls}">
+              <span>${linkInfo.label}</span> <span>↗</span>
+            </a>
+          ` : ''}
+
+          <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100 flex-wrap">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              ${ALUMNI_STORY_REACTIONS.map(r => {
+                const voters = Array.isArray(rx[r.key]) ? rx[r.key] : [];
+                const active = Boolean(actorKey && voters.includes(actorKey));
+                return `<button type="button" onclick="toggleAlumniStoryReaction(${story.id}, '${r.key}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-xs font-bold transition ${active ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-600'}"><span>${r.emoji}</span>${voters.length > 0 ? `<span class="text-[10.5px]">${voters.length}</span>` : ''}</button>`;
+              }).join('')}
+            </div>
+            <div class="flex items-center gap-2">
+              ${isMine ? `<button type="button" onclick="closeModal('alumniStoryReaderModal'); openAlumniStoryComposer(${story.id});" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">✏️ Edit</button>` : ''}
+              ${(isAdmin || isMine) ? `<button type="button" onclick="deleteAlumniStory(${story.id})" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-bold transition">Delete</button>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+    }
+
+    function renderAlumniStories() {
+      updateAlumniTabCountBadges();
+      const filtersEl = document.getElementById('alumniStoryCategoryFilters');
+      const listEl = document.getElementById('alumniStoriesList');
+      if (!listEl) return;
+
+      if (filtersEl) {
+        const tabs = [{ key: 'all', label: 'All Stories' }, ...ALUMNI_STORY_CATEGORIES.map(c => ({ key: c.key, label: `${c.icon} ${c.label}` }))];
+        filtersEl.innerHTML = tabs.map(t => {
+          const active = activeAlumniStoryCategoryFilter === t.key;
+          return `<button type="button" onclick="setAlumniStoryCategoryFilter('${escapeHtml(t.key)}')" class="px-3 py-1.5 rounded-full text-xs font-bold border transition ${active ? 'bg-blue-900 text-white border-blue-900' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'}">${escapeHtml(t.label)}</button>`;
+        }).join('');
+      }
+
+      if (!isMemberOrAdmin()) {
+        listEl.className = 'block';
+        listEl.innerHTML = renderVisitorLockCard(
+          'Alumni Career Stories are Members Only',
+          'Sign in or create a free account to read detailed graduate stories, classroom materials, photos, and advice from NEF ELT alumni.'
+        );
+        return;
+      }
+
+      const q = (document.getElementById('alumniStoriesSearchInput')?.value || '').trim().toLocaleLowerCase('tr-TR');
+      const visible = (Array.isArray(alumniStoriesData) ? alumniStoriesData : []).filter(s => {
+        if (!s) return false;
+        if (activeAlumniStoryCategoryFilter !== 'all' && s.category !== activeAlumniStoryCategoryFilter) return false;
+        if (!q) return true;
+        const hay = `${s.title || ''} ${s.story_text || ''} ${s.author_name || ''} ${s.author_grade || ''} ${s.category || ''}`.toLocaleLowerCase('tr-TR');
+        return hay.includes(q);
+      });
+
+      const actorIsAlumni = Boolean(userProfile.isRegistered && studentToken && isAlumniGrade(userProfile.grade));
+      const showInviteTile = actorIsAlumni && activeAlumniStoryCategoryFilter === 'all' && !q;
+      const myUsed = getMyOtherUploadedStoryPhotosCount(null);
+
+      const inviteTileHtml = showInviteTile ? `
+        <button type="button" onclick="openAlumniStoryComposer()" class="text-left p-5 rounded-2xl border-2 border-dashed border-amber-300 bg-amber-50/60 hover:bg-amber-50 transition flex flex-col items-center justify-center text-center gap-2.5 min-h-[270px] shadow-xs group">
+          <div class="w-12 h-12 rounded-2xl bg-amber-100 border border-amber-300 flex items-center justify-center text-2xl group-hover:scale-105 transition">🌟</div>
+          <div class="text-sm font-extrabold text-amber-950">Share Your Work &amp; Story</div>
+          <p class="text-[11.5px] text-amber-900/80 max-w-xs leading-relaxed">Write up to <strong>3,000 characters</strong>, attach up to <strong>3 compressed photos</strong> (${myUsed}/3 used), and add unlimited Drive / YouTube links.</p>
+          <span class="mt-1 px-3.5 py-1.5 rounded-full gold-badge text-white text-[11px] font-extrabold shadow-xs">✨ + Share Work Story</span>
+        </button>
+      ` : '';
+
+      if (visible.length === 0 && !showInviteTile) {
+        listEl.className = 'block';
+        listEl.innerHTML = `
+          <div class="p-10 text-center rounded-2xl bg-slate-50 border border-dashed border-slate-300 space-y-2">
+            <div class="text-2xl">🌟</div>
+            <div class="text-sm font-extrabold text-slate-900">No Career Stories Here Yet</div>
+            <p class="text-xs text-slate-500 max-w-md mx-auto">NEF ELT graduates can share detailed stories, classroom materials, up to 3 photos, and YouTube / Google Drive links to inspire students.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4';
+      const actorKey = isAdmin ? 'admin' : String(userProfile.userId || '');
+
+      listEl.innerHTML = inviteTileHtml + visible.map(s => {
+        const imgs = Array.isArray(s.images) ? s.images : [];
+        const meta = getAlumniStoryCategoryMeta(s.category);
+        const linkInfo = formatAlumniExternalLinkInfo(s.external_link);
+        const isMine = userProfile.isRegistered && Number(s.author_user_id) === Number(userProfile.userId);
+        const rx = (s.reactions && typeof s.reactions === 'object') ? s.reactions : {};
+        const dateStr = s.created_at ? new Date(s.created_at).toLocaleDateString('en-US', { day: 'numeric', month: 'short' }) : '';
+        const textPreview = String(s.story_text || '').trim();
+        const shortText = textPreview.length > 180 ? `${textPreview.slice(0, 180)}…` : textPreview;
+
+        return `
+          <article class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition flex flex-col justify-between">
+            <div>
+              ${imgs.length > 0 ? `
+                <button type="button" onclick="openAlumniStoryReader(${s.id}, 0)" class="relative block w-full h-44 bg-slate-100 overflow-hidden group text-left">
+                  <img src="${imgs[0]}" alt="${escapeHtml(s.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                  ${imgs.length > 1 ? `<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-slate-900/75 text-white text-[10px] font-bold">📷 ${imgs.length} photos</span>` : ''}
+                  <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-white/90 text-slate-900 text-[10px] font-bold shadow-xs">${meta.icon} ${escapeHtml(meta.label)}</span>
+                </button>
+              ` : `
+                <button type="button" onclick="openAlumniStoryReader(${s.id}, 0)" class="w-full h-16 bg-gradient-to-r ${meta.bar} px-4 flex items-center justify-between text-white text-left">
+                  <span class="text-[11px] font-bold tracking-wide">${meta.icon} ${escapeHtml(meta.label)}</span>
+                  ${linkInfo ? `<span class="px-2 py-0.5 rounded-full bg-white/15 border border-white/25 text-[10px] font-bold">${linkInfo.short}</span>` : ''}
+                </button>
+              `}
+              <div class="p-4 space-y-2.5">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-300 text-amber-900 text-[9.5px] font-bold">🎓 ${escapeHtml(formatGradeLabel(s.author_grade || 'Alumni'))}</span>
+                  ${dateStr ? `<span class="text-[10.5px] text-slate-400 font-medium">${escapeHtml(dateStr)}</span>` : ''}
+                </div>
+                <button type="button" onclick="openAlumniStoryReader(${s.id}, 0)" class="block text-left w-full group">
+                  <h3 class="font-extrabold text-sm sm:text-[15px] text-slate-900 leading-snug group-hover:text-blue-900 transition">${escapeHtml(s.title)}</h3>
+                </button>
+                <div class="text-[11px] font-semibold text-slate-500">By ${escapeHtml(s.author_name || 'NEF ELT Alumni')}</div>
+                <p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">${escapeHtml(shortText)}</p>
+                <div class="flex items-center gap-2 flex-wrap pt-0.5">
+                  <button type="button" onclick="openAlumniStoryReader(${s.id}, 0)" class="text-[11px] font-extrabold text-blue-900 hover:underline">Read Full Story →</button>
+                  ${linkInfo ? `<a href="${escapeHtml(linkInfo.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-bold transition ${linkInfo.cls}">${linkInfo.short} ↗</a>` : ''}
+                </div>
+              </div>
+            </div>
+            <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-1">
+                ${ALUMNI_STORY_REACTIONS.map(r => {
+                  const voters = Array.isArray(rx[r.key]) ? rx[r.key] : [];
+                  const active = Boolean(actorKey && voters.includes(actorKey));
+                  return `<button type="button" onclick="toggleAlumniStoryReaction(${s.id}, '${r.key}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-bold transition ${active ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-white hover:bg-slate-100 border-slate-200 text-slate-600'}"><span>${r.emoji}</span>${voters.length > 0 ? `<span class="text-[10px]">${voters.length}</span>` : ''}</button>`;
+                }).join('')}
+              </div>
+              <div class="flex items-center gap-1">
+                ${isMine ? `<button type="button" onclick="openAlumniStoryComposer(${s.id})" class="px-2 py-1 rounded-lg bg-white hover:bg-slate-200 border border-slate-200 text-slate-700 text-[10px] font-bold transition" title="Edit story">✏️</button>` : ''}
+                ${(isAdmin || isMine) ? `<button type="button" onclick="deleteAlumniStory(${s.id})" class="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-[10px] font-bold transition">Delete</button>` : ''}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
     async function loadDepartmentMemories(force = false) {
       if (!isMemberOrAdmin()) {
         memoriesData = [];
@@ -9773,12 +10536,36 @@
         `);
       }
 
+      const alumniImgCount = Number(alumniStoriesStats?.uploadedImages || 0);
+      const alumniImgMax = Number(alumniStoriesStats?.maxUploadedImages || 80);
+      if (alumniImgCount >= 64) {
+        const isFull = alumniImgCount >= alumniImgMax;
+        alerts.push(`
+          <div class="flex items-center justify-between gap-2 flex-wrap ${isFull ? 'text-red-800' : 'text-amber-950'}">
+            <span>${isFull ? '⛔' : '⚠️'} <strong>Alumni Stories Photos ${alumniImgCount}/${alumniImgMax}${isFull ? ' (FULL)' : ' (nearly full)'}</strong> — Solution: Delete old story photos or rely on free Drive / YouTube links.</span>
+            <button type="button" onclick="switchTab('alumni'); setAlumniSubtab('stories');" class="px-2 py-0.5 rounded-lg bg-white border ${isFull ? 'border-red-300 text-red-800' : 'border-amber-300 text-amber-900'} text-[10.5px] font-bold hover:opacity-90 shrink-0">Open Stories</button>
+          </div>
+        `);
+      }
+
+      const alumniTotalCount = Number(alumniStoriesStats?.total || 0);
+      const alumniTotalMax = Number(alumniStoriesStats?.maxTotal || 250);
+      if (alumniTotalCount >= 200) {
+        const isFull = alumniTotalCount >= alumniTotalMax;
+        alerts.push(`
+          <div class="flex items-center justify-between gap-2 flex-wrap ${isFull ? 'text-red-800' : 'text-amber-950'}">
+            <span>${isFull ? '⛔' : '⚠️'} <strong>Alumni Stories Total ${alumniTotalCount}/${alumniTotalMax}${isFull ? ' (FULL)' : ' (nearly full)'}</strong> — Solution: Delete oldest stories to stay fast &amp; free.</span>
+            <button type="button" onclick="switchTab('alumni'); setAlumniSubtab('stories');" class="px-2 py-0.5 rounded-lg bg-white border ${isFull ? 'border-red-300 text-red-800' : 'border-amber-300 text-amber-900'} text-[10.5px] font-bold hover:opacity-90 shrink-0">Open Stories</button>
+          </div>
+        `);
+      }
+
       if (alerts.length === 0) {
         bar.classList.add('hidden');
         bar.innerHTML = '';
         return;
       }
-      const anyFull = photoCount >= 12 || inlineCount >= maxInline || totalCount >= maxTotal;
+      const anyFull = photoCount >= 12 || inlineCount >= maxInline || totalCount >= maxTotal || alumniImgCount >= alumniImgMax || alumniTotalCount >= alumniTotalMax;
       bar.className = anyFull
         ? 'border-t border-red-200 bg-red-50 px-3 py-2 text-[11px] space-y-1.5'
         : 'border-t border-amber-200 bg-amber-50 px-3 py-2 text-[11px] space-y-1.5';

@@ -126,7 +126,7 @@ function mergeAlumniProfiles(existing, incoming, actorUser, nowMs = Date.now()) 
     : ALUMNI_SECTORS[0];
   const theme = ALUMNI_THEMES.includes(myIncoming.theme) ? myIncoming.theme : "amber";
   const roleTitle = String(myIncoming.roleTitle || "").trim().slice(0, 120);
-  const bio = String(myIncoming.bio || "").trim().slice(0, 500);
+  const bio = String(myIncoming.bio || "").trim().slice(0, 1200);
   const rawEmail = String(myIncoming.contactEmail || "").trim().toLowerCase().slice(0, 120);
   const contactEmail = rawEmail && isValidEmail(rawEmail) ? rawEmail : "";
   const linkedinUrl = sanitizeHttpsUrl(myIncoming.linkedinUrl);

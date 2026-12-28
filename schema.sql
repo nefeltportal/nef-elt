@@ -62,3 +62,18 @@ CREATE TABLE IF NOT EXISTS department_memories (
   status TEXT NOT NULL DEFAULT 'pending',
   created_at INTEGER NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS alumni_stories (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  author_user_id INTEGER NOT NULL,
+  author_name TEXT NOT NULL,
+  author_grade TEXT NOT NULL DEFAULT 'Alumni',
+  category TEXT NOT NULL DEFAULT 'Classroom & Teaching',
+  title TEXT NOT NULL,
+  story_text TEXT NOT NULL,
+  images_json TEXT NOT NULL DEFAULT '[]',
+  external_link TEXT NOT NULL DEFAULT '',
+  reactions_json TEXT NOT NULL DEFAULT '{}',
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
