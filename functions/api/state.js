@@ -608,6 +608,23 @@ function mergeMediaPosts(existing, incoming, actorKey, actorUser = null, nowMs =
   return [...newItems, ...merged];
 }
 
+function sanitizeMentions(rawMentions) {
+  if (!Array.isArray(rawMentions)) return [];
+  const seen = new Set();
+  const out = [];
+  for (const m of rawMentions) {
+    if (!m || typeof m !== "object") continue;
+    const userId = Number(m.userId);
+    const name = String(m.name || "").trim().slice(0, 60);
+    if (!Number.isInteger(userId) || userId <= 0 || name.length < 2) continue;
+    if (seen.has(userId)) continue;
+    seen.add(userId);
+    out.push({ userId, name });
+    if (out.length >= 10) break;
+  }
+  return out;
+}
+
 function mergeChatMessages(existing, incoming, actorName = "", actorUser = null, nowMs = Date.now()) {
   const normActor = normTr(actorName);
   const incomingById = new Map();
@@ -632,7 +649,14 @@ function mergeChatMessages(existing, incoming, actorName = "", actorUser = null,
       const textChanged = nextText.length > 0 && nextText !== String(ex.text || "");
       const topicChanged = nextTopic !== String(ex.topic || "");
       if ((textChanged || topicChanged) && canActorEditItem(ex, actorUser, nowMs)) {
-        if (textChanged) updated.text = nextText;
+        if (textChanged) {
+          updated.text = nextText;
+          if (inc.mentions !== undefined) {
+            const nextMentions = sanitizeMentions(inc.mentions);
+            if (nextMentions.length) updated.mentions = nextMentions;
+            else delete updated.mentions;
+          }
+        }
         if (topicChanged) updated.topic = nextTopic;
         updated.editedAt = nowMs;
       }
@@ -668,6 +692,11 @@ function mergeChatMessages(existing, incoming, actorName = "", actorUser = null,
             const nextReplyText = String(r.text || "").trim().slice(0, 2000);
             if (nextReplyText && nextReplyText !== String(prev.text || "") && canActorEditItem(prev, actorUser, nowMs)) {
               prev.text = nextReplyText;
+              if (r.mentions !== undefined) {
+                const nextMentions = sanitizeMentions(r.mentions);
+                if (nextMentions.length) prev.mentions = nextMentions;
+                else delete prev.mentions;
+              }
               prev.editedAt = nowMs;
             }
           }
@@ -680,6 +709,9 @@ function mergeChatMessages(existing, incoming, actorName = "", actorUser = null,
             newReply.createdAt = nowMs;
             delete newReply.editedAt;
           }
+          const cleanMentions = sanitizeMentions(r.mentions);
+          if (cleanMentions.length) newReply.mentions = cleanMentions;
+          else delete newReply.mentions;
           if (normActor && normTr(newReply.author) === normActor) {
             newContribsByActor += 1;
           }
@@ -714,6 +746,9 @@ function mergeChatMessages(existing, incoming, actorName = "", actorUser = null,
         newMsg.createdAt = nowMs;
         delete newMsg.editedAt;
       }
+      const cleanMentions = sanitizeMentions(inc.mentions);
+      if (cleanMentions.length) newMsg.mentions = cleanMentions;
+      else delete newMsg.mentions;
       newMsgs.push(newMsg);
       if (normActor && normTr(newMsg.author) === normActor) {
         newContribsByActor += 1;

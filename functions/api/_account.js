@@ -141,24 +141,57 @@ export async function purgeUserAccount(db, user) {
     }
   }
 
-  // 3. Anonymize chatMessages and replies
-  if (targetNorm && stateMap.has("chatMessages")) {
+  // 3. Anonymize chatMessages, replies, and scrub mentions (KVKK erasure)
+  if (stateMap.has("chatMessages")) {
     let changed = false;
+    const scrubMentions = (list) => {
+      if (!Array.isArray(list)) return { next: list, removed: false };
+      const filtered = list.filter((m) => {
+        if (!m || typeof m !== "object") return false;
+        const matchesId = m.userId != null && Number(m.userId) === userId;
+        const matchesName = Boolean(targetNorm && norm(m.name) === targetNorm);
+        return !matchesId && !matchesName;
+      });
+      return { next: filtered, removed: filtered.length !== list.length };
+    };
     const nextChats = stateMap.get("chatMessages").map((msg) => {
       if (!msg || typeof msg !== "object") return msg;
       let updated = { ...msg };
-      if (norm(updated.author) === targetNorm) {
+      const msgMatchesId = updated.authorUserId != null && Number(updated.authorUserId) === userId;
+      const msgMatchesName = Boolean(targetNorm && norm(updated.author) === targetNorm);
+      if (msgMatchesId || msgMatchesName) {
         updated.author = DELETED_LABEL;
+        updated.authorUserId = null;
         changed = true;
+      }
+      if (Array.isArray(updated.mentions)) {
+        const res = scrubMentions(updated.mentions);
+        if (res.removed) {
+          if (res.next.length > 0) updated.mentions = res.next;
+          else delete updated.mentions;
+          changed = true;
+        }
       }
       if (Array.isArray(updated.replies)) {
         updated.replies = updated.replies.map((r) => {
           if (!r || typeof r !== "object") return r;
-          if (norm(r.author) === targetNorm) {
+          let ru = { ...r };
+          const rMatchesId = ru.authorUserId != null && Number(ru.authorUserId) === userId;
+          const rMatchesName = Boolean(targetNorm && norm(ru.author) === targetNorm);
+          if (rMatchesId || rMatchesName) {
+            ru.author = DELETED_LABEL;
+            ru.authorUserId = null;
             changed = true;
-            return { ...r, author: DELETED_LABEL };
           }
-          return r;
+          if (Array.isArray(ru.mentions)) {
+            const rRes = scrubMentions(ru.mentions);
+            if (rRes.removed) {
+              if (rRes.next.length > 0) ru.mentions = rRes.next;
+              else delete ru.mentions;
+              changed = true;
+            }
+          }
+          return ru;
         });
       }
       return updated;

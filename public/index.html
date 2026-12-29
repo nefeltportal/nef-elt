@@ -265,6 +265,63 @@
     html.dark .navy-gradient, html.dark .gold-badge, html.dark .bg-emerald-600, html.dark .bg-emerald-700, html.dark .bg-amber-600, html.dark .bg-indigo-700, html.dark .bg-red-600, html.dark .bg-red-700, html.dark .bg-blue-900, html.dark .bg-slate-800 { color: #FFFFFF !important; }
     html.dark #adminBanner .admin-pill-badge { color: #FFFFFF !important; }
     html.dark #deleteAccountDetails[open] { background-color: #2F151A !important; border-color: #7A2B36 !important; }
+
+    /* Chat @mention jump highlight & floating menu */
+    @keyframes mentionPulseLight {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.0); }
+      18%, 65% { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.42); background-color: #FFFBEB; border-color: #D97706; }
+    }
+    @keyframes mentionPulseDark {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.0); }
+      18%, 65% { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.45); background-color: #2B2112; border-color: #F59E0B; }
+    }
+    .mention-jump-highlight {
+      animation: mentionPulseLight 3.2s ease-out 1;
+      border-color: #D97706 !important;
+    }
+    html.dark .mention-jump-highlight {
+      animation: mentionPulseDark 3.2s ease-out 1;
+      border-color: #F59E0B !important;
+    }
+    .chat-mention-pill {
+      display: inline-block;
+      padding: 0 0.35rem;
+      border-radius: 0.375rem;
+      font-weight: 700;
+      background-color: #DBEAFE;
+      color: #1E3A8A;
+    }
+    .chat-mention-pill-self {
+      background-color: #FEF3C7;
+      color: #92400E;
+      border: 1px solid #FCD34D;
+    }
+    html.dark .chat-mention-pill {
+      background-color: #1A3359;
+      color: #93C5FD;
+    }
+    html.dark .chat-mention-pill-self {
+      background-color: #3A2B14;
+      color: #FCD34D;
+      border-color: #92400E;
+    }
+    html.dark #chatMentionMenu {
+      background-color: #111C2E !important;
+      border-color: #24344D !important;
+    }
+    #chatMentionMenu .mention-item-active {
+      background-color: #EFF6FF;
+    }
+    html.dark #chatMentionMenu .mention-item-active {
+      background-color: #1A3359 !important;
+    }
+    html.dark #chatMentionMenu .mention-menu-header {
+      background-color: #0E1728 !important;
+      border-color: #24344D !important;
+    }
+    html.dark #chatMentionMenu .mention-item-btn:hover {
+      background-color: #1A3359 !important;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -397,6 +454,9 @@
         <button onclick="openAdminModal()" id="adminBtn" class="hidden sm:flex px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 items-center gap-1.5 transition shrink-0">
           <span id="adminStatusIcon">🔒</span> <span id="adminBtnText" class="hidden sm:inline">Admin Login</span>
         </button>
+        <button type="button" id="headerMentionBtn" onclick="handleHeaderMentionClick()" class="hidden relative px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 items-center gap-1 transition whitespace-nowrap shrink-0" title="Unread chat mentions">
+          <span>🔔</span><span id="headerMentionCount">0</span>
+        </button>
         <button type="button" onclick="openAlumniQuickAuth()" id="alumniQuickSignInBtn" class="px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 flex items-center gap-1 transition whitespace-nowrap shrink-0" title="Alumni Sign In / Register">
           <span>🎓</span><span class="sm:hidden">Alumni</span><span class="hidden sm:inline">Alumni Sign In</span>
         </button>
@@ -475,6 +535,9 @@
 
   <!-- Main Content -->
   <main class="max-w-6xl mx-auto w-full px-4 py-6 flex-1">
+
+    <!-- Global Unread @Mention Alert Banner (Signed-in members only) -->
+    <div id="mentionAlertBanner" class="hidden mb-5"></div>
 
     <!-- Inner Section Context Ribbon (hidden on Home) -->
     <div id="innerSectionBar" class="hidden mb-5 bg-white border border-slate-200 rounded-2xl px-4 py-2.5 shadow-xs flex flex-wrap items-center justify-between gap-2">
@@ -782,7 +845,10 @@
             <input type="text" id="chatTopicTitleInput" placeholder="Topic Title (Optional — e.g., Translation Course Final Prep)" class="flex-1 min-w-[220px] px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" />
           </div>
           <div class="flex items-center gap-2">
-            <input type="text" id="chatMessageInput" placeholder="Write your question or message... (e.g., Does anyone have Year 3 Literature notes?)" class="flex-1 px-3 py-2.5 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" onkeydown="if(event.key==='Enter') postChatMessage()" />
+            <input type="text" id="chatMessageInput" placeholder="Write your question or message... Type @ to tag a member or alumni" class="flex-1 min-w-0 px-3 py-2.5 text-xs border border-slate-300 rounded-xl bg-white focus:outline-none focus:border-blue-800" oninput="handleMentionInput(this, 'main')" onkeydown="handleChatComposerKeydown(event, 'main', null)" />
+            <button type="button" onclick="triggerMentionButton('chatMessageInput', 'main')" class="px-2.5 py-2.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-extrabold shrink-0 transition whitespace-nowrap" title="Tag a member or alumni (@)">
+              @ Tag
+            </button>
             <button onclick="postChatMessage()" class="px-4 py-2.5 rounded-xl navy-gradient text-white text-xs font-bold shrink-0 hover:opacity-95 shadow-xs">
               Send
             </button>
@@ -1740,7 +1806,7 @@
             <input type="password" id="loginPassword" placeholder="Enter your password" onkeydown="if(event.key==='Enter') submitStudentLogin()" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800" />
           </div>
           <button onclick="submitStudentLogin()" id="loginSubmitBtn" class="w-full py-2.5 rounded-xl text-xs font-bold navy-gradient text-white hover:opacity-95 transition">Sign In</button>
-          <p class="text-[10px] text-slate-500 text-center">🛡️ Your data is encrypted and securely hosted on Cloudflare (<button type="button" onclick="openKvkkModal()" class="text-blue-900 font-bold underline">KVKK &amp; Privacy</button>).</p>
+          <p class="text-[10px] text-slate-500 text-center">🔒 Passwords are one-way encrypted (PBKDF2-SHA256) — admins can never see them. Hosted securely on Cloudflare (<button type="button" onclick="openKvkkModal()" class="text-blue-900 font-bold underline">KVKK &amp; Privacy</button>).</p>
         </div>
 
         <!-- REGISTER -->
@@ -1771,6 +1837,7 @@
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Password * (min 6 characters)</label>
             <input type="password" id="regPassword" placeholder="Create a strong password" onkeydown="if(event.key==='Enter') submitStudentRegister()" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:border-blue-800" />
+            <p class="text-[10px] text-emerald-700 font-semibold mt-1">🔒 One-way encrypted (100,000-round PBKDF2-SHA256) — nobody, including admins, can view your password.</p>
           </div>
           <label for="regKvkkCheck" class="flex items-start gap-2.5 p-2.5 rounded-xl bg-emerald-50/80 border border-emerald-200 text-[11px] text-slate-700 leading-snug cursor-pointer">
             <input type="checkbox" id="regKvkkCheck" class="mt-0.5 rounded border-slate-300 text-blue-900 focus:ring-blue-800 shrink-0" />
@@ -1959,41 +2026,51 @@
       </div>
 
       <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 leading-relaxed">
-        <strong>Kısa Özet:</strong> NEF ELT Academic Portal ticari bir platform değildir. Paylaştığınız ad-soyad, e-posta ve sınıf bilgileri yalnızca akademik portal işlevleri için <strong>Cloudflare</strong> altyapısında şifreli ve güvenli biçimde saklanır; hiçbir şekilde satılmaz, reklam amaçlı kullanılmaz veya üçüncü kişilerle paylaşılmaz.
+        <strong>Kısa Özet:</strong> NEF ELT Academic Portal ticari bir platform değildir. Paylaştığınız ad-soyad, e-posta ve sınıf/mezuniyet bilgileri yalnızca akademik portal işlevleri için <strong>Cloudflare</strong> altyapısında güvenli biçimde saklanır; hiçbir şekilde satılmaz, reklam amaçlı kullanılmaz veya üçüncü kişilerle paylaşılmaz. <strong>Şifreleriniz tek yönlü şifrelendiği için admin dahil hiç kimse tarafından görüntülenemez.</strong>
       </div>
 
       <div class="space-y-3 text-xs text-slate-700 leading-relaxed">
         <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
           <div class="font-extrabold text-slate-900">1. Veri Sorumlusu &amp; Amaç (Purpose &amp; Scope)</div>
-          <p>Bu portal, Balıkesir Üniversitesi Necatibey Eğitim Fakültesi İngiliz Dili Eğitimi (ELT) öğrencileri için gönüllü olarak geliştirilen bir akademik paylaşım ve çalışma alanıdır. Gizlilik ve veri talepleriniz için iletişim: <strong>nefelt.portal@gmail.com</strong>.</p>
+          <p>Bu portal, Balıkesir Üniversitesi Necatibey Eğitim Fakültesi İngiliz Dili Eğitimi (ELT) öğrencileri ve mezunları için gönüllü olarak geliştirilen bir akademik paylaşım ve etkileşim alanıdır. Gizlilik ve veri talepleriniz için iletişim: <strong>nefelt.portal@gmail.com</strong>.</p>
         </div>
 
-        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-          <div class="font-extrabold text-slate-900">2. Toplanan Asgari Veriler (Collected Data)</div>
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <div class="font-extrabold text-slate-900">2. Toplanan Asgari Veriler &amp; Toplanmayanlar (Minimal Data Principle)</div>
           <ul class="list-disc list-inside space-y-0.5 text-slate-600">
-            <li><strong>Hesap Bilgileri:</strong> Ad–Soyad, e-posta adresi, sınıf bilgisi (Year 1–4) ve şifrelenmiş parola özeti.</li>
-            <li><strong>Akademik &amp; Gönüllü Veriler:</strong> Yüklediğiniz ders notları, yorumlar, sohbet mesajları, kelime defteri, favori notlar, YDS çözüm istatistikleri, XP ve rozetler.</li>
+            <li><strong>Hesap Bilgileri:</strong> Ad–Soyad, e-posta adresi, sınıf/mezuniyet bilgisi (Year 1–4 veya Alumni) ve tek yönlü şifrelenmiş parola özeti.</li>
+            <li><strong>Akademik &amp; İsteğe Bağlı İçerikler:</strong> Yüklediğiniz ders notları, yorumlar, sohbet mesajları ve <code>@etiket</code> bildirimleri, kelime defteri, favori notlar, YDS istatistikleri, XP/rozetler ve mezunların kendi isteğiyle eklediği opsiyonel Mezun Duvarı profili, sosyal linkler ve Kariyer Hikâyeleri.</li>
+            <li><strong>Kesinlikle Toplanmayan Veriler:</strong> <strong>TC Kimlik Numarası, telefon numarası, öğrenci numarası, ev adresi veya kredi kartı / finansal bilgiler</strong> hiçbir aşamada istenmez ve toplanmaz.</li>
+          </ul>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200 space-y-1.5">
+          <div class="font-extrabold text-emerald-950">3. Admin Şifreleri Görebilir mi? / Kim Neyi Görebilir?</div>
+          <ul class="list-disc list-inside space-y-0.5 text-slate-700">
+            <li><strong>Şifreler (Admin Dahil Hiç Kimse Göremez):</strong> Parolalar <strong>asla açık metin olarak saklanmaz</strong>; veritabanında açık şifre tutan bir sütun dahi yoktur. Her kullanıcı için benzersiz rastgele tuz (<em>salt</em>) eklenerek <strong>PBKDF2-SHA256</strong> algoritmasıyla <strong>100.000 tur</strong> tek yönlü özetlenir. Bu nedenle <strong>admin, geliştirici veya veritabanına bakan hiç kimse şifrenizi okuyamaz ya da geri çözemez.</strong></li>
+            <li><strong>Şifre Unutulursa Ne Olur?</strong> Admin eski şifrenizi göremez; yalnızca talebiniz üzerine eski şifrenin üzerine yazılan tek kullanımlık geçici bir şifre (<code>NEF-XXXX-XXXX</code>) atayabilir. Giriş yaptıktan sonra şifrenizi hemen kendiniz değiştirebilirsiniz.</li>
+            <li><strong>E-posta Gizliliği:</strong> E-posta adresiniz diğer öğrenciler ve ziyaretçiler tarafından görülmez. Admin panelinde yalnızca hesap desteği ve şifre sıfırlama amacıyla ad–soyad, e-posta ve sınıf/mezuniyet bilgisi görüntülenir (mezunların kendi rızasıyla Mezun Duvarı’na eklediği iletişim linkleri hariç).</li>
+            <li><strong>Güvenlik Önerisi:</strong> Tüm web sitelerinde olduğu gibi banka veya ana e-posta şifrenizden farklı, yalnızca bu portala özel bir şifre belirlemeniz önerilir.</li>
           </ul>
         </div>
 
         <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 space-y-1">
-          <div class="font-extrabold text-blue-950">3. Güvenlik &amp; Cloudflare Altyapısı (Cloudflare Security)</div>
+          <div class="font-extrabold text-blue-950">4. Cloudflare Altyapısı &amp; Ziyaretçi Koruması (Cloudflare Security)</div>
           <ul class="list-disc list-inside space-y-0.5 text-slate-700">
-            <li>Parolalar <strong>asla açık metin</strong> olarak tutulmaz; tuzlanmış <strong>PBKDF2-SHA256</strong> algoritması ile şifrelenerek özetlenir.</li>
             <li>Oturumlar <strong>HMAC-SHA256</strong> imzalı tokenlar ve tüm bağlantı trafiği <strong>HTTPS / TLS</strong> şifrelemesi ile korunur.</li>
             <li>Veriler kurumsal düzeyde güvenlik sunan <strong>Cloudflare Pages &amp; Cloudflare D1 (Avrupa / WEUR bölgesi)</strong> veritabanında muhafaza edilir.</li>
-            <li><strong>Ziyaretçi Modu (Visitor Mode):</strong> Giriş yapmamış ziyaretçilere e-posta adresleri, ders notları, sohbet mesajları, duyurular ve iş ilanları sunucu tarafında tamamen gizlenir.</li>
+            <li><strong>Ziyaretçi Modu (Visitor Mode):</strong> Giriş yapmamış ziyaretçilere e-posta adresleri, ders notları, sohbet mesajları, duyurular, iş ilanları ve Mezun Duvarı sunucu tarafında tamamen gizlenir.</li>
           </ul>
         </div>
 
         <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-          <div class="font-extrabold text-slate-900">4. Veri Paylaşımı &amp; Yurtdışı Barındırma Bilgilendirmesi</div>
+          <div class="font-extrabold text-slate-900">5. Veri Paylaşımı &amp; Yurtdışı Barındırma Bilgilendirmesi</div>
           <p>Toplanan veriler kesinlikle üçüncü kişilere devredilmez, satılmaz veya reklam/ticari amaçlarla işlenmez. Yalnızca sitenin ücretsiz ve kesintisiz teknik barındırması için <strong>Cloudflare</strong> bulut altyapısı (Avrupa / WEUR) üzerinde işlenmekte olup kayıt aşamasında kullanıcıların açık bilgilendirmesi ve onayı alınmaktadır.</p>
         </div>
 
         <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-          <div class="font-extrabold text-slate-900">5. Hesap Güncelleme ve Kalıcı Silme (KVKK Madde 11)</div>
-          <p>Giriş yaptığınızda kayıtlı bilgilerinizi (ad-soyad, e-posta, sınıf) doğrudan kendi profilinizde görebilir; <strong>Student Account → Delete My Account (KVKK)</strong> bölümünden şifrenizi doğrulayarak hesabınızı ve kişisel verilerinizi istediğiniz an <strong>kalıcı olarak silebilirsiniz</strong>. Düzeltme, bilgi alma veya silme desteği için <strong>nefelt.portal@gmail.com</strong> adresine de yazabilirsiniz.</p>
+          <div class="font-extrabold text-slate-900">6. Hesap Güncelleme ve Kalıcı Silme Hakkı (KVKK Madde 11)</div>
+          <p>Giriş yaptığınızda kayıtlı bilgilerinizi (ad-soyad, e-posta, sınıf/mezuniyet yılı) doğrudan kendi profilinizde görebilir; <strong>Account → Delete My Account (KVKK)</strong> bölümünden şifrenizi doğrulayarak hesabınızı, parola özetinizi, liderlik/kelime defterinizi, <strong>Mezun Duvarı profilinizi ve Mezun Kariyer Hikâyelerinizi</strong> istediğiniz an <strong>kalıcı olarak silebilirsiniz</strong>. Ortak ders notları, sohbet mesajları, <code>@etiket</code> kayıtları, duyurular ve bölüm anılarındaki adınız ise <strong>Deleted Member</strong> olarak anonimleştirilir. Destek ve veri talepleriniz için <strong>nefelt.portal@gmail.com</strong> adresine yazabilirsiniz.</p>
         </div>
       </div>
 
@@ -2487,6 +2564,9 @@
 
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50"></div>
+
+  <!-- Floating @Mention Autocomplete Menu -->
+  <div id="chatMentionMenu" class="hidden fixed z-[55] w-72 max-w-[88vw] bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden"></div>
 
   <script>
     const DEFAULT_CLOUD_API_URL = "/api/state";
@@ -5024,10 +5104,14 @@
       }
       msg.text = nextText;
       msg.topic = nextTopic;
+      const nextMentions = extractMentionsFromText(nextText, `edit-chat-msg-text-${msg.id}`);
+      if (nextMentions.length) msg.mentions = nextMentions;
+      else delete msg.mentions;
       msg.editedAt = Date.now();
       activeEditTarget = null;
       saveAllState();
       renderChatMessages();
+      updateMentionNotifications();
       showToast('✏️ Message updated.');
     }
 
@@ -5068,15 +5152,598 @@
         return;
       }
       reply.text = nextText;
+      const nextMentions = extractMentionsFromText(nextText, `edit-chat-reply-text-${msg.id}-${reply.id}`);
+      if (nextMentions.length) reply.mentions = nextMentions;
+      else delete reply.mentions;
       reply.editedAt = Date.now();
       activeEditTarget = null;
       saveAllState();
       renderChatMessages();
+      updateMentionNotifications();
       showToast('✏️ Reply updated.');
     }
 
+    // --- Chat & Ask Alumni @Mention Tagging + In-App Notifications ---
+    let activeMentionCtx = null; // { inputId, mode, msgId, triggerStart, caretEnd, items, activeIndex, preferAlumniFirst }
+    const pendingMentionsByInput = new Map();
+
+    function foldTextTr(str) {
+      return String(str || '')
+        .trim()
+        .replace(/\s+/g, ' ')
+        .replace(/İ/g, 'i')
+        .replace(/I/g, 'ı')
+        .toLowerCase()
+        .replace(/ç/g, 'c')
+        .replace(/ğ/g, 'g')
+        .replace(/ı/g, 'i')
+        .replace(/ö/g, 'o')
+        .replace(/ş/g, 's')
+        .replace(/ü/g, 'u');
+    }
+
+    function escapeRegExpStr(str) {
+      return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function getMentionableMembers(preferAlumniFirst = false) {
+      const byId = new Map();
+      const alumniIds = new Set();
+      const selfId = userProfile && userProfile.userId ? Number(userProfile.userId) : null;
+
+      (Array.isArray(alumniProfilesData) ? alumniProfilesData : []).forEach(p => {
+        if (!p || p.userId == null) return;
+        const uid = Number(p.userId);
+        const name = String(p.name || '').trim();
+        if (!Number.isInteger(uid) || uid <= 0 || !name || name.toLowerCase() === 'deleted member') return;
+        if (selfId && uid === selfId) return;
+        alumniIds.add(uid);
+        byId.set(uid, {
+          userId: uid,
+          name,
+          grade: String(p.gradYear ? `Alumni '${String(p.gradYear).slice(-2)}` : (p.grade || 'Alumni')).trim(),
+          role: String(p.currentRole || '').trim(),
+          isAlumni: true
+        });
+      });
+
+      (Array.isArray(leaderboardData) ? leaderboardData : []).forEach(u => {
+        if (!u || u.userId == null) return;
+        const uid = Number(u.userId);
+        const name = String(u.name || '').trim();
+        if (!Number.isInteger(uid) || uid <= 0 || !name || name.toLowerCase() === 'deleted member') return;
+        if (selfId && uid === selfId) return;
+        const isAlum = alumniIds.has(uid) || isAlumniGrade(u.grade);
+        if (byId.has(uid)) {
+          const existing = byId.get(uid);
+          if (!existing.grade && u.grade) existing.grade = u.grade;
+          existing.isAlumni = existing.isAlumni || isAlum;
+        } else {
+          byId.set(uid, {
+            userId: uid,
+            name,
+            grade: String(u.grade || (isAlum ? 'Alumni' : 'Student')).trim(),
+            role: '',
+            isAlumni: isAlum
+          });
+        }
+      });
+
+      const list = Array.from(byId.values());
+      list.sort((a, b) => {
+        if (preferAlumniFirst && a.isAlumni !== b.isAlumni) {
+          return a.isAlumni ? -1 : 1;
+        }
+        return a.name.localeCompare(b.name, 'tr');
+      });
+      return list;
+    }
+
+    function detectMentionTrigger(input) {
+      if (!input) return null;
+      const val = String(input.value || '');
+      const caret = typeof input.selectionStart === 'number' ? input.selectionStart : val.length;
+      const before = val.slice(0, caret);
+      const match = before.match(/(^|\s)@([^\n@]{0,24})$/);
+      if (!match) return null;
+      const triggerStart = caret - match[2].length - 1;
+      return {
+        query: match[2],
+        triggerStart,
+        caretEnd: caret
+      };
+    }
+
+    function isAskAlumniContext(mode, msgId) {
+      if (mode === 'main') {
+        const sel = document.getElementById('chatCategorySelect');
+        return formatChatCategory(sel ? sel.value : '') === 'Ask Alumni';
+      }
+      if (mode === 'reply' && msgId != null) {
+        const msg = chatMessagesData.find(m => String(m.id) === String(msgId));
+        return Boolean(msg && formatChatCategory(msg.category) === 'Ask Alumni');
+      }
+      return false;
+    }
+
+    function closeMentionMenu() {
+      activeMentionCtx = null;
+      const menu = document.getElementById('chatMentionMenu');
+      if (menu) {
+        menu.classList.add('hidden');
+        menu.innerHTML = '';
+      }
+    }
+
+    function positionMentionMenu(input) {
+      const menu = document.getElementById('chatMentionMenu');
+      if (!menu || !input) return;
+      const rect = input.getBoundingClientRect();
+      const menuWidth = Math.min(288, Math.floor(window.innerWidth * 0.88));
+      menu.style.width = menuWidth + 'px';
+      let left = rect.left;
+      if (left + menuWidth > window.innerWidth - 12) {
+        left = Math.max(12, window.innerWidth - menuWidth - 12);
+      }
+      menu.style.left = Math.max(12, left) + 'px';
+      const spaceBelow = window.innerHeight - rect.bottom;
+      if (spaceBelow < 230 && rect.top > 180) {
+        menu.style.top = 'auto';
+        menu.style.bottom = (window.innerHeight - rect.top + 6) + 'px';
+      } else {
+        menu.style.bottom = 'auto';
+        menu.style.top = (rect.bottom + 6) + 'px';
+      }
+    }
+
+    function renderMentionMenu() {
+      const menu = document.getElementById('chatMentionMenu');
+      if (!menu || !activeMentionCtx) return;
+      const input = document.getElementById(activeMentionCtx.inputId);
+      if (!input) { closeMentionMenu(); return; }
+      const { items, activeIndex, preferAlumniFirst } = activeMentionCtx;
+      if (!items.length) {
+        menu.innerHTML = `<div class="px-3 py-2.5 text-[11px] text-slate-500">No matching registered members found.</div>`;
+        menu.classList.remove('hidden');
+        positionMentionMenu(input);
+        return;
+      }
+      const headerLabel = preferAlumniFirst ? '🎓 Tag Alumni or Member' : '@ Tag a Member or Alumni';
+      menu.innerHTML = `
+        <div class="mention-menu-header px-3 py-1.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2 text-[10px] font-extrabold uppercase tracking-wide text-slate-500">
+          <span>${headerLabel}</span>
+          <button type="button" onmousedown="event.preventDefault()" onclick="closeMentionMenu()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+        </div>
+        <div class="max-h-56 overflow-y-auto divide-y divide-slate-100">
+          ${items.map((m, idx) => `
+            <button type="button" onmousedown="event.preventDefault()" onclick="selectMentionItem(${idx})" class="mention-item-btn w-full text-left px-3 py-2 flex items-center justify-between gap-2 text-xs transition ${idx === activeIndex ? 'mention-item-active' : 'hover:bg-slate-50'}">
+              <div class="min-w-0">
+                <div class="font-bold text-slate-900 truncate">${escapeHtml(m.name)}</div>
+                ${m.role ? `<div class="text-[10px] text-slate-500 truncate">${escapeHtml(m.role)}</div>` : ''}
+              </div>
+              <span class="shrink-0">${renderGradePill(m.grade || (m.isAlumni ? 'Alumni' : 'Student'))}</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+      menu.classList.remove('hidden');
+      positionMentionMenu(input);
+    }
+
+    function handleMentionInput(input, mode, msgId = null) {
+      if (!input || !userProfile.isRegistered) {
+        closeMentionMenu();
+        return;
+      }
+      const trigger = detectMentionTrigger(input);
+      if (!trigger) {
+        closeMentionMenu();
+        return;
+      }
+      const preferAlumniFirst = isAskAlumniContext(mode, msgId);
+      const qFold = foldTextTr(trigger.query);
+      const all = getMentionableMembers(preferAlumniFirst);
+      const items = all.filter(m => !qFold || foldTextTr(m.name).includes(qFold)).slice(0, 8);
+      activeMentionCtx = {
+        inputId: input.id,
+        mode,
+        msgId,
+        triggerStart: trigger.triggerStart,
+        caretEnd: trigger.caretEnd,
+        items,
+        activeIndex: 0,
+        preferAlumniFirst
+      };
+      renderMentionMenu();
+    }
+
+    function triggerMentionButton(inputId, mode, msgId = null) {
+      if (!requireStudentSignIn('Please sign in via Student Sign In or Alumni Sign In to tag members.')) return;
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      input.focus();
+      const trigger = detectMentionTrigger(input);
+      if (!trigger) {
+        const val = String(input.value || '');
+        const caret = typeof input.selectionStart === 'number' ? input.selectionStart : val.length;
+        const before = val.slice(0, caret);
+        const after = val.slice(caret);
+        const prefix = before.length > 0 && !/\s$/.test(before) ? ' @' : '@';
+        input.value = before + prefix + after;
+        const nextPos = before.length + prefix.length;
+        input.setSelectionRange(nextPos, nextPos);
+      }
+      handleMentionInput(input, mode, msgId);
+    }
+
+    function selectMentionItem(idx) {
+      if (!activeMentionCtx) return;
+      const item = activeMentionCtx.items[idx];
+      const input = document.getElementById(activeMentionCtx.inputId);
+      if (!item || !input) { closeMentionMenu(); return; }
+      const val = String(input.value || '');
+      const before = val.slice(0, activeMentionCtx.triggerStart);
+      const after = val.slice(activeMentionCtx.caretEnd);
+      const inserted = `@${item.name} `;
+      input.value = before + inserted + after;
+      const newCaret = before.length + inserted.length;
+      const prev = pendingMentionsByInput.get(input.id) || [];
+      if (!prev.some(m => Number(m.userId) === Number(item.userId))) {
+        prev.push({ userId: Number(item.userId), name: item.name });
+        pendingMentionsByInput.set(input.id, prev);
+      }
+      closeMentionMenu();
+      input.focus();
+      input.setSelectionRange(newCaret, newCaret);
+    }
+
+    function handleChatComposerKeydown(event, mode, msgId = null) {
+      const menu = document.getElementById('chatMentionMenu');
+      const menuOpen = Boolean(menu && !menu.classList.contains('hidden') && activeMentionCtx && activeMentionCtx.items.length > 0);
+      if (menuOpen) {
+        if (event.key === 'ArrowDown') {
+          event.preventDefault();
+          activeMentionCtx.activeIndex = (activeMentionCtx.activeIndex + 1) % activeMentionCtx.items.length;
+          renderMentionMenu();
+          return;
+        }
+        if (event.key === 'ArrowUp') {
+          event.preventDefault();
+          activeMentionCtx.activeIndex = (activeMentionCtx.activeIndex - 1 + activeMentionCtx.items.length) % activeMentionCtx.items.length;
+          renderMentionMenu();
+          return;
+        }
+        if (event.key === 'Enter' || event.key === 'Tab') {
+          event.preventDefault();
+          selectMentionItem(activeMentionCtx.activeIndex);
+          return;
+        }
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          closeMentionMenu();
+          return;
+        }
+      }
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        if (mode === 'main') postChatMessage();
+        else if (mode === 'reply' && msgId != null) postChatReply(msgId);
+      }
+    }
+
+    function extractMentionsFromText(text, inputId) {
+      const rawText = String(text || '');
+      let remainingFold = foldTextTr(rawText);
+      const out = [];
+      const seen = new Set();
+
+      const addIfValid = (uid, name) => {
+        const idNum = Number(uid);
+        const cleanName = String(name || '').trim().slice(0, 60);
+        if (!Number.isInteger(idNum) || idNum <= 0 || cleanName.length < 2) return;
+        if (seen.has(idNum)) return;
+        seen.add(idNum);
+        out.push({ userId: idNum, name: cleanName });
+      };
+
+      const consumeSpan = (nFold) => {
+        const rx = new RegExp('(^|[^a-z0-9_])(@' + escapeRegExpStr(nFold) + ')(?=$|[^a-z0-9_])', 'i');
+        const m = remainingFold.match(rx);
+        if (!m) return false;
+        const start = (m.index || 0) + m[1].length;
+        const len = m[2].length;
+        remainingFold = remainingFold.slice(0, start) + ' '.repeat(len) + remainingFold.slice(start + len);
+        return true;
+      };
+
+      const pending = (inputId ? (pendingMentionsByInput.get(inputId) || []) : [])
+        .slice()
+        .sort((a, b) => String(b?.name || '').length - String(a?.name || '').length);
+      pending.forEach(m => {
+        if (!m || !m.name || out.length >= 10) return;
+        const nFold = foldTextTr(m.name);
+        if (nFold && consumeSpan(nFold)) {
+          addIfValid(m.userId, m.name);
+        }
+      });
+
+      const members = getMentionableMembers(false).sort((a, b) => b.name.length - a.name.length);
+      members.forEach(m => {
+        if (out.length >= 10 || seen.has(m.userId)) return;
+        const nFold = foldTextTr(m.name);
+        if (nFold && consumeSpan(nFold)) {
+          addIfValid(m.userId, m.name);
+        }
+      });
+
+      return out.slice(0, 10);
+    }
+
+    function formatChatMessageText(text, mentions) {
+      const html = linkifyText(text);
+      if (!Array.isArray(mentions) || mentions.length === 0) return html;
+      const selfId = userProfile && userProfile.userId ? Number(userProfile.userId) : null;
+      const unique = [];
+      const seen = new Set();
+      mentions.forEach(m => {
+        if (!m || !m.name) return;
+        const key = foldTextTr(m.name);
+        if (!key || seen.has(key)) return;
+        seen.add(key);
+        unique.push({
+          userId: Number(m.userId) || 0,
+          name: String(m.name).trim(),
+          escaped: escapeHtml(String(m.name).trim())
+        });
+      });
+      unique.sort((a, b) => b.escaped.length - a.escaped.length);
+      if (!unique.length) return html;
+
+      const byFold = new Map();
+      unique.forEach(m => byFold.set(foldTextTr(m.escaped), m));
+      const altPattern = unique.map(m => escapeRegExpStr(m.escaped)).join('|');
+      const combinedRx = new RegExp('(^|[^A-Za-z0-9_])@(' + altPattern + ')(?=$|[^A-Za-z0-9_])', 'gi');
+
+      const segments = html.split(/(<[^>]+>)/g);
+      for (let i = 0; i < segments.length; i += 2) {
+        const seg = segments[i];
+        if (!seg || !seg.includes('@')) continue;
+        segments[i] = seg.replace(combinedRx, (_, pre, matchedName) => {
+          const meta = byFold.get(foldTextTr(matchedName));
+          const isSelf = Boolean(meta && selfId != null && meta.userId === selfId);
+          const cls = isSelf ? 'chat-mention-pill chat-mention-pill-self' : 'chat-mention-pill';
+          return `${pre}<span class="${cls}">@${matchedName}</span>`;
+        });
+      }
+      return segments.join('');
+    }
+
+    function getMentionsStorageKeys() {
+      const uid = userProfile && userProfile.userId ? String(userProfile.userId) : '';
+      return {
+        seenAllKey: uid ? `nef_elt_v3_mentions_seen_at_${uid}` : '',
+        readIdsKey: uid ? `nef_elt_v3_mentions_read_ids_${uid}` : ''
+      };
+    }
+
+    function getMentionReadIds() {
+      const { readIdsKey } = getMentionsStorageKeys();
+      if (!readIdsKey) return new Set();
+      try {
+        const parsed = JSON.parse(localStorage.getItem(readIdsKey) || '[]');
+        return new Set(Array.isArray(parsed) ? parsed.map(String) : []);
+      } catch {
+        return new Set();
+      }
+    }
+
+    function getUnreadMentionsForCurrentUser() {
+      if (!userProfile || !userProfile.isRegistered || !userProfile.userId || !studentToken) return [];
+      const selfId = Number(userProfile.userId);
+      const { seenAllKey } = getMentionsStorageKeys();
+      const seenAllAt = seenAllKey ? (Number(localStorage.getItem(seenAllKey)) || 0) : 0;
+      const readIds = getMentionReadIds();
+      const found = [];
+
+      (Array.isArray(chatMessagesData) ? chatMessagesData : []).forEach(msg => {
+        if (!msg || typeof msg !== 'object') return;
+        const msgCreated = Number(msg.createdAt) || 0;
+        const msgAuthorId = msg.authorUserId != null ? Number(msg.authorUserId) : null;
+        const msgMentionsMe = Array.isArray(msg.mentions) && msg.mentions.some(m => Number(m?.userId) === selfId);
+        const msgKey = `m:${msg.id}`;
+        if (msgMentionsMe && msgAuthorId !== selfId && msgCreated > seenAllAt && !readIds.has(msgKey)) {
+          found.push({
+            key: msgKey,
+            msgId: msg.id,
+            replyId: null,
+            category: formatChatCategory(msg.category),
+            topic: msg.topic || '',
+            author: msg.author || 'Member',
+            grade: msg.grade || '',
+            text: msg.text || '',
+            createdAt: msgCreated
+          });
+        }
+
+        if (Array.isArray(msg.replies)) {
+          msg.replies.forEach(r => {
+            if (!r || typeof r !== 'object') return;
+            const rCreated = Number(r.createdAt) || 0;
+            const rAuthorId = r.authorUserId != null ? Number(r.authorUserId) : null;
+            const rMentionsMe = Array.isArray(r.mentions) && r.mentions.some(m => Number(m?.userId) === selfId);
+            const rKey = `r:${msg.id}:${r.id}`;
+            if (rMentionsMe && rAuthorId !== selfId && rCreated > seenAllAt && !readIds.has(rKey)) {
+              found.push({
+                key: rKey,
+                msgId: msg.id,
+                replyId: r.id,
+                category: formatChatCategory(msg.category),
+                topic: msg.topic || '',
+                author: r.author || 'Member',
+                grade: r.grade || '',
+                text: r.text || '',
+                createdAt: rCreated
+              });
+            }
+          });
+        }
+      });
+
+      found.sort((a, b) => b.createdAt - a.createdAt);
+      return found;
+    }
+
+    function markMentionRead(key) {
+      const { readIdsKey } = getMentionsStorageKeys();
+      if (!readIdsKey || !key) return;
+      const set = getMentionReadIds();
+      set.add(String(key));
+      const trimmed = Array.from(set).slice(-150);
+      localStorage.setItem(readIdsKey, JSON.stringify(trimmed));
+      updateMentionNotifications();
+    }
+
+    function markAllMentionsRead() {
+      const { seenAllKey, readIdsKey } = getMentionsStorageKeys();
+      if (seenAllKey) localStorage.setItem(seenAllKey, String(Date.now()));
+      if (readIdsKey) localStorage.setItem(readIdsKey, '[]');
+      updateMentionNotifications();
+    }
+
+    function updateMentionNotifications() {
+      const banner = document.getElementById('mentionAlertBanner');
+      const headerBtn = document.getElementById('headerMentionBtn');
+      const headerCount = document.getElementById('headerMentionCount');
+      const unread = getUnreadMentionsForCurrentUser();
+
+      if (headerBtn && headerCount) {
+        if (unread.length > 0) {
+          headerCount.textContent = String(unread.length);
+          headerBtn.classList.remove('hidden');
+          headerBtn.classList.add('inline-flex');
+        } else {
+          headerBtn.classList.add('hidden');
+          headerBtn.classList.remove('inline-flex');
+        }
+      }
+
+      if (!banner) return;
+      if (unread.length === 0) {
+        banner.classList.add('hidden');
+        banner.innerHTML = '';
+        return;
+      }
+
+      const shown = unread.slice(0, 3);
+      const extraCount = unread.length - shown.length;
+      banner.classList.remove('hidden');
+      banner.innerHTML = `
+        <div class="bg-amber-50 border border-amber-300 rounded-2xl px-4 py-3 shadow-sm space-y-2">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2 text-xs sm:text-sm font-extrabold text-amber-950">
+              <span>🔔</span>
+              <span>${unread.length === 1 ? 'You were mentioned in 1 message' : `You were mentioned in ${unread.length} messages`}</span>
+            </div>
+            <button type="button" onclick="markAllMentionsRead()" class="text-[11px] font-bold text-amber-900 hover:underline whitespace-nowrap">
+              Mark all read
+            </button>
+          </div>
+          <div class="space-y-1.5">
+            ${shown.map(item => {
+              const preview = item.text.length > 90 ? item.text.slice(0, 88) + '…' : item.text;
+              const timeStr = item.createdAt ? new Date(item.createdAt).toLocaleString('en-US', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+              const keyArg = escapeHtml(item.key).replace(/'/g, "\\'");
+              const replyArg = item.replyId != null ? String(item.replyId) : 'null';
+              return `
+                <button type="button" onclick="jumpToMentionedMessage(${item.msgId}, ${replyArg}, '${keyArg}')" class="w-full text-left bg-white hover:bg-amber-100/60 border border-amber-200 rounded-xl px-3 py-2 flex items-center justify-between gap-3 transition">
+                  <div class="min-w-0 space-y-0.5">
+                    <div class="flex items-center gap-1.5 flex-wrap text-[11px]">
+                      <span class="font-extrabold text-slate-900">${escapeHtml(formatDisplayAuthor(item.author))}</span>
+                      <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold">${escapeHtml(item.category)}</span>
+                      <span class="text-[10px] text-slate-400">${escapeHtml(timeStr)}</span>
+                    </div>
+                    <div class="text-xs text-slate-700 truncate">${escapeHtml(preview)}</div>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-[10.5px] font-bold shrink-0 whitespace-nowrap">View →</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+          ${extraCount > 0 ? `<div class="text-[10.5px] text-amber-900 font-semibold">+${extraCount} more unread mention${extraCount > 1 ? 's' : ''}.</div>` : ''}
+        </div>
+      `;
+    }
+
+    function jumpToMentionedMessage(msgId, replyId, key) {
+      if (key) markMentionRead(key);
+      const msg = chatMessagesData.find(m => String(m.id) === String(msgId));
+      if (!msg) {
+        showToast('This message is no longer available (expired or removed).');
+        return;
+      }
+      switchTab('chat');
+      const targetCat = formatChatCategory(msg.category);
+      filterChatCategory(targetCat);
+      let targetEl = replyId != null
+        ? document.getElementById(`chat-reply-${msgId}-${replyId}`)
+        : document.getElementById(`chat-msg-${msgId}`);
+      if (!targetEl) {
+        filterChatCategory('all');
+        targetEl = replyId != null
+          ? document.getElementById(`chat-reply-${msgId}-${replyId}`)
+          : document.getElementById(`chat-msg-${msgId}`);
+      }
+      if (targetEl) {
+        setTimeout(() => {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          targetEl.classList.remove('mention-jump-highlight');
+          void targetEl.offsetWidth;
+          targetEl.classList.add('mention-jump-highlight');
+          setTimeout(() => targetEl.classList.remove('mention-jump-highlight'), 3400);
+        }, 120);
+      }
+    }
+
+    function handleHeaderMentionClick() {
+      const unread = getUnreadMentionsForCurrentUser();
+      if (unread.length === 1) {
+        const it = unread[0];
+        jumpToMentionedMessage(it.msgId, it.replyId, it.key);
+        return;
+      }
+      const banner = document.getElementById('mentionAlertBanner');
+      if (banner && !banner.classList.contains('hidden')) {
+        banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else if (unread.length > 0) {
+        const it = unread[0];
+        jumpToMentionedMessage(it.msgId, it.replyId, it.key);
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('chatMentionMenu');
+      if (!menu || menu.classList.contains('hidden')) return;
+      if (menu.contains(e.target)) return;
+      if (activeMentionCtx) {
+        const inp = document.getElementById(activeMentionCtx.inputId);
+        if (inp && inp.contains(e.target)) return;
+      }
+      if (e.target && e.target.closest && e.target.closest('[onclick*="triggerMentionButton"]')) return;
+      closeMentionMenu();
+    });
+    window.addEventListener('resize', () => {
+      if (activeMentionCtx) {
+        const inp = document.getElementById(activeMentionCtx.inputId);
+        if (inp) positionMentionMenu(inp);
+      }
+    });
+    window.addEventListener('scroll', () => {
+      if (activeMentionCtx) closeMentionMenu();
+    }, true);
+
     function postChatMessage() {
       if (!requireStudentSignIn('Please sign in via Student Sign In (top right) to post in Chat & Q&A.')) return;
+      closeMentionMenu();
       const cat = document.getElementById('chatCategorySelect').value;
       const topic = document.getElementById('chatTopicTitleInput').value.trim();
       const text = document.getElementById('chatMessageInput').value.trim();
@@ -5086,8 +5753,9 @@
         return;
       }
 
+      const mentions = extractMentionsFromText(text, 'chatMessageInput');
       const now = Date.now();
-      chatMessagesData.unshift({
+      const newMsg = {
         id: now,
         category: cat,
         topic: topic,
@@ -5097,7 +5765,9 @@
         text: text,
         createdAt: now,
         replies: []
-      });
+      };
+      if (mentions.length) newMsg.mentions = mentions;
+      chatMessagesData.unshift(newMsg);
 
       if (userProfile.isRegistered) {
         userProfile.communityContribCount = (Number(userProfile.communityContribCount) || 0) + 1;
@@ -5105,19 +5775,23 @@
 
       lastChatSeenAt = now;
       localStorage.setItem('nef_elt_v3_chat_seen_at', String(lastChatSeenAt));
+      pendingMentionsByInput.delete('chatMessageInput');
       saveAllState();
       updateProfileUI();
       renderChatMessages();
       updateChatUnreadBadge();
+      updateMentionNotifications();
 
       document.getElementById('chatTopicTitleInput').value = '';
       document.getElementById('chatMessageInput').value = '';
-      showToast('💬 Message posted to Live Chat (stays live for 14 days).');
+      showToast(mentions.length ? `💬 Message posted & ${mentions.length} member${mentions.length > 1 ? 's' : ''} tagged!` : '💬 Message posted to Live Chat (stays live for 14 days).');
     }
 
     function postChatReply(msgId) {
       if (!requireStudentSignIn('Please sign in via Student Sign In (top right) to reply in Chat & Q&A.')) return;
-      const input = document.getElementById(`chat-reply-input-${msgId}`);
+      closeMentionMenu();
+      const inputId = `chat-reply-input-${msgId}`;
+      const input = document.getElementById(inputId);
       if (!input) return;
       const text = input.value.trim();
       if (!text) {
@@ -5128,16 +5802,19 @@
       const msg = chatMessagesData.find(m => m.id === msgId);
       if (!msg) return;
 
+      const mentions = extractMentionsFromText(text, inputId);
       const now = Date.now();
       if (!Array.isArray(msg.replies)) msg.replies = [];
-      msg.replies.push({
+      const newReply = {
         id: now,
         author: userProfile.name,
         authorUserId: userProfile.userId || null,
         grade: userProfile.grade,
         text: text,
         createdAt: now
-      });
+      };
+      if (mentions.length) newReply.mentions = mentions;
+      msg.replies.push(newReply);
 
       if (userProfile.isRegistered) {
         userProfile.communityContribCount = (Number(userProfile.communityContribCount) || 0) + 1;
@@ -5145,11 +5822,13 @@
 
       lastChatSeenAt = now;
       localStorage.setItem('nef_elt_v3_chat_seen_at', String(lastChatSeenAt));
+      pendingMentionsByInput.delete(inputId);
       saveAllState();
       updateProfileUI();
       renderChatMessages();
       updateChatUnreadBadge();
-      showToast('↩️ Reply posted (its own 14-day timer has started).');
+      updateMentionNotifications();
+      showToast(mentions.length ? `↩️ Reply posted & ${mentions.length} member${mentions.length > 1 ? 's' : ''} tagged!` : '↩️ Reply posted (its own 14-day timer has started).');
     }
 
     function confirmDeleteChatMessage(msgId) {
@@ -5158,6 +5837,7 @@
         saveAllState();
         renderChatMessages();
         updateChatUnreadBadge();
+        updateMentionNotifications();
         showToast('Topic deleted.');
       });
     }
@@ -5170,6 +5850,7 @@
         saveAllState();
         renderChatMessages();
         updateChatUnreadBadge();
+        updateMentionNotifications();
         showToast('Reply deleted.');
       });
     }
@@ -5208,7 +5889,7 @@
         const isEditingMsg = activeEditTarget && activeEditTarget.kind === 'chat-msg' && String(activeEditTarget.msgId) === String(msg.id);
         const canEditMsg = canEditOwnMessage(msg);
         return `
-          <div class="border border-slate-200 rounded-xl p-4 bg-white space-y-2.5">
+          <div id="chat-msg-${msg.id}" class="border border-slate-200 rounded-xl p-4 bg-white space-y-2.5 transition">
             <div class="flex items-start justify-between gap-2 flex-wrap">
               <div class="space-y-1">
                 <div class="flex items-center gap-2 flex-wrap">
@@ -5238,7 +5919,7 @@
                   </div>
                 </div>
               </div>
-            ` : `<p class="text-xs md:text-sm text-slate-800 leading-relaxed">${linkifyText(msg.text)}</p>`}
+            ` : `<p class="text-xs md:text-sm text-slate-800 leading-relaxed">${formatChatMessageText(msg.text, msg.mentions)}</p>`}
 
             ${replies.length > 0 ? `
               <div class="pl-3 border-l-2 border-blue-200 space-y-2 pt-1">
@@ -5246,7 +5927,7 @@
                   const isEditingReply = activeEditTarget && activeEditTarget.kind === 'chat-reply' && String(activeEditTarget.msgId) === String(msg.id) && String(activeEditTarget.replyId) === String(r.id);
                   const canEditReply = canEditOwnMessage(r);
                   return `
-                    <div class="bg-slate-50 rounded-lg px-3 py-2 text-xs">
+                    <div id="chat-reply-${msg.id}-${r.id}" class="bg-slate-50 rounded-lg px-3 py-2 text-xs border border-transparent transition">
                       <div class="flex items-center justify-between gap-2">
                         <span class="font-bold text-slate-800">${escapeHtml(formatDisplayAuthor(r.author))} ${renderGradePill(r.grade || 'Student')} ${r.editedAt ? '<span class="text-[10px] font-normal text-slate-400 italic">(edited)</span>' : ''}</span>
                         <div class="flex items-center gap-1.5 shrink-0">
@@ -5261,7 +5942,7 @@
                           <button type="button" onclick="saveEditChatReply(${msg.id}, ${r.id})" class="px-2.5 py-1 rounded-lg navy-gradient text-white text-[10px] font-bold shrink-0">Save</button>
                           <button type="button" onclick="cancelInlineMessageEdit()" class="px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[10px] font-bold shrink-0">Cancel</button>
                         </div>
-                      ` : `<p class="text-slate-700 mt-0.5 leading-snug">${linkifyText(r.text)}</p>`}
+                      ` : `<p class="text-slate-700 mt-0.5 leading-snug">${formatChatMessageText(r.text, r.mentions)}</p>`}
                     </div>
                   `;
                 }).join('')}
@@ -5269,7 +5950,8 @@
             ` : ''}
 
             <div class="flex items-center gap-2 pt-1">
-              <input type="text" id="chat-reply-input-${msg.id}" placeholder="Write a reply (extends this thread for 14 days)..." class="flex-1 px-3 py-1.5 text-xs border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-800" onkeydown="if(event.key==='Enter') postChatReply(${msg.id})" />
+              <input type="text" id="chat-reply-input-${msg.id}" placeholder="Write a reply... (type @ to tag someone)" class="flex-1 min-w-0 px-3 py-1.5 text-xs border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-800" oninput="handleMentionInput(this, 'reply', ${msg.id})" onkeydown="handleChatComposerKeydown(event, 'reply', ${msg.id})" />
+              <button type="button" onclick="triggerMentionButton('chat-reply-input-${msg.id}', 'reply', ${msg.id})" class="px-2 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-[11px] font-extrabold shrink-0 transition" title="Tag a member or alumni">@</button>
               <button onclick="postChatReply(${msg.id})" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold shrink-0">
                 Reply
               </button>
@@ -7069,8 +7751,11 @@
         stageEl.className = 'hidden';
       }
       document.body.classList.remove('overflow-hidden');
+      closeMentionMenu();
+      pendingMentionsByInput.clear();
       saveLocalOnly();
       updateProfileUI();
+      updateMentionNotifications();
       closeModal('profileModal');
       syncFromCloud();
       showToast(customToast);
@@ -9525,7 +10210,7 @@
       if (sel) sel.value = 'Ask Alumni';
       const inp = document.getElementById('chatMessageInput');
       if (inp) {
-        inp.placeholder = 'Ask NEF ELT Alumni about KPSS, MA/PhD, teaching abroad, or career advice...';
+        inp.placeholder = 'Ask NEF ELT Alumni about KPSS, MA/PhD, or career advice... Type @ to tag a graduate!';
         setTimeout(() => inp.focus(), 120);
       }
     }
@@ -11221,6 +11906,7 @@
       if (isVisible('section-alumni')) renderAlumniDirectory();
       if (isVisible('section-memories')) renderMemoriesGallery();
       updateAllUnreadBadges();
+      updateMentionNotifications();
       updateStudyProgressUI();
       updateHomeDashboard();
       updateSavedNotesBadge();
